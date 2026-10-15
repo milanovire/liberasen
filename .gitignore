@@ -1,0 +1,34 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE
+## IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+## VS Code
+.vscode/
+*.code-workspace
+
+# Node.js dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.jar
+*.war
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

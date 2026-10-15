@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  user-service-postgres:
+    image: postgres:17.4
+    container_name: user_service_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USERNAME_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_USER}
+      POSTGRES_DB: ${POSTGRES_DB_USER}
+    ports:
+      - "${USER_DB_PORTS}:5432"
+    volumes:
+      - user_service_data:/var/lib/postgresql/data
+    networks:
+      - booking-network
+
+  zookeeper:
+    container_name: zookeeper
+    image: bitnami/zookeeper:3.9
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    ports:
+      - "${ZOOKEEPER_PORT}:2181"
+    networks:
+      - booking-network
+
+  kafka:
+    container_name: kafka
+    image: bitnami/kafka:3.5
+    depends_on:
+      - zookeeper
+    ports:
+      - "${KAFKA_BROKER_PORT}:9092"
+      - "${KAFKA_CONTROLLER_PORT}:9093"
+    environment:
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_CFG_PROCESS_ROLES: "broker,controller"
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "${KAFKA_QUORUM_VOTERS}"
+      KAFKA_CFG_LISTENERS: "${KAFKA_LISTENERS}"
+      KAFKA_CFG_ADVERTISED_LISTENERS: "${KAFKA_ADVERTISED_LISTENERS}"
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    networks:
+      - booking-network
+
+  redis:
+    image: redis:6.2
+    container_name: redis
+    ports:
+      - "${REDIS_SERVICE_PORT}:6379"
+    networks:
+      - booking-network
+
+networks:
+  booking-network:
+    driver: bridge
+
+volumes:
+  user_service_data:
