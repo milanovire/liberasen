@@ -1,0 +1,136 @@
+package com.booking.user_service.controller;
+
+import com.booking.user_service.dto.UserResponse;
+import com.booking.user_service.entity.Role;
+import com.booking.user_service.service.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+@Slf4j
+public class UserController {
+
+    private final UserService userService;
+
+    @GetMapping("/profile")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<UserResponse> getCurrentUserProfile(@RequestAttribute("userId") Long userId) {
+        log.info("Profile request for user ID: {}", userId);
+        UserResponse response = userService.getUserById(userId);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        log.info("Get user request for ID: {}", id);
+        UserResponse response = userService.getUserById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        log.info("Get all users request");
+        List<UserResponse> response = userService.getAllUsers();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/role/{role}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<List<UserResponse>> getUsersByRole(@PathVariable Role role) {
+        log.info("Get users by role request: {}", role);
+        List<UserResponse> response = userService.getUsersByRole(role);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/travel-agent/{travelAgentId}/clients")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TRAVEL_AGENT')")
+    public ResponseEntity<List<UserResponse>> getClientsByTravelAgent(@PathVariable Long travelAgentId) {
+        log.info("Get clients by travel agent request: {}", travelAgentId);
+        List<UserResponse> response = userService.getClientsByTravelAgent(travelAgentId);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/email/{email}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<UserResponse> getUserByEmail(@PathVariable String email) {
+        log.info("Get user by email request: {}", email);
+        UserResponse response = userService.getUserByEmail(email);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/travel-agent/register-client")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TRAVEL_AGENT')")
+    public ResponseEntity<UserResponse> registerClientByAgent(
+            @RequestBody com.booking.user_service.dto.RegisterClientByAgentRequest request,
+            @RequestAttribute("userId") Long agentId) {
+        log.info("Register client by agent request from agent ID: {}", agentId);
+        UserResponse response = userService.registerClientByAgent(request, agentId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> updateUserRole(@PathVariable Long id, @RequestParam Role role) {
+        log.info("Update user role request for ID: {} to role: {}", id, role);
+        UserResponse response = userService.updateUserRole(id, role);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> updateUserStatus(@PathVariable Long id, @RequestParam Boolean enabled) {
+        log.info("Update user status request for ID: {} to enabled: {}", id, enabled);
+        UserResponse response = userService.updateUserStatus(id, enabled);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/profile")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<UserResponse> updateCurrentUserProfile(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String phone) {
+        log.info("Update profile request for user ID: {}", userId);
+        UserResponse response = userService.updateUserProfile(userId, firstName, lastName, phone);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/stats/count-by-role/{role}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Long> getUserCountByRole(@PathVariable Role role) {
+        log.info("Get user count by role request: {}", role);
+        Long count = userService.getUserCountByRole(role);
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/admin/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Object> getAdminStats() {
+        log.info("Get admin stats request");
+        
+        Long userCount = userService.getUserCountByRole(Role.USER);
+        Long managerCount = userService.getUserCountByRole(Role.MANAGER);
+        Long travelAgentCount = userService.getUserCountByRole(Role.TRAVEL_AGENT);
+        Long adminCount = userService.getUserCountByRole(Role.ADMIN);
+        
+        return ResponseEntity.ok(new Object() {
+            public final Long users = userCount;
+            public final Long managers = managerCount;
+            public final Long travelAgents = travelAgentCount;
+            public final Long admins = adminCount;
+            public final Long total = userCount + managerCount + travelAgentCount + adminCount;
+        });
+    }
+}
+
+
