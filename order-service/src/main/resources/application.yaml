@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: order-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:${ORDER_DB_PORTS}/order_db
+    username: ${POSTGRES_USERNAME_ORDER}
+    password: ${POSTGRES_PASSWORD_ORDER}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: order-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.booking.order_service.dto"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+  transaction:
+    default-timeout: 30
+
+server:
+  port: ${ORDER_DB_PORT}
+
+payment:
+  simulator:
+    enabled: true
+    success-rate: 1.0
+    processing-time-ms: 2000
+
+booking:
+  service:
+    url: http://localhost:${BOOKING_SERVICE_PORT}
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration: ${JWT_ACCESS}
+  refresh-token-expiration: ${JWT_REFRESH}
+
+logging:
+  level:
+    com.booking.order_service: DEBUG
+    org.springframework.transaction: DEBUG
+
+
