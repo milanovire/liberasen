@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-fix-rating-column-type
+      author: milana
+      changes:
+        - modifyDataType:
+            tableName: hotels
+            columnName: rating
+            newDataType: FLOAT
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

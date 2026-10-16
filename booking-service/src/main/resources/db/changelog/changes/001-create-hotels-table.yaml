@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-hotels-table
+      author: milana
+      changes:
+        - createTable:
+            tableName: hotels
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  autoIncrement: true
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: city
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: country
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: rating
+                  type: DECIMAL(3,2)
+              - column:
+                  name: star_rating
+                  type: INTEGER
+              - column:
+                  name: amenities
+                  type: TEXT
+              - column:
+                  name: photos
+                  type: TEXT
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+        - createIndex:
+            tableName: hotels
+            indexName: idx_hotels_city
+            columns:
+              - column:
+                  name: city
+        - createIndex:
+            tableName: hotels
+            indexName: idx_hotels_country
+            columns:
+              - column:
+                  name: country
+        - createIndex:
+            tableName: hotels
+            indexName: idx_hotels_is_active
+            columns:
+              - column:
+                  name: is_active
+
+

@@ -1,0 +1,439 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-insert-hotel-rooms
+      author: milana
+      changes:
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Presidential Suite
+              - column:
+                  name: room_number
+                  value: "1001"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 999.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 6
+              - column:
+                  name: description
+                  value: Ultimate luxury suite with panoramic city views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Private Butler", "Jacuzzi", "Kitchen", "Living Room"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/presidential_suite.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Executive Room
+              - column:
+                  name: room_number
+                  value: "501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 399.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 3
+              - column:
+                  name: description
+                  value: Spacious executive room with business amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Work Desk", "Coffee Machine", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/executive_room.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Deluxe Room
+              - column:
+                  name: room_number
+                  value: "302"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 249.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable deluxe room with modern amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Smart TV", "Mini Bar", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/deluxe_room.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Beachfront Villa
+              - column:
+                  name: room_number
+                  value: "V101"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 899.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 8
+              - column:
+                  name: description
+                  value: Private villa with direct beach access and pool
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Private Pool", "Beach Access", "Kitchen", "Patio"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/beachfront_villa.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Pool View Room
+              - column:
+                  name: room_number
+                  value: "401"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 349.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Room with beautiful pool and garden views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Pool View", "Balcony", "Mini Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/pool_view_room.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 3
+              - column:
+                  name: room_type
+                  value: Royal Suite
+              - column:
+                  name: room_number
+                  value: "R001"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 1299.99
+              - column:
+                  name: currency
+                  value: EUR
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Opulent suite with Eiffel Tower views and French antiques
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Eiffel Tower View", "Antique Furniture", "Champagne Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/royal_suite_paris.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 3
+              - column:
+                  name: room_type
+                  value: Champs-Élysées View
+              - column:
+                  name: room_number
+                  value: "C201"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 599.99
+              - column:
+                  name: currency
+                  value: EUR
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Elegant room overlooking the famous Champs-Élysées
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Champs-Élysées View", "French Breakfast", "Concierge"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/champs_elysees_view.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 3
+              - column:
+                  name: room_type
+                  value: Classic French Room
+              - column:
+                  name: room_number
+                  value: "F301"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 399.99
+              - column:
+                  name: currency
+                  value: EUR
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Traditional French-style room with period furniture
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Period Furniture", "French Bath Products", "Room Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/classic_french_room.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 3
+              - column:
+                  name: room_type
+                  value: Superior Room
+              - column:
+                  name: room_number
+                  value: "S401"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 299.99
+              - column:
+                  name: currency
+                  value: EUR
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable superior room with modern amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Smart TV", "Mini Bar", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/superior_room_paris.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 3
+              - column:
+                  name: room_type
+                  value: Standard Room
+              - column:
+                  name: room_number
+                  value: "ST501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 199.99
+              - column:
+                  name: currency
+                  value: EUR
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Cozy standard room with essential amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV", "Air Conditioning", "Private Bathroom"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/standard_room_paris.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
