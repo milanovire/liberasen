@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:${POSTGRES_SERVICE_PORT_BOOKING}/book_db
-    username: postgres
-    password: postgres
+    username: ${POSTGRES_USERNAME_BOOKING}
+    password: ${POSTGRES_PASSWORD_BOOKING}
     driver-class-name: org.postgresql.Driver
 
   jpa:
