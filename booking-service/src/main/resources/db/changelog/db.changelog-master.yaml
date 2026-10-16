@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-hotels-table.yaml
+  - include:
+      file: db/changelog/changes/002-create-rooms-table.yaml
+  - include:
+      file: db/changelog/changes/003-create-bookings-table.yaml
+  - include:
+      file: db/changelog/changes/004-insert-sample-hotels.yaml
+  - include:
+      file: db/changelog/changes/005-insert-international-hotels.yaml
+  - include:
+      file: db/changelog/changes/006-insert-hotel-rooms.yaml
+  - include:
+      file: db/changelog/changes/009-fix-rating-column-type.yaml
+  - include:
+      file: db/changelog/changes/007-insert-remaining-hotel-rooms.yaml
+  - include:
+      file: db/changelog/changes/008-complete-sample-hotels.yaml
+
+

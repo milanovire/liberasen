@@ -1,0 +1,202 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-insert-sample-hotels
+      author: milana
+      changes:
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Grand Hotel Plaza
+              - column:
+                  name: address
+                  value: 123 Main Street
+              - column:
+                  name: city
+                  value: New York
+              - column:
+                  name: country
+                  value: USA
+              - column:
+                  name: description
+                  value: Luxurious 5-star hotel in the heart of Manhattan
+              - column:
+                  name: rating
+                  valueNumeric: 4.8
+              - column:
+                  name: star_rating
+                  valueNumeric: 5
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Pool", "Gym", "Restaurant", "Spa"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/hotel1_1.jpg", "https://example.com/hotel1_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Seaside Resort
+              - column:
+                  name: address
+                  value: 456 Ocean Drive
+              - column:
+                  name: city
+                  value: Miami
+              - column:
+                  name: country
+                  value: USA
+              - column:
+                  name: description
+                  value: Beautiful beachfront resort with stunning ocean views
+              - column:
+                  name: rating
+                  valueNumeric: 4.5
+              - column:
+                  name: star_rating
+                  valueNumeric: 4
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Beach Access", "Pool", "Restaurant", "Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/hotel2_1.jpg", "https://example.com/hotel2_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Deluxe Suite
+              - column:
+                  name: room_number
+                  value: "101"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 299.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Spacious suite with city view
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Mini Bar", "Room Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/room1_1.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Standard Room
+              - column:
+                  name: room_number
+                  value: "201"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 199.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable standard room
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/room2_1.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Ocean View Suite
+              - column:
+                  name: room_number
+                  value: "301"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 399.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Luxurious suite with ocean view
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Balcony", "Mini Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/room3_1.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+

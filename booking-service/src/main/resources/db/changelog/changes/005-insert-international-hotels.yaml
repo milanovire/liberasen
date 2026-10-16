@@ -1,0 +1,170 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-insert-international-hotels
+      author: milana
+      changes:
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Château de Paris
+              - column:
+                  name: address
+                  value: 15 Avenue des Champs-Élysées
+              - column:
+                  name: city
+                  value: Paris
+              - column:
+                  name: country
+                  value: France
+              - column:
+                  name: description
+                  value: Elegant boutique hotel in the heart of Paris with classic French charm
+              - column:
+                  name: rating
+                  valueNumeric: 4.7
+              - column:
+                  name: star_rating
+                  valueNumeric: 5
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Concierge", "Restaurant", "Spa", "Room Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/paris_hotel_1.jpg", "https://example.com/paris_hotel_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Sakura Garden Hotel
+              - column:
+                  name: address
+                  value: 3-2-1 Shibuya, Shibuya-ku
+              - column:
+                  name: city
+                  value: Tokyo
+              - column:
+                  name: country
+                  value: Japan
+              - column:
+                  name: description
+                  value: Modern hotel with traditional Japanese design elements and city views
+              - column:
+                  name: rating
+                  valueNumeric: 4.6
+              - column:
+                  name: star_rating
+                  valueNumeric: 4
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Onsen", "Restaurant", "Fitness Center", "Business Center"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/tokyo_hotel_1.jpg", "https://example.com/tokyo_hotel_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Royal Thames Hotel
+              - column:
+                  name: address
+                  value: 48 Park Lane
+              - column:
+                  name: city
+                  value: London
+              - column:
+                  name: country
+                  value: United Kingdom
+              - column:
+                  name: description
+                  value: Historic luxury hotel overlooking Hyde Park with classic British elegance
+              - column:
+                  name: rating
+                  valueNumeric: 4.9
+              - column:
+                  name: star_rating
+                  valueNumeric: 5
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Butler Service", "Fine Dining", "Spa", "Afternoon Tea"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/london_hotel_1.jpg", "https://example.com/london_hotel_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: hotels
+            columns:
+              - column:
+                  name: name
+                  value: Burj Al Arab Palace
+              - column:
+                  name: address
+                  value: Jumeirah Beach Road
+              - column:
+                  name: city
+                  value: Dubai
+              - column:
+                  name: country
+                  value: United Arab Emirates
+              - column:
+                  name: description
+                  value: Ultra-luxurious hotel with iconic architecture and world-class amenities
+              - column:
+                  name: rating
+                  valueNumeric: 4.8
+              - column:
+                  name: star_rating
+                  valueNumeric: 7
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Private Beach", "Helicopter Service", "Michelin Restaurant", "Gold ATM"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/dubai_hotel_1.jpg", "https://example.com/dubai_hotel_2.jpg"]'
+              - column:
+                  name: is_active
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+
+
+
+
+

@@ -1,0 +1,649 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-insert-remaining-hotel-rooms
+      author: milana
+      changes:
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 4
+              - column:
+                  name: room_type
+                  value: Traditional Ryokan Suite
+              - column:
+                  name: room_number
+                  value: "R001"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 899.99
+              - column:
+                  name: currency
+                  value: JPY
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Authentic Japanese suite with tatami mats and futon beds
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Tatami Mats", "Futon Beds", "Private Onsen", "Tea Ceremony"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/ryokan_suite_tokyo.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 4
+              - column:
+                  name: room_type
+                  value: Modern Business Suite
+              - column:
+                  name: room_number
+                  value: "B201"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 699.99
+              - column:
+                  name: currency
+                  value: JPY
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 3
+              - column:
+                  name: description
+                  value: High-tech suite with city views and business amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Smart Controls", "Business Center", "City View", "Coffee Machine"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/business_suite_tokyo.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 4
+              - column:
+                  name: room_type
+                  value: Sakura View Room
+              - column:
+                  name: room_number
+                  value: "S301"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 499.99
+              - column:
+                  name: currency
+                  value: JPY
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Room with views of cherry blossom garden
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Sakura Garden View", "Balcony", "Mini Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/sakura_view_room.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 4
+              - column:
+                  name: room_type
+                  value: Comfort Room
+              - column:
+                  name: room_number
+                  value: "C401"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 299.99
+              - column:
+                  name: currency
+                  value: JPY
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable room with modern amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Smart TV", "Air Conditioning", "Private Bathroom"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/comfort_room_tokyo.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 4
+              - column:
+                  name: room_type
+                  value: Economy Room
+              - column:
+                  name: room_number
+                  value: "E501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 199.99
+              - column:
+                  name: currency
+                  value: JPY
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Basic room with essential amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV", "Air Conditioning", "Private Bathroom"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/economy_room_tokyo.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 5
+              - column:
+                  name: room_type
+                  value: Royal Suite
+              - column:
+                  name: room_number
+                  value: "RS001"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 1599.99
+              - column:
+                  name: currency
+                  value: GBP
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 6
+              - column:
+                  name: description
+                  value: Opulent suite with Hyde Park views and butler service
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Butler Service", "Hyde Park View", "Private Dining", "Champagne Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/royal_suite_london.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 5
+              - column:
+                  name: room_type
+                  value: Park View Suite
+              - column:
+                  name: room_number
+                  value: "PV201"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 799.99
+              - column:
+                  name: currency
+                  value: GBP
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Elegant suite overlooking Hyde Park
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Hyde Park View", "Living Area", "Mini Bar", "Room Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/park_view_suite_london.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 5
+              - column:
+                  name: room_type
+                  value: Executive Room
+              - column:
+                  name: room_number
+                  value: "EX301"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 499.99
+              - column:
+                  name: currency
+                  value: GBP
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Spacious executive room with business amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Work Desk", "City View", "Coffee Machine", "Business Center"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/executive_room_london.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 5
+              - column:
+                  name: room_type
+                  value: Classic Room
+              - column:
+                  name: room_number
+                  value: "CL401"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 349.99
+              - column:
+                  name: currency
+                  value: GBP
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Traditional English room with period furniture
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Period Furniture", "Tea Service", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/classic_room_london.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 5
+              - column:
+                  name: room_type
+                  value: Standard Room
+              - column:
+                  name: room_number
+                  value: "ST501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 249.99
+              - column:
+                  name: currency
+                  value: GBP
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable standard room with essential amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV", "Air Conditioning", "Private Bathroom"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/standard_room_london.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 6
+              - column:
+                  name: room_type
+                  value: Royal Suite
+              - column:
+                  name: room_number
+                  value: "RS001"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 8999.99
+              - column:
+                  name: currency
+                  value: AED
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 8
+              - column:
+                  name: description
+                  value: Ultra-luxurious suite with 24-karat gold accents and panoramic views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "24K Gold Accents", "Private Elevator", "Helicopter Service", "Personal Chef"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/royal_suite_dubai.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 6
+              - column:
+                  name: room_type
+                  value: Ocean Suite
+              - column:
+                  name: room_number
+                  value: "OS201"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 5999.99
+              - column:
+                  name: currency
+                  value: AED
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 6
+              - column:
+                  name: description
+                  value: Stunning suite with Arabian Gulf views and luxury amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Ocean View", "Private Beach", "Jacuzzi", "Butler Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/ocean_suite_dubai.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 6
+              - column:
+                  name: room_type
+                  value: Deluxe Suite
+              - column:
+                  name: room_number
+                  value: "DS301"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 3999.99
+              - column:
+                  name: currency
+                  value: AED
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Elegant suite with modern luxury and city views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "City View", "Private Balcony", "Mini Bar", "Room Service"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/deluxe_suite_dubai.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 6
+              - column:
+                  name: room_type
+                  value: Premium Room
+              - column:
+                  name: room_number
+                  value: "PR401"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 2499.99
+              - column:
+                  name: currency
+                  value: AED
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 3
+              - column:
+                  name: description
+                  value: Premium room with luxury amenities and stunning views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Premium Amenities", "City View", "Smart Controls", "Coffee Machine"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/premium_room_dubai.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 6
+              - column:
+                  name: room_type
+                  value: Superior Room
+              - column:
+                  name: room_number
+                  value: "SR501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 1499.99
+              - column:
+                  name: currency
+                  value: AED
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Superior room with modern amenities and comfort
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Modern Amenities", "City View", "Air Conditioning", "Private Bathroom"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/superior_room_dubai.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

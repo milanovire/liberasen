@@ -1,0 +1,369 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-complete-sample-hotels
+      author: milana
+      changes:
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Standard Room
+              - column:
+                  name: room_number
+                  value: "102"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 149.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Comfortable standard room with city view
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV", "Air Conditioning"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/standard_room_ny.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Family Suite
+              - column:
+                  name: room_number
+                  value: "103"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 449.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 6
+              - column:
+                  name: description
+                  value: Spacious family suite with separate living area
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Separate Living Area", "Kitchenette", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/family_suite_ny.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Business Room
+              - column:
+                  name: room_number
+                  value: "104"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 199.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Business-friendly room with work amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Work Desk", "Coffee Machine", "City View"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/business_room_ny.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 1
+              - column:
+                  name: room_type
+                  value: Economy Room
+              - column:
+                  name: room_number
+                  value: "105"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 99.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Budget-friendly room with essential amenities
+              - column:
+                  name: amenities
+                  value: '["WiFi", "TV", "Air Conditioning"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/economy_room_ny.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Garden View Room
+              - column:
+                  name: room_number
+                  value: "302"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 249.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Peaceful room with tropical garden views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Garden View", "Balcony", "Air Conditioning"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/garden_view_room_miami.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Standard Ocean Room
+              - column:
+                  name: room_number
+                  value: "202"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 299.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 2
+              - column:
+                  name: description
+                  value: Standard room with partial ocean views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Partial Ocean View", "Balcony", "Mini Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/standard_ocean_room_miami.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Family Room
+              - column:
+                  name: room_number
+                  value: "102"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 449.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 6
+              - column:
+                  name: description
+                  value: Spacious family room with beach access
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Beach Access", "Family Amenities", "Kitchenette"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/family_room_miami.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+        - insert:
+            tableName: rooms
+            columns:
+              - column:
+                  name: hotel_id
+                  valueNumeric: 2
+              - column:
+                  name: room_type
+                  value: Deluxe Oceanfront
+              - column:
+                  name: room_number
+                  value: "501"
+              - column:
+                  name: price_per_night
+                  valueNumeric: 549.99
+              - column:
+                  name: currency
+                  value: USD
+              - column:
+                  name: max_occupancy
+                  valueNumeric: 4
+              - column:
+                  name: description
+                  value: Luxurious room with full oceanfront views
+              - column:
+                  name: amenities
+                  value: '["WiFi", "Full Ocean View", "Private Balcony", "Jacuzzi", "Mini Bar"]'
+              - column:
+                  name: photos
+                  value: '["https://example.com/deluxe_oceanfront_miami.jpg"]'
+              - column:
+                  name: is_available
+                  valueBoolean: true
+              - column:
+                  name: created_at
+                  valueDate: 2024-01-01T00:00:00
+              - column:
+                  name: updated_at
+                  valueDate: 2024-01-01T00:00:00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
