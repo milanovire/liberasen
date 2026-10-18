@@ -24,7 +24,7 @@ spring:
   data:
     mongodb:
       host: localhost
-      port: ${MONGO_PORT}
+      port: ${MONGO_PORTS}
       database: ${MONGO_DB}
       authentication-database: ${MONGO_AUTH_DB}
       username: ${MONGO_USER}

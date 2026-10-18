@@ -13,7 +13,7 @@ services:
     volumes:
       - user_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
 
   booking-service-postgres:
     image: postgres:17.4
@@ -27,7 +27,7 @@ services:
     volumes:
       - book_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
 
   order-service-postgres:
     image: postgres:17.4
@@ -41,7 +41,21 @@ services:
     volumes:
       - order_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
+
+  notification-service-postgres:
+    image: postgres:17.4
+    container_name: notif_service_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USERNAME_NOTIFICATION}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_NOTIFICATION}
+      POSTGRES_DB: ${POSTGRES_DB_NOTIFICATION}
+    ports:
+      - "${NOTIFICATION_DB_PORTS}:5432"
+    volumes:
+      - notif_service_data:/var/lib/postgresql/data
+    networks:
+      - liberasen-network
 
   zookeeper:
     container_name: zookeeper
@@ -51,7 +65,7 @@ services:
     ports:
       - "${ZOOKEEPER_PORT}:2181"
     networks:
-      - booking-network
+      - liberasen-network
 
   kafka:
     container_name: kafka
@@ -77,7 +91,7 @@ services:
       KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
     networks:
-      - booking-network
+      - liberasen-network
 
   mongodb:
     image: mongo:6.0
@@ -90,7 +104,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     networks:
-      - booking-network
+      - liberasen-network
 
   redis:
     image: redis:6.2
@@ -98,10 +112,19 @@ services:
     ports:
       - "${REDIS_SERVICE_PORT}:6379"
     networks:
-      - booking-network
+      - liberasen-network
+
+  mailcatcher:
+    image: dockage/mailcatcher
+    container_name: mailcatcher
+    ports:
+      - "${MAILCATCHER_SMTP}:1025"
+      - "${MAILCATCHER_WEB_UI}:1080"
+    networks:
+      - liberasen-network
 
 networks:
-  booking-network:
+  liberasen-network:
     driver: bridge
 
 volumes:
