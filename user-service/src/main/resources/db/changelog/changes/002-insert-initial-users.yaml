@@ -14,7 +14,7 @@ databaseChangeLog:
                   value: Administrator
               - column:
                   name: email
-                  value: admin@booking.com
+                  value: admin@liberasen.com
               - column:
                   name: phone
                   value: +1234567890
@@ -44,7 +44,7 @@ databaseChangeLog:
                   value: Manager
               - column:
                   name: email
-                  value: manager@booking.com
+                  value: manager@liberasen.com
               - column:
                   name: phone
                   value: +1234567891
@@ -74,7 +74,7 @@ databaseChangeLog:
                   value: TravelAgent
               - column:
                   name: email
-                  value: travel.agent@booking.com
+                  value: travel.agent@liberasen.com
               - column:
                   name: phone
                   value: +1234567892
@@ -104,7 +104,7 @@ databaseChangeLog:
                   value: User
               - column:
                   name: email
-                  value: user@booking.com
+                  value: user@liberasen.com
               - column:
                   name: phone
                   value: +1234567893
@@ -123,5 +123,3 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   valueDate: 2024-01-01T00:00:00
-
-

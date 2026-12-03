@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   user-service-postgres:
     image: postgres:17.4
@@ -13,7 +11,12 @@ services:
     volumes:
       - user_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USERNAME_USER} -d ${POSTGRES_DB_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   booking-service-postgres:
     image: postgres:17.4
@@ -25,9 +28,9 @@ services:
     ports:
       - "${POSTGRES_SERVICE_PORT_BOOKING}:5432"
     volumes:
-      - book_service_data:/var/lib/postgresql/data
+      - booking_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
 
   order-service-postgres:
     image: postgres:17.4
@@ -41,43 +44,43 @@ services:
     volumes:
       - order_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
 
-  zookeeper:
-    container_name: zookeeper
-    image: bitnami/zookeeper:3.9
+  notification-service-postgres:
+    image: postgres:17.4
+    container_name: notif_service_postgres
     environment:
-      - ALLOW_ANONYMOUS_LOGIN=yes
+      POSTGRES_USER: ${POSTGRES_USERNAME_NOTIFICATION}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_NOTIFICATION}
+      POSTGRES_DB: ${POSTGRES_DB_NOTIFICATION}
     ports:
-      - "${ZOOKEEPER_PORT}:2181"
+      - "${NOTIFICATION_DB_PORTS}:5432"
+    volumes:
+      - notif_service_data:/var/lib/postgresql/data
     networks:
-      - booking-network
+      - liberasen-network
 
   kafka:
+    image: apache/kafka:3.9.1
     container_name: kafka
-    image: bitnami/kafka:3.5
-    depends_on:
-      - zookeeper
     ports:
       - "${KAFKA_BROKER_PORT}:9092"
       - "${KAFKA_CONTROLLER_PORT}:9093"
     environment:
-      KAFKA_CFG_NODE_ID: 1
-      KAFKA_CFG_PROCESS_ROLES: "broker,controller"
-      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "${KAFKA_QUORUM_VOTERS}"
-      KAFKA_CFG_LISTENERS: "${KAFKA_LISTENERS}"
-      KAFKA_CFG_ADVERTISED_LISTENERS: "${KAFKA_ADVERTISED_LISTENERS}"
-      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
-      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
-      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
-      ALLOW_PLAINTEXT_LISTENER: "yes"
-      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
-      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_CFG_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "${KAFKA_QUORUM_VOTERS}"
+      KAFKA_LISTENERS: "${KAFKA_LISTENERS}"
+      KAFKA_ADVERTISED_LISTENERS: "${KAFKA_ADVERTISED_LISTENERS}"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
     networks:
-      - booking-network
+      - liberasen-network
 
   mongodb:
     image: mongo:6.0
@@ -90,22 +93,33 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     networks:
-      - booking-network
+      - liberasen-network
 
+  # REDIS
   redis:
     image: redis:6.2
     container_name: redis
     ports:
       - "${REDIS_SERVICE_PORT}:6379"
     networks:
-      - booking-network
+      - liberasen-network
+
+  mailcatcher:
+    image: dockage/mailcatcher
+    container_name: mailcatcher
+    ports:
+      - "${MAILCATCHER_SMTP}:1025"
+      - "${MAILCATCHER_WEB_UI}:1080"
+    networks:
+      - liberasen-network
 
 networks:
-  booking-network:
+  liberasen-network:
     driver: bridge
 
 volumes:
   user_service_data:
   booking_service_data:
   order_service_data:
+  notif_service_data:
   mongodb_data:
