@@ -1,11 +1,14 @@
 spring:
+  config:
+    import: optional:file:./.env[.properties]
+
   application:
     name: notification-service
 
   datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_NOTIF_DB}/notif_db
-    username: ${POSTGRES_USERNAME_NOTIF}
-    password: ${POSTGRES_PASSWORD_NOTIF}
+    url: jdbc:postgresql://localhost:${POSTGRES_DB_NOTIFICATION}/notif_db
+    username: ${POSTGRES_USERNAME_NOTIFICATION}
+    password: ${POSTGRES_PASSWORD_NOTIFICATION}
     driver-class-name: org.postgresql.Driver
 
   jpa:
