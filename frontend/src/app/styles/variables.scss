@@ -1,0 +1,63 @@
+:root {
+  --color-primary: #eaf2ff;
+  --color-background: #f4f8ff;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #e5efff;
+
+  --color-accent: #6197df;
+  --color-accent-dark: #347bd4;
+  --color-cta: #c7f16a;
+  --color-cta-hover: #b8e957;
+
+  --color-text: #172b50;
+  --color-text-secondary: #64748b;
+  --color-text-light: #94a3b8;
+  --color-text-on-cta: #263b20;
+
+  --color-border: #dce8f8;
+  --color-border-glass: rgba(255, 255, 255, 0.8);
+
+  --font-primary: "DM Sans", sans-serif;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 36px;
+  --font-size-3xl: 48px;
+  --font-size-hero: clamp(58px, 7.5vw, 96px);
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --container-width: 1440px;
+  --container-padding: 40px;
+  --section-spacing: 90px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-full: 999px;
+
+  --shadow-soft: 0 8px 30px rgba(73, 115, 177, 0.08);
+  --shadow-card: 0 10px 35px rgba(73, 115, 177, 0.10);
+  --shadow-cta: 0 8px 22px rgba(174, 218, 91, 0.25);
+
+  --glass-background: rgba(255, 255, 255, 0.58);
+  --glass-blur: 24px;
+  --glass-saturation: 160%;
+  --glass-border: rgba(255, 255, 255, 0.8);
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-smooth: 0.4s ease;
+
+  --z-header: 1000;
+  --z-dropdown: 1100;
+  --z-modal: 2000;
+}
