@@ -1,0 +1,73 @@
+@use "../../../app/styles/variables" as *;
+
+.about-page {
+  padding-bottom: var(--section-spacing);
+
+  &__hero {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 0 48px;
+    text-align: center;
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    margin-bottom: 14px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent-dark);
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: -2px;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  p {
+    margin-top: 20px;
+    font-size: var(--font-size-lg);
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+  }
+
+  &__values {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 0 var(--container-padding);
+    max-width: var(--container-width);
+    margin: 0 auto;
+  }
+
+  &__card {
+    padding: 32px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+
+    h2 {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text);
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: var(--font-size-sm);
+      line-height: 1.7;
+      color: var(--color-text-secondary);
+      margin-top: 0;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .about-page__values {
+    grid-template-columns: 1fr;
+  }
+}

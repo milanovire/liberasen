@@ -1,0 +1,96 @@
+@use "../../../app/styles/variables" as *;
+
+.why-choose {
+  padding: var(--section-spacing) var(--container-padding);
+  background: var(--color-primary);
+
+  &__inner {
+    max-width: var(--container-width);
+    margin: 0 auto;
+  }
+
+  &__heading {
+    max-width: 640px;
+    margin-bottom: 48px;
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-dark);
+  }
+
+  &__title {
+    font-size: clamp(30px, 4vw, var(--font-size-2xl));
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  &__description {
+    margin-top: 12px;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  &__card {
+    padding: 28px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+
+    h3 {
+      margin-top: 16px;
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text);
+    }
+
+    p {
+      margin-top: 8px;
+      font-size: var(--font-size-sm);
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-secondary);
+    box-shadow: inset 0 2px 6px rgba(73, 115, 177, 0.08);
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .why-choose__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .why-choose__grid {
+    grid-template-columns: 1fr;
+  }
+}

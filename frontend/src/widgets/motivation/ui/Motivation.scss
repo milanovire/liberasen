@@ -1,0 +1,37 @@
+@use "../../../app/styles/variables" as *;
+
+.motivation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  background: var(--color-background);
+
+  &__text {
+    position: relative;
+    margin: 0;
+    font-size: clamp(24px, 3.4vw, 40px);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: -1px;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--color-text-light);
+    max-width: 1000px;
+  }
+
+  &__base,
+  &__fill {
+    display: block;
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    color: var(--color-text);
+    will-change: clip-path;
+  }
+
+  &__accent {
+    color: var(--color-accent-dark);
+  }
+}

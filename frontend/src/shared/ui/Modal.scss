@@ -1,0 +1,72 @@
+@use "../../app/styles/variables" as *;
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(23, 43, 80, 0.45);
+  backdrop-filter: blur(4px);
+  animation: modal-fade 0.2s ease;
+
+  &__panel {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--color-background);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 60px rgba(23, 43, 80, 0.25);
+    animation: modal-pop 0.25s ease;
+
+    &--wide {
+      max-width: 720px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+  }
+
+  &__title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  &__close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    color: var(--color-text-secondary);
+    font-size: 22px;
+    line-height: 1;
+    transition: var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text);
+      box-shadow: var(--shadow-card);
+    }
+  }
+
+  &__body {
+    padding: 20px 24px 24px;
+  }
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}

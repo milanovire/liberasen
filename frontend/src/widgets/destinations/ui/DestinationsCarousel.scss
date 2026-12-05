@@ -1,0 +1,45 @@
+@use "../../../app/styles/variables" as *;
+
+.destinations-carousel {
+  &.section {
+    padding: var(--section-spacing) var(--container-padding);
+    max-width: var(--container-width);
+    margin: 0 auto;
+  }
+
+  &__viewport {
+    overflow: hidden;
+    margin: 0 -8px;
+    padding: 12px 8px 24px;
+  }
+
+  &__track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    animation: destinations-scroll 40s linear infinite;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  &__item {
+    width: 340px;
+    flex-shrink: 0;
+  }
+
+}
+
+@keyframes destinations-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) {
+  .destinations-carousel {
+    &__item {
+      width: 280px;
+    }
+  }
+}

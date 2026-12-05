@@ -1,0 +1,30 @@
+@use "../../app/styles/variables" as *;
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+
+  &__icon {
+    font-size: 40px;
+    color: var(--color-accent);
+  }
+
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  &__description {
+    max-width: 420px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+}

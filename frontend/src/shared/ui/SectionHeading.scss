@@ -1,0 +1,45 @@
+@use "../../app/styles/variables" as *;
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+
+  &__eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-dark);
+  }
+
+  &__title {
+    font-size: clamp(30px, 4vw, var(--font-size-2xl));
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  &__description {
+    margin-top: 10px;
+    max-width: 560px;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+  }
+
+  &__link {
+    flex-shrink: 0;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-dark);
+    transition: var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+}

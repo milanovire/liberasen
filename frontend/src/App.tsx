@@ -1,7 +1,7 @@
-import { HomePage } from "./pages/home/ui/HomePage";
+import { AppRouter } from "./app/router/AppRouter";
 
 function App() {
-  return <HomePage />;
+  return <AppRouter />;
 }
 
 export default App;

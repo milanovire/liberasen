@@ -1,0 +1,37 @@
+@use "../../app/styles/variables" as *;
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &__stars {
+    position: relative;
+    display: inline-flex;
+    color: var(--color-text-light);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  &--md &__stars { font-size: 16px; }
+
+  &__star {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+  }
+
+  &__star-fill {
+    position: absolute;
+    inset: 0;
+    color: #f5a623;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  &__value {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+}

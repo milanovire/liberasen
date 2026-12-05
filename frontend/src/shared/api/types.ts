@@ -1,0 +1,16 @@
+export type UserRole = "USER" | "ADMIN" | "MANAGER" | "TRAVEL_AGENT";
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+  travelAgentId: number | null;
+}
+
+export interface StoredAuth {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+}
