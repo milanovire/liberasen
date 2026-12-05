@@ -27,7 +27,6 @@ export const DestinationsPage = () => {
       <Header />
       <main className="page destinations-page">
         <SectionHeading
-          eyebrow="Explore the world"
           title="Destinations"
           description="Top destinations hand-picked from hotels across the globe. Select a country to browse stays."
         />

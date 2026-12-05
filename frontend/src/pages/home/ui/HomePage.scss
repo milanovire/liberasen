@@ -1,3 +1,68 @@
 .home-page {
   width: 100%;
+  
+  .section-heading {
+    margin-bottom: 48px;
+  }
+
+  .section-heading__eyebrow {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      6px 6px 14px rgba(148, 178, 220, 0.28),
+      -6px -6px 14px rgba(255, 255, 255, 0.9);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+
+  .section-heading__title {
+    font-size: clamp(34px, 4.6vw, 56px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.08;
+  }
+
+  .section-heading__description {
+    font-size: 17px;
+    line-height: 1.65;
+    margin-top: 14px;
+  }
+
+  .section-heading__link {
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      6px 6px 14px rgba(148, 178, 220, 0.25),
+      -6px -6px 14px rgba(255, 255, 255, 0.9);
+    font-weight: 700;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        10px 10px 22px rgba(148, 178, 220, 0.32),
+        -10px -10px 22px rgba(255, 255, 255, 0.95);
+      color: #172b50;
+    }
+  }
+
+  .destinations-carousel__item .country-card {
+    box-shadow:
+      8px 8px 20px rgba(148, 178, 220, 0.3),
+      -8px -8px 20px rgba(255, 255, 255, 0.9);
+
+    &:hover {
+      box-shadow:
+        12px 12px 28px rgba(148, 178, 220, 0.38),
+        -12px -12px 28px rgba(255, 255, 255, 0.95);
+    }
+  }
 }

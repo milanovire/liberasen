@@ -6,7 +6,7 @@ spring:
     name: booking-service
 
   datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_SERVICE_PORT_BOOKING}/book_db
+    url: jdbc:postgresql://localhost:${POSTGRES_SERVICE_PORT_BOOKING}/${POSTGRES_DB_BOOKING}
     username: ${POSTGRES_USERNAME_BOOKING}
     password: ${POSTGRES_PASSWORD_BOOKING}
     driver-class-name: org.postgresql.Driver
@@ -55,6 +55,12 @@ spring:
 
 server:
   port: ${BOOKING_SERVICE_PORT}
+
+booking:
+  hold:
+    duration-minutes: ${BOOKING_HOLD_DURATION_MINUTES:20}
+    max-pending-per-room: ${BOOKING_HOLD_MAX_PENDING_PER_ROOM:1}
+    expiry-check-ms: ${BOOKING_HOLD_EXPIRY_CHECK_MS:60000}
 
 jwt:
   secret: ${JWT_SECRET}

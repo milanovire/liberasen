@@ -1,8 +1,10 @@
 package com.booking.booking_service.service;
 
 import com.booking.booking_service.dto.*;
+import com.booking.booking_service.entity.Booking;
 import com.booking.booking_service.entity.Hotel;
 import com.booking.booking_service.entity.Room;
+import com.booking.booking_service.repository.BookingRepository;
 import com.booking.booking_service.repository.HotelRepository;
 import com.booking.booking_service.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -21,6 +26,7 @@ public class HotelService {
 
     private final HotelRepository hotelRepository;
     private final RoomRepository roomRepository;
+    private final BookingRepository bookingRepository;
 
     @Transactional(readOnly = true)
     public List<HotelResponse> getAllHotelsPublic() {
@@ -81,17 +87,46 @@ public class HotelService {
     @Transactional(readOnly = true)
     public List<RoomResponse> getHotelRooms(Long hotelId) {
         log.info("Getting rooms for hotel ID: {}", hotelId);
-        return roomRepository.findByHotelIdAndIsAvailableTrue(hotelId).stream()
-                .map(this::mapToRoomResponse)
-                .collect(Collectors.toList());
+        List<Room> rooms = roomRepository.findByHotelIdAndIsAvailableTrue(hotelId);
+        return mapRoomsWithHoldInfo(rooms);
     }
 
     @Transactional(readOnly = true)
     public List<RoomResponse> getAvailableRoomsByOccupancy(Long hotelId, Integer occupancy) {
         log.info("Getting available rooms for hotel ID: {} with occupancy: {}", hotelId, occupancy);
-        return roomRepository.findAvailableRoomsByHotelAndOccupancy(hotelId, occupancy).stream()
-                .map(this::mapToRoomResponse)
+        List<Room> rooms = roomRepository.findAvailableRoomsByHotelAndOccupancy(hotelId, occupancy);
+        return mapRoomsWithHoldInfo(rooms);
+    }
+
+    private List<RoomResponse> mapRoomsWithHoldInfo(List<Room> rooms) {
+        Map<String, List<Booking>> holdsByRoomNumber = activeHoldsByRoomNumber(rooms);
+        return rooms.stream()
+                .map(room -> {
+                    RoomResponse response = mapToRoomResponse(room);
+                    List<Booking> holds = holdsByRoomNumber.getOrDefault(room.getRoomNumber(), List.of());
+                    response.setOnHold(!holds.isEmpty());
+                    response.setHeldByUserIds(holds.stream()
+                            .map(Booking::getUserId)
+                            .distinct()
+                            .collect(Collectors.toList()));
+                    response.setHoldExpiresAt(holds.stream()
+                            .map(Booking::getHoldExpiresAt)
+                            .filter(java.util.Objects::nonNull)
+                            .max(Comparator.naturalOrder())
+                            .orElse(null));
+                    return response;
+                })
                 .collect(Collectors.toList());
+    }
+
+    private Map<String, List<Booking>> activeHoldsByRoomNumber(List<Room> rooms) {
+        if (rooms.isEmpty()) {
+            return Map.of();
+        }
+        String hotelName = rooms.get(0).getHotel().getName();
+        return bookingRepository.findActiveHotelHoldsByHotel(hotelName, LocalDateTime.now()).stream()
+                .filter(booking -> booking.getRoomNumber() != null)
+                .collect(Collectors.groupingBy(Booking::getRoomNumber));
     }
 
     @Transactional(readOnly = true)

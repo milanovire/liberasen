@@ -113,6 +113,12 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
             <Badge tone="green">{result.status}</Badge>
             <span>{formatPrice(result.price, result.currency ?? currency)}</span>
           </div>
+          {result.holdExpiresAt && result.status === "RESERVED" && (
+            <p className="booking-result__hold">
+              This room is held for you until{" "}
+              {new Date(result.holdExpiresAt).toLocaleTimeString()}.
+            </p>
+          )}
           <Button variant="secondary" onClick={onClose}>
             Done
           </Button>

@@ -42,11 +42,24 @@
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-xl: 30px;
-  --radius-full: 999px;
+  --radius-full: 25px;
 
   --shadow-soft: 0 8px 30px rgba(73, 115, 177, 0.08);
   --shadow-card: 0 10px 35px rgba(73, 115, 177, 0.10);
   --shadow-cta: 0 8px 22px rgba(174, 218, 91, 0.25);
+
+  --shadow-neu: 10px 10px 24px rgba(148, 178, 220, 0.35),
+    -10px -10px 24px rgba(255, 255, 255, 0.95);
+  --shadow-neu-sm: 6px 6px 14px rgba(148, 178, 220, 0.28),
+    -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --shadow-neu-inset: inset 6px 6px 14px rgba(148, 178, 220, 0.22),
+    inset -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --shadow-neu-hover: 14px 14px 32px rgba(148, 178, 220, 0.4),
+    -14px -14px 32px rgba(255, 255, 255, 0.95);
+
+  --glass-strong: rgba(255, 255, 255, 0.55);
+  --glass-blur-strong: 28px;
+  --glass-border-strong: rgba(255, 255, 255, 0.85);
 
   --glass-background: rgba(255, 255, 255, 0.58);
   --glass-blur: 24px;

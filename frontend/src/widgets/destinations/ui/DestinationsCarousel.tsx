@@ -33,7 +33,7 @@ export const DestinationsCarousel = () => {
   if (error) {
     return (
       <section className="destinations-carousel section" id="destinations">
-        <SectionHeading eyebrow="Explore the world" title="Top Destinations" />
+        <SectionHeading  title="Top Destinations" />
         <EmptyState title="Destinations unavailable" description={error} />
       </section>
     );
@@ -42,7 +42,7 @@ export const DestinationsCarousel = () => {
   if (!countries) {
     return (
       <section className="destinations-carousel section" id="destinations">
-        <SectionHeading eyebrow="Explore the world" title="Top Destinations" />
+        <SectionHeading title="Top Destinations" />
         <Spinner />
       </section>
     );
@@ -51,7 +51,7 @@ export const DestinationsCarousel = () => {
   if (countries.length === 0) {
     return (
       <section className="destinations-carousel section" id="destinations">
-        <SectionHeading eyebrow="Explore the world" title="Top Destinations" />
+        <SectionHeading title="Top Destinations" />
         <EmptyState
           title="No destinations yet"
           description="Destinations will appear here once hotels are added."
@@ -63,7 +63,6 @@ export const DestinationsCarousel = () => {
   return (
     <section className="destinations-carousel section" id="destinations">
       <SectionHeading
-        eyebrow="Explore the world"
         title="Top Destinations"
         description="Discover extraordinary places and find your next unforgettable destination."
         linkTo="/destinations"

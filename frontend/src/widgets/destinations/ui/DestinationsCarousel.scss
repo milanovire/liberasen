@@ -9,15 +9,31 @@
 
   &__viewport {
     overflow: hidden;
-    margin: 0 -8px;
-    padding: 12px 8px 24px;
+    margin-top: 12px;
+    padding: 20px 0 28px;
+
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
   }
 
   &__track {
     display: flex;
-    gap: 24px;
+    gap: 26px;
     width: max-content;
-    animation: destinations-scroll 40s linear infinite;
+    padding: 0 6px;
+    animation: destinations-scroll 42s linear infinite;
 
     &:hover {
       animation-play-state: paused;
@@ -25,10 +41,14 @@
   }
 
   &__item {
-    width: 340px;
+    width: 350px;
     flex-shrink: 0;
-  }
 
+    .country-card {
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-neu-sm);
+    }
+  }
 }
 
 @keyframes destinations-scroll {
@@ -37,9 +57,7 @@
 }
 
 @media (max-width: 768px) {
-  .destinations-carousel {
-    &__item {
-      width: 280px;
-    }
+  .destinations-carousel__item {
+    width: 290px;
   }
 }

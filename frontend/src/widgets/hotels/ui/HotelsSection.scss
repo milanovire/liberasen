@@ -12,6 +12,15 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 28px;
   }
+
+  .hotel-card {
+    box-shadow: var(--shadow-neu-sm);
+    border-radius: var(--radius-lg);
+
+    &:hover {
+      box-shadow: var(--shadow-neu-hover);
+    }
+  }
 }
 
 @media (max-width: 1024px) {

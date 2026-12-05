@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -25,6 +26,9 @@ public class RoomResponse {
     private String amenities;
     private String photos;
     private Boolean isAvailable;
+    private Boolean onHold;
+    private LocalDateTime holdExpiresAt;
+    private List<Long> heldByUserIds;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

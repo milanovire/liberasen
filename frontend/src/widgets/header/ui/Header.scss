@@ -107,32 +107,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 24px;
-    border-radius: var(--radius-full);
-    font-size: 15px;
+    padding: 10px 24px;
+    border-radius: 20px;
+    font-size: 14px;
     font-weight: 700;
     transition: transform var(--transition-normal), box-shadow var(--transition-normal);
-  }
-
-  &__login {
-    color: var(--color-text);
-    background: var(--color-surface-secondary);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-
-    &:hover {
-      transform: translateY(-1px);
-    }
   }
 
   &__signup {
     color: var(--color-text-on-cta);
     background: var(--color-cta);
     box-shadow: var(--shadow-cta);
-
-    &:hover {
-      background: var(--color-cta-hover);
-      transform: translateY(-1px);
-    }
   }
 
   &__user-name {

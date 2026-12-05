@@ -11,6 +11,8 @@ import com.booking.booking_service.repository.BookingRepository;
 import com.booking.booking_service.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,18 +34,27 @@ public class BookingService {
     private final RoomRepository roomRepository;
     private final KafkaProducerService kafkaProducerService;
 
+    @Value("${booking.hold.duration-minutes:20}")
+    private long holdDurationMinutes;
+
+    @Value("${booking.hold.max-pending-per-room:1}")
+    private long maxPendingHoldsPerRoom;
+
     public BookingResponse createBooking(CreateBookingRequest request, Long userId, String userRole, Long travelAgentId) {
         log.info("Creating booking for user ID: {} with type: {}", userId, request.getBookingType());
 
-        validateBookingAvailability(request);
-
         Long actualUserId = determineActualUserId(request, userId, userRole, travelAgentId);
-        
+
+        validateBookingAvailability(request, actualUserId);
+
+        LocalDateTime holdExpiresAt = LocalDateTime.now().plusMinutes(holdDurationMinutes);
+
         Booking booking = Booking.builder()
                 .userId(actualUserId)
                 .bookingType(request.getBookingType())
                 .status(BookingStatus.RESERVED)
                 .bookingDate(LocalDateTime.now())
+                .holdExpiresAt(holdExpiresAt)
                 .checkInDate(request.getCheckInDate())
                 .checkOutDate(request.getCheckOutDate())
                 .departureDate(request.getDepartureDate())
@@ -233,6 +244,8 @@ public class BookingService {
             throw new IllegalArgumentException("Room is not available");
         }
 
+        validateHotelHoldLimit(room.getHotel().getName(), room.getRoomNumber(), request.getClientUserId());
+
         long nights = java.time.temporal.ChronoUnit.DAYS.between(request.getCheckInDate(), request.getCheckOutDate());
         BigDecimal totalPrice = room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
 
@@ -241,6 +254,7 @@ public class BookingService {
                 .bookingType(BookingType.HOTEL)
                 .status(BookingStatus.RESERVED)
                 .bookingDate(LocalDateTime.now())
+                .holdExpiresAt(LocalDateTime.now().plusMinutes(holdDurationMinutes))
                 .checkInDate(request.getCheckInDate().atStartOfDay())
                 .checkOutDate(request.getCheckOutDate().atStartOfDay())
                 .hotelName(room.getHotel().getName())
@@ -265,25 +279,25 @@ public class BookingService {
         return mapToBookingResponse(savedBooking);
     }
 
-    private void validateBookingAvailability(CreateBookingRequest request) {
+    private void validateBookingAvailability(CreateBookingRequest request, Long userId) {
         log.info("Validating booking availability for type: {}", request.getBookingType());
-        
+
         if (request.getBookingType() == BookingType.HOTEL) {
-            validateHotelRoomAvailability(request);
+            validateHotelRoomAvailability(request, userId);
         }
     }
-    
-    private void validateHotelRoomAvailability(CreateBookingRequest request) {
+
+    private void validateHotelRoomAvailability(CreateBookingRequest request, Long userId) {
         if (request.getRoomNumber() == null || request.getHotelName() == null) {
             throw new IllegalArgumentException("Room number and hotel name are required for hotel booking");
         }
-        
+
         if (request.getCheckInDate() == null || request.getCheckOutDate() == null) {
             throw new IllegalArgumentException("Check-in and check-out dates are required for hotel booking");
         }
-        
-        log.info("Validating hotel room availability for room: {} in hotel: {} from {} to {}", 
-                request.getRoomNumber(), request.getHotelName(), 
+
+        log.info("Validating hotel room availability for room: {} in hotel: {} from {} to {}",
+                request.getRoomNumber(), request.getHotelName(),
                 request.getCheckInDate(), request.getCheckOutDate());
 
         List<Booking> conflictingBookings = bookingRepository.findConflictingHotelBookings(
@@ -292,13 +306,43 @@ public class BookingService {
                 request.getCheckInDate(),
                 request.getCheckOutDate()
         );
-        
+
         if (!conflictingBookings.isEmpty()) {
             throw new IllegalArgumentException("Room is not available for the selected dates. " +
                     "Conflicting bookings found: " + conflictingBookings.size());
         }
 
+        validateHotelHoldLimit(request.getHotelName(), request.getRoomNumber(), userId);
+
         log.info("Hotel room availability validation passed");
+    }
+
+    private void validateHotelHoldLimit(String hotelName, String roomNumber, Long userId) {
+        Long activeHolds = bookingRepository.countActiveHotelHolds(
+                hotelName, roomNumber, LocalDateTime.now(), userId);
+
+        if (activeHolds >= maxPendingHoldsPerRoom) {
+            throw new IllegalArgumentException("Room is currently on hold by another user. " +
+                    "Please try again later or choose a different room.");
+        }
+    }
+
+    @Scheduled(fixedDelayString = "${booking.hold.expiry-check-ms:60000}")
+    @Transactional
+    public void expireOverdueHolds() {
+        List<Booking> expiredHolds = bookingRepository.findExpiredHolds(LocalDateTime.now());
+        if (expiredHolds.isEmpty()) {
+            return;
+        }
+
+        log.info("Expiring {} overdue booking holds", expiredHolds.size());
+        for (Booking booking : expiredHolds) {
+            booking.setStatus(BookingStatus.CANCELLED);
+            bookingRepository.save(booking);
+
+            BookingEvent bookingEvent = createBookingEvent(booking, booking.getUserId());
+            kafkaProducerService.sendBookingCancelledEvent(bookingEvent);
+        }
     }
     
     private void updateRoomAvailability(String hotelName, String roomNumber, boolean isAvailable) {
@@ -318,7 +362,7 @@ public class BookingService {
         }
     }
 
-    private BookingEvent createBookingEvent(Booking booking, Long userId) {
+    BookingEvent createBookingEvent(Booking booking, Long userId) {
         return BookingEvent.builder()
                 .bookingId(booking.getId())
                 .userId(userId)
@@ -372,6 +416,7 @@ public class BookingService {
                 .passengerCount(booking.getPassengerCount())
                 .specialRequests(booking.getSpecialRequests())
                 .travelAgentId(booking.getTravelAgentId())
+                .holdExpiresAt(booking.getHoldExpiresAt())
                 .createdAt(booking.getCreatedAt())
                 .updatedAt(booking.getUpdatedAt())
                 .build();

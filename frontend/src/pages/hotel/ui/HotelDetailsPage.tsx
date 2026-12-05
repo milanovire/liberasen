@@ -20,13 +20,20 @@ export const HotelDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const hotelId = Number(id);
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
+
+  const loadRooms = () => {
+    hotelApi
+      .getHotelRooms(hotelId)
+      .then(setRooms)
+      .catch(() => setRooms([]));
+  };
 
   useEffect(() => {
     if (!Number.isFinite(hotelId)) {
@@ -39,10 +46,7 @@ export const HotelDetailsPage = () => {
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Failed to load hotel"),
       );
-    hotelApi
-      .getHotelRooms(hotelId)
-      .then(setRooms)
-      .catch(() => setRooms([]));
+    loadRooms();
   }, [hotelId]);
 
   const photos = parseStringArray(hotel?.photos);
@@ -137,15 +141,23 @@ export const HotelDetailsPage = () => {
                 {rooms?.map((room) => {
                   const roomAmenities = parseStringArray(room.amenities);
                   const available = room.isAvailable !== false;
+                  const heldByOthers =
+                    room.onHold === true &&
+                    !(room.heldByUserIds ?? []).includes(user?.id ?? -1);
                   return (
                     <article key={room.id} className="room-card">
                       <div className="room-card__info">
                         <div className="room-card__top">
                           <h3>{room.roomType ?? "Standard Room"}</h3>
-                          <Badge tone={available ? "green" : "gray"}>
-                            {available ? "Available" : "Unavailable"}
+                          <Badge tone={heldByOthers ? "amber" : available ? "green" : "gray"}>
+                            {heldByOthers ? "On hold" : available ? "Available" : "Unavailable"}
                           </Badge>
                         </div>
+                        {heldByOthers && room.holdExpiresAt && (
+                          <p className="room-card__held">
+                            Held by another user until {new Date(room.holdExpiresAt).toLocaleTimeString()}
+                          </p>
+                        )}
                         {room.roomNumber && (
                           <p className="room-card__number">Room {room.roomNumber}</p>
                         )}
@@ -164,7 +176,7 @@ export const HotelDetailsPage = () => {
                         </span>
                         <Button
                           size="sm"
-                          disabled={!available}
+                          disabled={!available || heldByOthers}
                           onClick={() => onBook(room)}
                         >
                           Book
@@ -182,7 +194,10 @@ export const HotelDetailsPage = () => {
 
       <BookingModal
         open={selectedRoom !== null}
-        onClose={() => setSelectedRoom(null)}
+        onClose={() => {
+          setSelectedRoom(null);
+          loadRooms();
+        }}
         hotel={hotel}
         room={selectedRoom}
       />

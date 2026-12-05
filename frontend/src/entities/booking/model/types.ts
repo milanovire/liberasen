@@ -7,6 +7,7 @@ export interface Booking {
   bookingType: BookingType;
   status: BookingStatus;
   bookingDate: string | null;
+  holdExpiresAt: string | null;
   checkInDate: string | null;
   checkOutDate: string | null;
   departureDate: string | null;

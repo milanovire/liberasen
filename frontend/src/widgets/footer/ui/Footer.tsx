@@ -40,8 +40,7 @@ export const Footer = () => (
           <span>Liberasen</span>
         </Link>
         <p className="footer__tagline">
-          Discover the world with Liberasen. Book hotels, explore destinations and
-          turn your travel dreams into reality.
+          Discover the world with Liberasen. Book hotels, explore destinations and turn your travel dreams into reality.
         </p>
       </div>
 

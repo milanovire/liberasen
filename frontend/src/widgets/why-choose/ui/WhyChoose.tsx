@@ -37,7 +37,6 @@ export const WhyChoose = () => (
   <section className="why-choose section" id="about">
     <div className="why-choose__inner">
       <div className="why-choose__heading">
-        <span className="why-choose__eyebrow">Why Liberasen</span>
         <h2 className="why-choose__title">Why Choose Liberasen</h2>
         <p className="why-choose__description">
           Everything you need to plan, book and enjoy your next journey — in one place.

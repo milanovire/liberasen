@@ -17,7 +17,7 @@ export const HomePage = () => {
         <Motivation
           text="New places. New stories. New you."
           highlight="New you."
-        />
+        /> 
         <DestinationsCarousel />
         <Motivation
           text="Find your perfect stay, wherever your journey leads."

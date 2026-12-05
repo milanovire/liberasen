@@ -26,6 +26,9 @@ export interface Room {
   amenities: string | null;
   photos: string | null;
   isAvailable: boolean | null;
+  onHold?: boolean | null;
+  holdExpiresAt?: string | null;
+  heldByUserIds?: number[] | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
