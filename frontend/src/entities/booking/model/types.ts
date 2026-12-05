@@ -1,0 +1,52 @@
+export type BookingType = "HOTEL" | "FLIGHT" | "TAXI";
+export type BookingStatus = "RESERVED" | "PAID" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+
+export interface Booking {
+  id: number;
+  userId: number;
+  bookingType: BookingType;
+  status: BookingStatus;
+  bookingDate: string | null;
+  holdExpiresAt: string | null;
+  checkInDate: string | null;
+  checkOutDate: string | null;
+  departureDate: string | null;
+  arrivalDate: string | null;
+  originCity: string | null;
+  destinationCity: string | null;
+  hotelName: string | null;
+  roomType: string | null;
+  roomNumber: string | null;
+  flightNumber: string | null;
+  airline: string | null;
+  taxiPickupAddress: string | null;
+  taxiDestinationAddress: string | null;
+  price: number | string | null;
+  currency: string | null;
+  passengerCount: number | null;
+  specialRequests: string | null;
+  travelAgentId: number | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface CreateBookingPayload {
+  bookingType: BookingType;
+  hotelName?: string;
+  roomType?: string;
+  roomNumber?: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  flightNumber?: string;
+  airline?: string;
+  originCity?: string;
+  destinationCity?: string;
+  departureDate?: string;
+  arrivalDate?: string;
+  taxiPickupAddress?: string;
+  taxiDestinationAddress?: string;
+  price: number;
+  currency?: string;
+  passengerCount?: number;
+  specialRequests?: string;
+}

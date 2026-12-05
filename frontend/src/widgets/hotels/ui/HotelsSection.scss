@@ -1,0 +1,36 @@
+@use "../../../app/styles/variables" as *;
+
+.hotels-section {
+  &.section {
+    padding: var(--section-spacing) var(--container-padding);
+    max-width: var(--container-width);
+    margin: 0 auto;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .hotel-card {
+    box-shadow: var(--shadow-neu-sm);
+    border-radius: var(--radius-lg);
+
+    &:hover {
+      box-shadow: var(--shadow-neu-hover);
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .hotels-section__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .hotels-section__grid {
+    grid-template-columns: 1fr;
+  }
+}

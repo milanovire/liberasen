@@ -1,0 +1,63 @@
+@use "../../../app/styles/variables" as *;
+
+.destinations-carousel {
+  &.section {
+    padding: var(--section-spacing) var(--container-padding);
+    max-width: var(--container-width);
+    margin: 0 auto;
+  }
+
+  &__viewport {
+    overflow: hidden;
+    margin-top: 12px;
+    padding: 20px 0 28px;
+
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
+  &__track {
+    display: flex;
+    gap: 26px;
+    width: max-content;
+    padding: 0 6px;
+    animation: destinations-scroll 42s linear infinite;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  &__item {
+    width: 350px;
+    flex-shrink: 0;
+
+    .country-card {
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-neu-sm);
+    }
+  }
+}
+
+@keyframes destinations-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) {
+  .destinations-carousel__item {
+    width: 290px;
+  }
+}

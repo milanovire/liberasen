@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-add-booking-hold-expires-at
+      author: devin
+      changes:
+        - addColumn:
+            tableName: bookings
+            columns:
+              - column:
+                  name: hold_expires_at
+                  type: TIMESTAMP
+        - createIndex:
+            tableName: bookings
+            indexName: idx_bookings_hold_expires_at
+            columns:
+              - column:
+                  name: hold_expires_at

@@ -1,0 +1,105 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "../../auth/model/AuthContext";
+import { userApiClient } from "../../../entities/user/api/userApi";
+import { Button } from "../../../shared/ui/Button";
+import { Input } from "../../../shared/ui/Input";
+import { Spinner } from "../../../shared/ui/Spinner";
+import { Badge } from "../../../shared/ui/Badge";
+import { errorMessage } from "../../../shared/lib/error";
+import { formatDate } from "../../../shared/lib/format";
+import "./ProfileForm.scss";
+
+export const ProfileForm = () => {
+  const { user, refreshProfile } = useAuth();
+  const [form, setForm] = useState({ firstName: "", lastName: "", phone: "" });
+  const [createdAt, setCreatedAt] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    userApiClient
+      .getProfile()
+      .then((profile) => {
+        if (cancelled) return;
+        setForm({
+          firstName: profile.firstName ?? "",
+          lastName: profile.lastName ?? "",
+          phone: profile.phone ?? "",
+        });
+        setCreatedAt(profile.createdAt);
+      })
+      .catch((err) => !cancelled && setError(errorMessage(err)))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await userApiClient.updateProfile({
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        phone: form.phone.trim(),
+      });
+      await refreshProfile();
+      setSaved(true);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <Spinner label="Loading profile…" />;
+
+  return (
+    <form className="profile-form" onSubmit={onSubmit}>
+      {error && <div className="profile-form__error">{error}</div>}
+      {saved && <div className="profile-form__success">Profile updated successfully.</div>}
+
+      <div className="profile-form__grid">
+        <Input
+          label="First name"
+          value={form.firstName}
+          onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))}
+          required
+        />
+        <Input
+          label="Last name"
+          value={form.lastName}
+          onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))}
+          required
+        />
+      </div>
+
+      <Input label="Email" type="email" value={user?.email ?? ""} disabled />
+      <Input
+        label="Phone"
+        type="tel"
+        value={form.phone}
+        onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+      />
+
+      <div className="profile-form__meta">
+        <span>
+          Member since <strong>{createdAt ? formatDate(createdAt) : "—"}</strong>
+        </span>
+        <Badge tone="blue">{user?.role ?? "USER"}</Badge>
+      </div>
+
+      <div className="profile-form__actions">
+        <Button type="submit" loading={saving} disabled={saving}>
+          Save Changes
+        </Button>
+      </div>
+    </form>
+  );
+};

@@ -17,5 +17,7 @@ databaseChangeLog:
       file: db/changelog/changes/007-insert-remaining-hotel-rooms.yaml
   - include:
       file: db/changelog/changes/008-complete-sample-hotels.yaml
+  - include:
+      file: db/changelog/changes/010-add-booking-hold-expires-at.yaml
 
 

@@ -21,6 +21,7 @@ public class BookingResponse {
     private BookingType bookingType;
     private BookingStatus status;
     private LocalDateTime bookingDate;
+    private LocalDateTime holdExpiresAt;
     private LocalDateTime checkInDate;
     private LocalDateTime checkOutDate;
     private LocalDateTime departureDate;

@@ -1,0 +1,118 @@
+@use "../../../app/styles/variables" as *;
+
+.adventure-cta {
+  padding: 0 var(--container-padding) var(--section-spacing);
+  max-width: var(--container-width);
+  margin: 0 auto;
+
+  &__inner {
+    position: relative;
+    padding: 88px 48px;
+    text-align: center;
+    background: var(--glass-strong);
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(160%);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-neu);
+    overflow: hidden;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      box-shadow: var(--shadow-neu-inset);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    &::before {
+      width: 280px;
+      height: 280px;
+      top: -140px;
+      right: -90px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    &::after {
+      width: 200px;
+      height: 200px;
+      bottom: -110px;
+      left: -50px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  &__title {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(32px, 4.6vw, 54px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.08;
+    color: var(--color-text);
+  }
+
+  &__text {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 18px auto 0;
+    font-size: var(--font-size-base);
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+
+  &__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 38px;
+    flex-wrap: wrap;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    padding: 16px 38px;
+    border-radius: var(--radius-full);
+    background: var(--color-cta);
+    color: var(--color-text-on-cta);
+    font-weight: 800;
+    font-size: var(--font-size-base);
+    box-shadow: var(--shadow-neu), 0 10px 24px rgba(174, 218, 91, 0.35);
+    transition: var(--transition-normal);
+
+    &:hover {
+      background: var(--color-cta-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-neu-hover), 0 14px 30px rgba(174, 218, 91, 0.4);
+    }
+  }
+
+  &__secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 16px 34px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-accent-dark);
+    font-weight: 700;
+    font-size: var(--font-size-base);
+    box-shadow: var(--shadow-neu-sm);
+    transition: var(--transition-normal);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-neu);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .adventure-cta__inner {
+    padding: 60px 26px;
+  }
+}

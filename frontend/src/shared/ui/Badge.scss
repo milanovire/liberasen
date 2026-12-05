@@ -1,0 +1,18 @@
+@use "../../app/styles/variables" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &--green { background: #e3f6d8; color: #3d7a1f; }
+  &--blue { background: #e3edfb; color: #2f5f9e; }
+  &--amber { background: #fdf1d7; color: #9a6b12; }
+  &--red { background: #fbe4e4; color: #a83a3a; }
+  &--gray { background: var(--color-surface-secondary); color: var(--color-text-secondary); }
+}

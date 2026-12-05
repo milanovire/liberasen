@@ -41,11 +41,29 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.departureDate BETWEEN :startDate AND :endDate")
     List<Booking> findBookingsByDepartureDateRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
     
-    @Query("SELECT b FROM Booking b WHERE b.hotelName = :hotelName AND b.roomNumber = :roomNumber AND b.checkInDate <= :checkOutDate AND b.checkOutDate >= :checkInDate AND b.status NOT IN ('CANCELLED')")
-    List<Booking> findConflictingHotelBookings(@Param("hotelName") String hotelName, 
+    @Query("SELECT b FROM Booking b WHERE b.hotelName = :hotelName AND b.roomNumber = :roomNumber AND b.checkInDate <= :checkOutDate AND b.checkOutDate >= :checkInDate AND b.status IN ('PAID', 'CONFIRMED', 'COMPLETED')")
+    List<Booking> findConflictingHotelBookings(@Param("hotelName") String hotelName,
                                              @Param("roomNumber") String roomNumber,
                                              @Param("checkInDate") LocalDateTime checkInDate,
                                              @Param("checkOutDate") LocalDateTime checkOutDate);
+
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.hotelName = :hotelName AND b.roomNumber = :roomNumber AND b.status = 'RESERVED' AND b.holdExpiresAt > :now AND b.userId <> :userId")
+    Long countActiveHotelHolds(@Param("hotelName") String hotelName,
+                             @Param("roomNumber") String roomNumber,
+                             @Param("now") LocalDateTime now,
+                             @Param("userId") Long userId);
+
+    @Query("SELECT b FROM Booking b WHERE b.hotelName = :hotelName AND b.roomNumber = :roomNumber AND b.status = 'RESERVED' AND b.holdExpiresAt > :now")
+    List<Booking> findActiveHotelHoldsByRoom(@Param("hotelName") String hotelName,
+                                            @Param("roomNumber") String roomNumber,
+                                            @Param("now") LocalDateTime now);
+
+    @Query("SELECT b FROM Booking b WHERE b.hotelName = :hotelName AND b.status = 'RESERVED' AND b.holdExpiresAt > :now")
+    List<Booking> findActiveHotelHoldsByHotel(@Param("hotelName") String hotelName,
+                                            @Param("now") LocalDateTime now);
+
+    @Query("SELECT b FROM Booking b WHERE b.status = 'RESERVED' AND b.holdExpiresAt IS NOT NULL AND b.holdExpiresAt < :now")
+    List<Booking> findExpiredHolds(@Param("now") LocalDateTime now);
     
     @Query("SELECT b FROM Booking b WHERE b.flightNumber = :flightNumber AND b.departureDate = :departureDate AND b.status NOT IN ('CANCELLED')")
     List<Booking> findConflictingFlightBookings(@Param("flightNumber") String flightNumber, 

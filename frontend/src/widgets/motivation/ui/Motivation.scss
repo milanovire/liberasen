@@ -1,0 +1,59 @@
+@use "../../../app/styles/variables" as *;
+
+.motivation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px var(--container-padding);
+  background: var(--color-background);
+
+  &__text {
+    position: relative;
+    margin: 0;
+    padding: 28px 44px;
+    font-size: clamp(26px, 3.6vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--color-text-light);
+    max-width: 1000px;
+    border-radius: var(--radius-xl);
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--shadow-neu);
+  }
+
+  &__base,
+  &__fill {
+    display: block;
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 28px 44px;
+    color: var(--color-text);
+    will-change: clip-path;
+  }
+
+  &__accent {
+    color: var(--color-accent-dark);
+  }
+}
+
+@media (max-width: 640px) {
+  .motivation {
+    padding: 48px 16px;
+
+    &__text {
+      padding: 20px 24px;
+      font-size: clamp(20px, 5.5vw, 28px);
+      letter-spacing: -0.5px;
+    }
+
+    &__fill {
+      inset: 20px 24px;
+    }
+  }
+}

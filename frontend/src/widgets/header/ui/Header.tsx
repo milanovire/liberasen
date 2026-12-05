@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../features/auth/model/AuthContext";
+import "./Header.scss";
+
+const navigation = [
+  { label: "Home", to: "/" },
+  { label: "Destinations", to: "/destinations" },
+  { label: "Hotels", to: "/hotels" },
+  { label: "About Us", to: "/about" },
+];
+
+export const Header = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const onLogout = () => {
+    logout();
+    setMenuOpen(false);
+    navigate("/");
+  };
+
+  return (
+    <header className="header">
+      <Link to="/" className="header__logo">
+        <span className="header__logo-icon">L</span>
+        <span>Liberasen</span>
+      </Link>
+
+      <nav className={`header__navigation ${menuOpen ? "header__navigation--open" : ""}`}>
+        {navigation.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            className={({ isActive }) =>
+              `header__link ${isActive ? "header__link--active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="header__actions">
+        {isAuthenticated && user ? (
+          <div className="header__user">
+            <Link to="/profile" className="header__user-name" onClick={() => setMenuOpen(false)}>
+              {user.firstName}
+            </Link>
+            <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
+              My Bookings
+            </Link>
+            <button type="button" className="header__logout" onClick={onLogout}>
+              Logout
+            </button>
+          </div>
+        ) : (
+          <div className="header__auth">
+            <Link to="/login" className="header__login" onClick={() => setMenuOpen(false)}>
+              Sign In
+            </Link>
+            <Link to="/register" className="header__signup" onClick={() => setMenuOpen(false)}>
+              Sign Up
+            </Link>
+          </div>
+        )}
+        <button
+          type="button"
+          className={`header__burger ${menuOpen ? "header__burger--open" : ""}`}
+          aria-label="Toggle menu"
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
+    </header>
+  );
+};

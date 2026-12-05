@@ -38,6 +38,9 @@ public class Booking {
     
     @Column(name = "booking_date", nullable = false)
     private LocalDateTime bookingDate;
+
+    @Column(name = "hold_expires_at")
+    private LocalDateTime holdExpiresAt;
     
     @Column(name = "check_in_date")
     private LocalDateTime checkInDate;
