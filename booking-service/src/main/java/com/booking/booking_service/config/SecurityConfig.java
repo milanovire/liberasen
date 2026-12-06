@@ -1,6 +1,7 @@
 package com.booking.booking_service.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -35,6 +36,8 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/api/hotels/public/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/search").permitAll()
+                .requestMatchers("/api/search/documents/**").hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers("/api/hotels", "/api/hotels/search/**", "/api/hotels/*/rooms/**").hasAnyRole("USER", "ADMIN", "MANAGER", "TRAVEL_AGENT")
                 .requestMatchers("/api/bookings", "/api/bookings/my-bookings", "/api/bookings/*").hasAnyRole("USER", "ADMIN", "MANAGER", "TRAVEL_AGENT")
                 .requestMatchers("/api/hotels/admin/**").hasAnyRole("ADMIN", "MANAGER")

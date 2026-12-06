@@ -17,6 +17,11 @@
 # Node.js dependencies
 node_modules/
 
+# Apache Lucene indexes
+lucene-index/
+lucene-indexes/
+indexes/
+
 # Build outputs
 dist/
 build/

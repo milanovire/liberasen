@@ -6,7 +6,7 @@ spring:
     name: order-service
 
   datasource:
-    url: jdbc:postgresql://localhost:${ORDER_DB_PORTS}/order_db
+    url: jdbc:postgresql://localhost:${ORDER_DB_PORTS}/${POSTGRES_DB_ORDER}
     username: ${POSTGRES_USERNAME_ORDER}
     password: ${POSTGRES_PASSWORD_ORDER}
     driver-class-name: org.postgresql.Driver

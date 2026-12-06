@@ -5,6 +5,8 @@ import com.booking.booking_service.service.HotelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,9 +24,9 @@ public class HotelController {
     
     
     @GetMapping("/public")
-    public ResponseEntity<List<HotelResponse>> getAllHotelsPublic() {
-        log.info("Getting all hotels (public access) - including hotels from all countries");
-        List<HotelResponse> response = hotelService.getAllHotelsPublic();
+    public ResponseEntity<Page<HotelResponse>> getAllHotelsPublic(Pageable pageable) {
+        log.info("Getting all hotels (public access) - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        Page<HotelResponse> response = hotelService.getAllHotelsPublic(pageable);
         return ResponseEntity.ok(response);
     }
 
@@ -88,9 +90,9 @@ public class HotelController {
     }
 
     @GetMapping
-    public ResponseEntity<List<HotelResponse>> getAllHotels() {
-        log.info("Getting all hotels");
-        List<HotelResponse> response = hotelService.getAllHotels();
+    public ResponseEntity<Page<HotelResponse>> getAllHotels(Pageable pageable) {
+        log.info("Getting all hotels - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        Page<HotelResponse> response = hotelService.getAllHotels(pageable);
         return ResponseEntity.ok(response);
     }
 
@@ -201,9 +203,9 @@ public class HotelController {
 
     @GetMapping("/admin/all")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<List<HotelResponse>> getAllHotelsAdmin() {
-        log.info("Getting all hotels (including inactive) for admin");
-        List<HotelResponse> response = hotelService.getAllHotelsAdmin();
+    public ResponseEntity<Page<HotelResponse>> getAllHotelsAdmin(Pageable pageable) {
+        log.info("Getting all hotels (including inactive) for admin - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        Page<HotelResponse> response = hotelService.getAllHotelsAdmin(pageable);
         return ResponseEntity.ok(response);
     }
 
