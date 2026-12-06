@@ -1,7 +1,7 @@
 package com.booking.booking_service.service;
 
 import com.booking.booking_service.dto.IndexDocumentRequest;
-import com.booking.booking_service.dto.SearchResponse;
+import com.booking.booking_service.dto.SearchResultItem;
 import com.booking.booking_service.dto.SearchStatsResponse;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -18,10 +18,14 @@ import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.PrefixQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -79,7 +83,14 @@ public class SearchService {
         log.info("Deleted document from index: {}", id);
     }
 
-    public SearchResponse search(String query, String field, int page, int size) throws IOException {
+    public void deleteByIdPrefix(String idPrefix) throws IOException {
+        indexWriter.deleteDocuments(new PrefixQuery(new Term(ID_FIELD, idPrefix)));
+        indexWriter.commit();
+        refreshSearcher();
+        log.info("Deleted documents with id prefix: {}", idPrefix);
+    }
+
+    public Page<SearchResultItem> search(String query, String field, int page, int size) throws IOException {
         QueryParser queryParser = new QueryParser(field != null && !field.isBlank() ? field : ALL_FIELD, analyzer);
         queryParser.setDefaultOperator(QueryParser.Operator.OR);
         Query luceneQuery;
@@ -92,25 +103,19 @@ public class SearchService {
         IndexSearcher currentSearcher = this.searcher;
         int offset = page * size;
         TopDocs topDocs = currentSearcher.search(luceneQuery, offset + size);
-        long totalHits = topDocs.totalHits.value;
 
-        List<SearchResponse.SearchResultItem> results = new ArrayList<>();
+        List<SearchResultItem> results = new ArrayList<>();
         ScoreDoc[] hits = topDocs.scoreDocs;
         for (int i = offset; i < Math.min(hits.length, offset + size); i++) {
             Document doc = currentSearcher.storedFields().document(hits[i].doc);
-            results.add(SearchResponse.SearchResultItem.builder()
+            results.add(SearchResultItem.builder()
                     .id(doc.get(ID_FIELD))
                     .score(hits[i].score)
                     .fields(extractStoredFields(doc))
                     .build());
         }
 
-        return SearchResponse.builder()
-                .totalHits(totalHits)
-                .page(page)
-                .size(size)
-                .results(results)
-                .build();
+        return new PageImpl<>(results, PageRequest.of(page, size), topDocs.totalHits.value);
     }
 
     public SearchStatsResponse getStats() throws IOException {

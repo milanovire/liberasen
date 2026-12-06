@@ -9,8 +9,12 @@ import com.booking.booking_service.repository.HotelRepository;
 import com.booking.booking_service.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -27,21 +31,20 @@ public class HotelService {
     private final HotelRepository hotelRepository;
     private final RoomRepository roomRepository;
     private final BookingRepository bookingRepository;
+    private final HotelIndexingService hotelIndexingService;
 
     @Transactional(readOnly = true)
-    public List<HotelResponse> getAllHotelsPublic() {
-        log.info("Getting all active hotels (public access) - including hotels from all countries");
-        return hotelRepository.findByIsActiveTrue().stream()
-                .map(this::mapToHotelResponse)
-                .collect(Collectors.toList());
+    public Page<HotelResponse> getAllHotelsPublic(Pageable pageable) {
+        log.info("Getting all active hotels (public access) - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        return hotelRepository.findByIsActiveTrue(pageable)
+                .map(this::mapToHotelResponse);
     }
 
     @Transactional(readOnly = true)
-    public List<HotelResponse> getAllHotels() {
-        log.info("Getting all active hotels");
-        return hotelRepository.findByIsActiveTrue().stream()
-                .map(this::mapToHotelResponse)
-                .collect(Collectors.toList());
+    public Page<HotelResponse> getAllHotels(Pageable pageable) {
+        log.info("Getting all active hotels - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        return hotelRepository.findByIsActiveTrue(pageable)
+                .map(this::mapToHotelResponse);
     }
 
     @Transactional(readOnly = true)
@@ -139,11 +142,10 @@ public class HotelService {
 
 
     @Transactional(readOnly = true)
-    public List<HotelResponse> getAllHotelsAdmin() {
-        log.info("Getting all hotels (including inactive) for admin");
-        return hotelRepository.findAll().stream()
-                .map(this::mapToHotelResponse)
-                .collect(Collectors.toList());
+    public Page<HotelResponse> getAllHotelsAdmin(Pageable pageable) {
+        log.info("Getting all hotels (including inactive) for admin - page {}, size {}", pageable.getPageNumber(), pageable.getPageSize());
+        return hotelRepository.findAll(pageable)
+                .map(this::mapToHotelResponse);
     }
 
     @Transactional(readOnly = true)
@@ -173,7 +175,9 @@ public class HotelService {
 
         Hotel savedHotel = hotelRepository.save(hotel);
         log.info("Hotel created successfully with ID: {}", savedHotel.getId());
-        
+
+        afterCommit(() -> hotelIndexingService.indexHotel(savedHotel));
+
         return mapToHotelResponse(savedHotel);
     }
 
@@ -197,7 +201,9 @@ public class HotelService {
 
         Hotel updatedHotel = hotelRepository.save(hotel);
         log.info("Hotel updated successfully");
-        
+
+        afterCommit(() -> hotelIndexingService.indexHotel(updatedHotel));
+
         return mapToHotelResponse(updatedHotel);
     }
 
@@ -210,6 +216,8 @@ public class HotelService {
         
         hotelRepository.delete(hotel);
         log.info("Hotel deleted successfully");
+
+        afterCommit(() -> hotelIndexingService.removeHotel(id));
     }
 
     @Transactional
@@ -282,6 +290,19 @@ public class HotelService {
         
         roomRepository.delete(room);
         log.info("Room deleted successfully");
+    }
+
+    private void afterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
     }
 
     private HotelResponse mapToHotelResponse(Hotel hotel) {

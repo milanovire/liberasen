@@ -1,12 +1,13 @@
 package com.booking.booking_service.controller;
 
 import com.booking.booking_service.dto.IndexDocumentRequest;
-import com.booking.booking_service.dto.SearchResponse;
+import com.booking.booking_service.dto.SearchResultItem;
 import com.booking.booking_service.dto.SearchStatsResponse;
 import com.booking.booking_service.service.SearchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class SearchController {
     private final SearchService searchService;
 
     @GetMapping
-    public ResponseEntity<SearchResponse> search(
+    public ResponseEntity<Page<SearchResultItem>> search(
             @RequestParam String q,
             @RequestParam(required = false) String field,
             @RequestParam(defaultValue = "0") int page,
@@ -31,7 +32,7 @@ public class SearchController {
         log.info("Searching documents: query='{}', field='{}', page={}, size={}", q, field, page, size);
         int safeSize = Math.min(Math.max(size, 1), 100);
         int safePage = Math.max(page, 0);
-        SearchResponse response = searchService.search(q, field, safePage, safeSize);
+        Page<SearchResultItem> response = searchService.search(q, field, safePage, safeSize);
         return ResponseEntity.ok(response);
     }
 
