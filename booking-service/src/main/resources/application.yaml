@@ -62,6 +62,10 @@ booking:
     max-pending-per-room: ${BOOKING_HOLD_MAX_PENDING_PER_ROOM:1}
     expiry-check-ms: ${BOOKING_HOLD_EXPIRY_CHECK_MS:60000}
 
+search:
+  index:
+    path: ${SEARCH_INDEX_PATH:./lucene-index}
+
 jwt:
   secret: ${JWT_SECRET}
   access-token-expiration: ${JWT_ACCESS}
