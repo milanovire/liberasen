@@ -138,6 +138,27 @@
     }
   }
 
+  &__map {
+    margin-top: 28px;
+
+    h3 {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text);
+      margin-bottom: 12px;
+    }
+
+    .hotel-map {
+      margin-top: 4px;
+    }
+  }
+
+  &__address {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: 12px;
+  }
+
   &__amenity-list {
     display: flex;
     flex-wrap: wrap;

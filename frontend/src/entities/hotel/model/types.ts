@@ -14,6 +14,12 @@ export interface Hotel {
   updatedAt: string | null;
 }
 
+export interface HotelSearchResult {
+  id: string;
+  score: number;
+  fields: Record<string, string>;
+}
+
 export interface Room {
   id: number;
   hotelId: number;

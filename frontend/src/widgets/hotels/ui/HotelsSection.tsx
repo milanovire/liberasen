@@ -16,7 +16,7 @@ export const HotelsSection = () => {
 
   useEffect(() => {
     hotelApi
-      .getHotels()
+      .getAllHotels()
       .then((data) =>
         setHotels(
           [...data]
@@ -37,7 +37,6 @@ export const HotelsSection = () => {
   return (
     <section className="hotels-section section" id="hotels">
       <SectionHeading
-        eyebrow="Find your perfect stay"
         title="Top Rated Hotels"
         description="Hand-picked stays with the highest guest ratings across the globe."
         linkTo="/hotels"

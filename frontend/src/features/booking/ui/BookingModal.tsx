@@ -7,6 +7,7 @@ import { Badge } from "../../../shared/ui/Badge";
 import { bookingApiClient } from "../../../entities/booking/api/bookingApi";
 import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { Hotel, Room } from "../../../entities/hotel/model/types";
+import { HotelMap } from "../../../entities/hotel/ui/HotelMap";
 import type { Booking } from "../../../entities/booking/model/types";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatPrice, toApiDateTime, toLocalDateTimeInput } from "../../../shared/lib/format";
@@ -132,6 +133,8 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
               {room.roomNumber ? ` · Room ${room.roomNumber}` : ""}
             </span>
           </div>
+
+          <HotelMap hotel={hotel} className="hotel-map--compact booking-form__map" />
 
           {error && <div className="booking-form__error">{error}</div>}
 
