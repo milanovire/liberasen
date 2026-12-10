@@ -7,6 +7,7 @@ import type { Hotel, Room } from "../../../entities/hotel/model/types";
 import { useAuth } from "../../../features/auth/model/AuthContext";
 import { BookingModal } from "../../../features/booking/ui/BookingModal";
 import { HotelImage } from "../../../entities/hotel/ui/HotelCard";
+import { HotelMap } from "../../../entities/hotel/ui/HotelMap";
 import { RatingStars } from "../../../shared/ui/RatingStars";
 import { Badge } from "../../../shared/ui/Badge";
 import { Button } from "../../../shared/ui/Button";
@@ -130,6 +131,16 @@ export const HotelDetailsPage = () => {
                     </div>
                   </div>
                 )}
+
+                <div className="hotel-details__map">
+                  <h3>Location</h3>
+                  {(hotel.address || location) && (
+                    <p className="hotel-details__address">
+                      {[hotel.address, location].filter(Boolean).join(", ")}
+                    </p>
+                  )}
+                  <HotelMap hotel={hotel} />
+                </div>
               </div>
 
               <aside className="hotel-details__rooms">

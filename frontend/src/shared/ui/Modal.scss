@@ -17,6 +17,7 @@
     max-width: 480px;
     max-height: 90vh;
     overflow-y: auto;
+    overflow-x: hidden;
     background: var(--color-background);
     border-radius: var(--radius-lg);
     box-shadow: 0 24px 60px rgba(23, 43, 80, 0.25);
@@ -60,6 +61,17 @@
 
   &__body {
     padding: 20px 24px 24px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .modal__header {
+    padding: 16px 16px 0;
+  }
+
+  .modal__body {
+    padding: 16px;
   }
 }
 

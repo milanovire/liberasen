@@ -5,8 +5,8 @@ import { Input, Textarea } from "../../../shared/ui/Input";
 import { Spinner } from "../../../shared/ui/Spinner";
 import { Badge } from "../../../shared/ui/Badge";
 import { bookingApiClient } from "../../../entities/booking/api/bookingApi";
-import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { Hotel, Room } from "../../../entities/hotel/model/types";
+import { HotelMap } from "../../../entities/hotel/ui/HotelMap";
 import type { Booking } from "../../../entities/booking/model/types";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatPrice, toApiDateTime, toLocalDateTimeInput } from "../../../shared/lib/format";
@@ -85,7 +85,6 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
         specialRequests: requests.trim() || undefined,
       });
 
-      await orderApiClient.payBooking({ bookingId: booking.id, paymentMethod: "CARD" });
       setResult(booking);
     } catch (err) {
       setError(errorMessage(err));
@@ -99,12 +98,17 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
   };
 
   return (
-    <Modal open={open} onClose={close} title={result ? "Booking Confirmed" : "Book Your Stay"}>
+    <Modal
+      open={open}
+      onClose={close}
+      title={result ? "Booking Reserved" : "Book Your Stay"}
+      wide
+    >
       {result ? (
         <div className="booking-result">
           <div className="booking-result__icon">✓</div>
           <p>
-            Your stay at <strong>{hotel?.name}</strong> has been reserved and paid.
+            Your stay at <strong>{hotel?.name}</strong> has been reserved.
           </p>
           <div className="booking-result__meta">
             <span>
@@ -116,7 +120,8 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
           {result.holdExpiresAt && result.status === "RESERVED" && (
             <p className="booking-result__hold">
               This room is held for you until{" "}
-              {new Date(result.holdExpiresAt).toLocaleTimeString()}.
+              {new Date(result.holdExpiresAt).toLocaleTimeString()}. You can complete
+              payment anytime from the Bookings page.
             </p>
           )}
           <Button variant="secondary" onClick={onClose}>
@@ -132,6 +137,8 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
               {room.roomNumber ? ` · Room ${room.roomNumber}` : ""}
             </span>
           </div>
+
+          <HotelMap hotel={hotel} className="hotel-map--compact booking-form__map" />
 
           {error && <div className="booking-form__error">{error}</div>}
 
@@ -182,7 +189,7 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
               Cancel
             </Button>
             <Button type="submit" loading={submitting} disabled={submitting || nights <= 0}>
-              Reserve & Pay
+              Reserve
             </Button>
           </div>
         </form>

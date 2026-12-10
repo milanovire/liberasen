@@ -6,6 +6,10 @@ import com.booking.order_service.entity.PaymentStatus;
 import com.booking.order_service.repository.OrderRepository;
 import com.booking.order_service.service.HotelValidationService;
 import com.booking.order_service.service.HotelService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +40,7 @@ public class OrderService {
     
     @Qualifier("interServiceRestTemplate")
     private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${booking.service.url}")
     private String bookingServiceUrl;
@@ -155,30 +160,45 @@ public class OrderService {
 
     private BookingResponse getBookingInfo(Long bookingId) {
         try {
-            log.info("Fetching booking info for ID: {} from URL: {}", bookingId, bookingServiceUrl + "/api/bookings/" + bookingId);
-            
-            String url = bookingServiceUrl + "/api/bookings/" + bookingId;
+            log.info("Fetching booking info for ID: {} from URL: {}", bookingId, bookingServiceUrl + "/api/bookings/internal/" + bookingId);
+
+            String url = bookingServiceUrl + "/api/bookings/internal/" + bookingId;
             ResponseEntity<BookingResponse> response = restTemplate.getForEntity(url, BookingResponse.class);
-            
+
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 log.info("Successfully fetched booking info for ID: {}", bookingId);
                 return response.getBody();
-            } else {
-                log.warn("Booking not found. Status: {}", response.getStatusCode());
-                return null;
             }
-            
-        } catch (org.springframework.web.client.HttpClientErrorException e) {
-            log.error("HTTP error fetching booking info for ID {}: Status={}, Message={}", 
-                     bookingId, e.getStatusCode(), e.getMessage());
+            throw new IllegalStateException("Booking service returned " + response.getStatusCode());
+
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound e) {
+            log.warn("Booking {} not found in booking service", bookingId);
             return null;
-        } catch (org.springframework.web.client.ResourceAccessException e) {
+        } catch (HttpStatusCodeException e) {
+            String message = extractErrorMessage(e);
+            log.error("Booking service error for ID {}: {} - {}", bookingId, e.getStatusCode(), message);
+            throw new IllegalArgumentException(message);
+        } catch (ResourceAccessException e) {
             log.error("Connection error fetching booking info for ID {}: {}", bookingId, e.getMessage());
             throw new RuntimeException("Cannot connect to booking service. Please check if booking-service is running on " + bookingServiceUrl);
         } catch (Exception e) {
             log.error("Unexpected error fetching booking info for ID {}: {}", bookingId, e.getMessage());
-            return null;
+            throw new RuntimeException("Failed to fetch booking info: " + e.getMessage());
         }
+    }
+
+    private String extractErrorMessage(HttpStatusCodeException e) {
+        try {
+            JsonNode body = objectMapper.readTree(e.getResponseBodyAsString());
+            if (body.hasNonNull("message")) {
+                return body.get("message").asText();
+            }
+            if (body.hasNonNull("error")) {
+                return body.get("error").asText();
+            }
+        } catch (Exception ignored) {
+        }
+        return "Booking service error: " + e.getStatusCode() + " " + e.getStatusText();
     }
 
     @Transactional(readOnly = true)

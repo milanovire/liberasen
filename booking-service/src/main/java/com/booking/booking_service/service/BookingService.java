@@ -114,6 +114,13 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
+    public BookingResponse getBookingInternal(Long id) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+        return mapToBookingResponse(booking);
+    }
+
+    @Transactional(readOnly = true)
     public BookingResponse getBookingById(Long id, Long userId, String userRole, Long travelAgentId) {
         log.info("Getting booking by ID: {} for user: {}", id, userId);
         

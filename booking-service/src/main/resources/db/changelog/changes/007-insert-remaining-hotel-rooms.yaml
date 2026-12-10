@@ -32,7 +32,7 @@ databaseChangeLog:
                   value: '["WiFi", "Tatami Mats", "Futon Beds", "Private Onsen", "Tea Ceremony"]'
               - column:
                   name: photos
-                  value: '["https://example.com/ryokan_suite_tokyo.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1614563638280-d3be7ab17cdb?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -72,7 +72,7 @@ databaseChangeLog:
                   value: '["WiFi", "Smart Controls", "Business Center", "City View", "Coffee Machine"]'
               - column:
                   name: photos
-                  value: '["https://example.com/business_suite_tokyo.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1706839638674-b15b4f0576e9?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -112,7 +112,7 @@ databaseChangeLog:
                   value: '["WiFi", "Sakura Garden View", "Balcony", "Mini Bar"]'
               - column:
                   name: photos
-                  value: '["https://example.com/sakura_view_room.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1725962479542-1be0a6b0d444?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -152,7 +152,7 @@ databaseChangeLog:
                   value: '["WiFi", "Smart TV", "Air Conditioning", "Private Bathroom"]'
               - column:
                   name: photos
-                  value: '["https://example.com/comfort_room_tokyo.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1718851972754-6638b49b4775?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -192,7 +192,7 @@ databaseChangeLog:
                   value: '["WiFi", "TV", "Air Conditioning", "Private Bathroom"]'
               - column:
                   name: photos
-                  value: '["https://example.com/economy_room_tokyo.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1773529757711-a96ff709ff48?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -232,7 +232,7 @@ databaseChangeLog:
                   value: '["WiFi", "Butler Service", "Hyde Park View", "Private Dining", "Champagne Bar"]'
               - column:
                   name: photos
-                  value: '["https://example.com/royal_suite_london.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1632743441209-8a09b8a37e25?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -272,7 +272,7 @@ databaseChangeLog:
                   value: '["WiFi", "Hyde Park View", "Living Area", "Mini Bar", "Room Service"]'
               - column:
                   name: photos
-                  value: '["https://example.com/park_view_suite_london.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1509983491249-f06f7a9d066f?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -312,7 +312,7 @@ databaseChangeLog:
                   value: '["WiFi", "Work Desk", "City View", "Coffee Machine", "Business Center"]'
               - column:
                   name: photos
-                  value: '["https://example.com/executive_room_london.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1628586829675-5757014a7029?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -352,7 +352,7 @@ databaseChangeLog:
                   value: '["WiFi", "Period Furniture", "Tea Service", "City View"]'
               - column:
                   name: photos
-                  value: '["https://example.com/classic_room_london.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1590490360836-2e3b067c082b?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -392,7 +392,7 @@ databaseChangeLog:
                   value: '["WiFi", "TV", "Air Conditioning", "Private Bathroom"]'
               - column:
                   name: photos
-                  value: '["https://example.com/standard_room_london.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1547473078-cbab237054c0?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -432,7 +432,7 @@ databaseChangeLog:
                   value: '["WiFi", "24K Gold Accents", "Private Elevator", "Helicopter Service", "Personal Chef"]'
               - column:
                   name: photos
-                  value: '["https://example.com/royal_suite_dubai.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1582882192859-d380f73ad221?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -472,7 +472,7 @@ databaseChangeLog:
                   value: '["WiFi", "Ocean View", "Private Beach", "Jacuzzi", "Butler Service"]'
               - column:
                   name: photos
-                  value: '["https://example.com/ocean_suite_dubai.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1595353022469-b4ab09707fd1?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -512,7 +512,7 @@ databaseChangeLog:
                   value: '["WiFi", "City View", "Private Balcony", "Mini Bar", "Room Service"]'
               - column:
                   name: photos
-                  value: '["https://example.com/deluxe_suite_dubai.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1749023098108-97924877ef74?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -552,7 +552,7 @@ databaseChangeLog:
                   value: '["WiFi", "Premium Amenities", "City View", "Smart Controls", "Coffee Machine"]'
               - column:
                   name: photos
-                  value: '["https://example.com/premium_room_dubai.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1609141806825-a9df26c6de2f?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -592,7 +592,7 @@ databaseChangeLog:
                   value: '["WiFi", "Modern Amenities", "City View", "Air Conditioning", "Private Bathroom"]'
               - column:
                   name: photos
-                  value: '["https://example.com/superior_room_dubai.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1669146907364-6cf31db559b0?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -602,48 +602,3 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   valueDate: 2024-01-01T00:00:00
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

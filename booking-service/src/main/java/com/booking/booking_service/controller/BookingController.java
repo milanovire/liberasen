@@ -67,6 +67,12 @@ public class BookingController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/internal/{id}")
+    public ResponseEntity<BookingResponse> getBookingInternal(@PathVariable Long id) {
+        log.info("Internal booking lookup for ID: {}", id);
+        return ResponseEntity.ok(bookingService.getBookingInternal(id));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> getBookingById(

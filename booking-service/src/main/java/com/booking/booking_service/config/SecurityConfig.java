@@ -3,6 +3,7 @@ package com.booking.booking_service.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -35,6 +36,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(authz -> authz
+                .requestMatchers("/api/bookings/internal/**")
+                    .access((authentication, context) ->
+                        isInternalServiceCall(context.getRequest()) ? new AuthorizationDecision(true) : new AuthorizationDecision(false))
                 .requestMatchers("/api/hotels/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/search").permitAll()
                 .requestMatchers("/api/search/documents/**").hasAnyRole("ADMIN", "MANAGER")
@@ -47,10 +51,7 @@ public class SecurityConfig {
 
                 .requestMatchers("/actuator/**").permitAll()
 
-                .requestMatchers(request -> 
-                    request.getHeader("X-Internal-Call") != null && 
-                    "order-service".equals(request.getHeader("X-Service-Name"))
-                ).permitAll()
+                .requestMatchers(request -> isInternalServiceCall(request)).permitAll()
                 
                 .anyRequest().authenticated()
             )
@@ -60,6 +61,11 @@ public class SecurityConfig {
         http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static boolean isInternalServiceCall(jakarta.servlet.http.HttpServletRequest request) {
+        return request.getHeader("X-Internal-Call") != null
+                && "order-service".equals(request.getHeader("X-Service-Name"));
     }
 
     @Bean

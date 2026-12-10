@@ -90,5 +90,3 @@ databaseChangeLog:
             tableName: rooms
             columnNames: hotel_id, room_number
             constraintName: uk_rooms_hotel_room_number
-
-

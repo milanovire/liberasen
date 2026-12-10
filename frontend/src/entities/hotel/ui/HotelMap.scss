@@ -1,0 +1,48 @@
+@use "../../../app/styles/variables" as *;
+
+.hotel-map {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-secondary);
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--color-border);
+
+  &__canvas {
+    height: 320px;
+    width: 100%;
+  }
+
+  &--compact &__canvas {
+    height: 180px;
+  }
+
+  &__status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    text-align: center;
+  }
+
+  &__pin {
+    background: transparent;
+    border: none;
+  }
+
+  &__pin-dot {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 4px auto 0;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--color-accent-dark);
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(23, 43, 80, 0.35);
+  }
+}
