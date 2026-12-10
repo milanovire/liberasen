@@ -1,6 +1,7 @@
 package com.booking.booking_service.service;
 
 import com.booking.booking_service.dto.BookingEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -14,14 +15,23 @@ import java.util.concurrent.CompletableFuture;
 @Slf4j
 public class KafkaProducerService {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
 
     public void sendBookingEvent(BookingEvent bookingEvent) {
         String topic = "booking-events";
-        
+
         log.info("Sending booking event to topic {}: {}", topic, bookingEvent);
-        
-        CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(topic, bookingEvent.getBookingId().toString(), bookingEvent);
+
+        String payload;
+        try {
+            payload = objectMapper.writeValueAsString(bookingEvent);
+        } catch (Exception e) {
+            log.error("Failed to serialize booking event: {}", e.getMessage());
+            return;
+        }
+
+        CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(topic, bookingEvent.getBookingId().toString(), payload);
         
         future.whenComplete((result, ex) -> {
             if (ex == null) {

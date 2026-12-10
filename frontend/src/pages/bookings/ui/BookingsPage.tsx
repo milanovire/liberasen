@@ -34,6 +34,7 @@ export const BookingsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [payingId, setPayingId] = useState<number | null>(null);
   const [confirmCancel, setConfirmCancel] = useState<Booking | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -76,12 +77,24 @@ export const BookingsPage = () => {
     }
   };
 
+  const doPay = async (booking: Booking) => {
+    setPayingId(booking.id);
+    setActionError(null);
+    try {
+      await orderApiClient.payBooking({ bookingId: booking.id, paymentMethod: "CARD" });
+      await load();
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setPayingId(null);
+    }
+  };
+
   return (
     <>
       <Header />
       <main className="page bookings-page">
         <SectionHeading
-          eyebrow="My account"
           title="My Bookings"
           description="All your hotel, flight and taxi bookings with their current status."
         />
@@ -103,6 +116,10 @@ export const BookingsPage = () => {
                 </button>
               ))}
             </div>
+
+            {actionError && !confirmCancel && (
+              <div className="bookings-page__error bookings-page__page-error">{actionError}</div>
+            )}
 
             {filtered.length === 0 ? (
               <EmptyState
@@ -135,6 +152,15 @@ export const BookingsPage = () => {
                             >
                               Payment: {order.paymentStatus}
                             </Badge>
+                          )}
+                          {booking.status === "RESERVED" && !order && (
+                            <Button
+                              size="sm"
+                              loading={payingId === booking.id}
+                              onClick={() => void doPay(booking)}
+                            >
+                              Pay
+                            </Button>
                           )}
                           {cancellable(booking.status) && (
                             <Button

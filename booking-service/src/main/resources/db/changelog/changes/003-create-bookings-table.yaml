@@ -133,5 +133,3 @@ databaseChangeLog:
             columns:
               - column:
                   name: departure_date
-
-

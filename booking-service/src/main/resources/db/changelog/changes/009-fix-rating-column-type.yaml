@@ -7,30 +7,3 @@ databaseChangeLog:
             tableName: hotels
             columnName: rating
             newDataType: FLOAT
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

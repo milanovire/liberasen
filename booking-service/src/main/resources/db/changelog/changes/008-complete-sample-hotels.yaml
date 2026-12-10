@@ -32,7 +32,7 @@ databaseChangeLog:
                   value: '["WiFi", "TV", "Air Conditioning"]'
               - column:
                   name: photos
-                  value: '["https://example.com/standard_room_ny.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1714138083505-fc47d575e3b1?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -72,7 +72,7 @@ databaseChangeLog:
                   value: '["WiFi", "Separate Living Area", "Kitchenette", "City View"]'
               - column:
                   name: photos
-                  value: '["https://example.com/family_suite_ny.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1793986493763-3b5d73550e7f?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -112,7 +112,7 @@ databaseChangeLog:
                   value: '["WiFi", "Work Desk", "Coffee Machine", "City View"]'
               - column:
                   name: photos
-                  value: '["https://example.com/business_room_ny.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1683219390820-02c6fc5243ec?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -152,7 +152,7 @@ databaseChangeLog:
                   value: '["WiFi", "TV", "Air Conditioning"]'
               - column:
                   name: photos
-                  value: '["https://example.com/economy_room_ny.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1682452664065-e0d911ca967e?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -192,7 +192,7 @@ databaseChangeLog:
                   value: '["WiFi", "Garden View", "Balcony", "Air Conditioning"]'
               - column:
                   name: photos
-                  value: '["https://example.com/garden_view_room_miami.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1637245057059-bc7c9df9e333?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -232,7 +232,7 @@ databaseChangeLog:
                   value: '["WiFi", "Partial Ocean View", "Balcony", "Mini Bar"]'
               - column:
                   name: photos
-                  value: '["https://example.com/standard_ocean_room_miami.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1733424889184-27d03c927e16?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -272,7 +272,7 @@ databaseChangeLog:
                   value: '["WiFi", "Beach Access", "Family Amenities", "Kitchenette"]'
               - column:
                   name: photos
-                  value: '["https://example.com/family_room_miami.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1654120813980-5675ffd7eb8e?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -312,7 +312,7 @@ databaseChangeLog:
                   value: '["WiFi", "Full Ocean View", "Private Balcony", "Jacuzzi", "Mini Bar"]'
               - column:
                   name: photos
-                  value: '["https://example.com/deluxe_oceanfront_miami.jpg"]'
+                  value: '["https://images.unsplash.com/photo-1778261456900-c6e1028a35b5?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"]'
               - column:
                   name: is_available
                   valueBoolean: true
@@ -322,48 +322,3 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   valueDate: 2024-01-01T00:00:00
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
