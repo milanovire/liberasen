@@ -1,7 +1,7 @@
 import { API_URLS } from "../../../shared/config/env";
 import { createApiClient } from "../../../shared/api/http";
 import type { Page } from "../../../shared/api/types";
-import type { Country, Hotel, HotelSearchResult, Room } from "../model/types";
+import type { Country, Hotel, HotelPayload, HotelSearchResult, Room, RoomPayload } from "../model/types";
 
 const bookingApi = createApiClient(API_URLS.booking);
 
@@ -51,4 +51,33 @@ export const hotelApi = {
     bookingApi
       .get<Hotel[]>(`/api/hotels/public/search/country/${encodeURIComponent(country)}`)
       .then((r) => r.data),
+
+  searchHotelsByName: (name: string) =>
+    bookingApi
+      .get<Hotel[]>(`/api/hotels/search/name/${encodeURIComponent(name)}`)
+      .then((r) => r.data),
+
+  getAllHotelsAdmin: (params: HotelListParams = {}) =>
+    bookingApi.get<Page<Hotel>>("/api/hotels/admin/all", { params }).then((r) => r.data),
+
+  createHotel: (payload: HotelPayload) =>
+    bookingApi.post<Hotel>("/api/hotels/admin", payload).then((r) => r.data),
+
+  updateHotel: (id: number, payload: HotelPayload) =>
+    bookingApi.put<Hotel>(`/api/hotels/admin/${id}`, payload).then((r) => r.data),
+
+  deleteHotel: (id: number) =>
+    bookingApi.delete(`/api/hotels/admin/${id}`).then((r) => r.data),
+
+  getAllHotelRoomsAdmin: (hotelId: number) =>
+    bookingApi.get<Room[]>(`/api/hotels/admin/${hotelId}/rooms/all`).then((r) => r.data),
+
+  createRoom: (payload: RoomPayload) =>
+    bookingApi.post<Room>("/api/hotels/admin/rooms", payload).then((r) => r.data),
+
+  updateRoom: (id: number, payload: RoomPayload) =>
+    bookingApi.put<Room>(`/api/hotels/admin/rooms/${id}`, payload).then((r) => r.data),
+
+  deleteRoom: (id: number) =>
+    bookingApi.delete(`/api/hotels/admin/rooms/${id}`).then((r) => r.data),
 };

@@ -53,6 +53,11 @@ export const Header = () => {
             <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
               My Bookings
             </Link>
+            {user.role === "ADMIN" && (
+              <Link to="/admin" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                Admin Panel
+              </Link>
+            )}
             <button type="button" className="header__logout" onClick={onLogout}>
               Logout
             </button>

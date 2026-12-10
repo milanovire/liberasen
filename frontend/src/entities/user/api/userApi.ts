@@ -1,6 +1,14 @@
 import { API_URLS } from "../../../shared/config/env";
 import { createApiClient } from "../../../shared/api/http";
-import type { AuthResponse, LoginPayload, RegisterPayload, UserProfile } from "../model/types";
+import type {
+  AdminUser,
+  AuthResponse,
+  LoginPayload,
+  RegisterPayload,
+  UserAdminStats,
+  UserProfile,
+  UserRole,
+} from "../model/types";
 
 const userApi = createApiClient(API_URLS.user);
 
@@ -25,5 +33,28 @@ export const userApiClient = {
   updateProfile: (data: { firstName?: string; lastName?: string; phone?: string }) =>
     userApi
       .put<UserProfile>("/api/users/profile", null, { params: data })
+      .then((r) => r.data),
+
+  getAllUsers: () => userApi.get<AdminUser[]>("/api/users").then((r) => r.data),
+
+  getUsersByRole: (role: UserRole) =>
+    userApi.get<AdminUser[]>(`/api/users/role/${role}`).then((r) => r.data),
+
+  getAdminStats: () =>
+    userApi.get<UserAdminStats>("/api/users/admin/stats").then((r) => r.data),
+
+  updateUserRole: (id: number, role: UserRole) =>
+    userApi
+      .put<AdminUser>(`/api/users/${id}/role`, null, { params: { role } })
+      .then((r) => r.data),
+
+  updateUserStatus: (id: number, enabled: boolean) =>
+    userApi
+      .put<AdminUser>(`/api/users/${id}/status`, null, { params: { enabled } })
+      .then((r) => r.data),
+
+  getClientsByTravelAgent: (travelAgentId: number) =>
+    userApi
+      .get<AdminUser[]>(`/api/users/travel-agent/${travelAgentId}/clients`)
       .then((r) => r.data),
 };

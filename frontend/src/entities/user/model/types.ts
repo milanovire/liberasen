@@ -33,3 +33,24 @@ export interface AuthResponse {
   role: UserRole;
   travelAgentId: number | null;
 }
+
+export interface AdminUser {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+  enabled: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+  travelAgentId: number | null;
+}
+
+export interface UserAdminStats {
+  users: number;
+  managers: number;
+  travelAgents: number;
+  admins: number;
+  total: number;
+}

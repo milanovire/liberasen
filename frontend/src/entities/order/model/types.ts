@@ -22,6 +22,15 @@ export interface Order {
   updatedAt: string | null;
 }
 
+export interface OrderAdminStats {
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+  refunded: number;
+  total: number;
+}
+
 export interface PayBookingPayload {
   bookingId: number;
   paymentMethod?: string;

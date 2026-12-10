@@ -47,3 +47,29 @@ export interface Country {
   image: string | null;
   description: string | null;
 }
+
+export interface HotelPayload {
+  name: string;
+  address: string;
+  city: string;
+  country: string;
+  description?: string;
+  rating?: number;
+  starRating?: number;
+  amenities?: string;
+  photos?: string;
+  isActive?: boolean;
+}
+
+export interface RoomPayload {
+  hotelId?: number;
+  roomType: string;
+  roomNumber: string;
+  pricePerNight: number;
+  currency?: string;
+  maxOccupancy: number;
+  description?: string;
+  amenities?: string;
+  photos?: string;
+  isAvailable?: boolean;
+}
