@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { userApiClient } from "../../../../entities/user/api/userApi";
 import { useAuth } from "../../../../features/auth/model/AuthContext";
-import type { AdminUser, ManagerPayload, UserRole } from "../../../../entities/user/model/types";
+import type { AdminUser, StaffPayload, UserRole } from "../../../../entities/user/model/types";
 import { formatDate } from "../../../../shared/lib/format";
 import { errorMessage } from "../../../../shared/lib/error";
+import { isValidPhone, PHONE_HINT } from "../../../../shared/lib/phone";
 import { Button } from "../../../../shared/ui/Button";
 import { Modal } from "../../../../shared/ui/Modal";
 import { Input, Select } from "../../../../shared/ui/Input";
@@ -21,15 +22,19 @@ import {
 } from "../components/AdminUI";
 
 const ROLES: UserRole[] = ["USER", "MANAGER", "TRAVEL_AGENT", "ADMIN"];
+const STAFF_ROLES: StaffPayload["role"][] = ["MANAGER", "ADMIN"];
 const SUPER_ADMIN_EMAIL = "admin@liberasen.com";
-const MANAGER_EMAIL_DOMAIN = "@liberasen.com";
+const STAFF_EMAIL_DOMAIN = "@liberasen.com";
 
-const emptyManagerForm: ManagerPayload = {
+const isStaffEmail = (email: string) => email.toLowerCase().endsWith(STAFF_EMAIL_DOMAIN);
+
+const emptyStaffForm: StaffPayload = {
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
   password: "",
+  role: "MANAGER",
 };
 
 export const AdminUsersPage = () => {
@@ -40,12 +45,10 @@ export const AdminUsersPage = () => {
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [roleTarget, setRoleTarget] = useState<{ user: AdminUser; role: UserRole } | null>(null);
-  const [statusTarget, setStatusTarget] = useState<AdminUser | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
-  const [managerModalOpen, setManagerModalOpen] = useState(false);
-  const [managerForm, setManagerForm] = useState<ManagerPayload>(emptyManagerForm);
-  const [managerError, setManagerError] = useState<string | null>(null);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [staffForm, setStaffForm] = useState<StaffPayload>(emptyStaffForm);
+  const [staffError, setStaffError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -77,51 +80,28 @@ export const AdminUsersPage = () => {
     });
   }, [users, search, roleFilter, statusFilter]);
 
-  const applyRole = async () => {
-    if (!roleTarget) return;
-    setBusyId(roleTarget.user.id);
-    setActionError(null);
-    try {
-      await userApiClient.updateUserRole(roleTarget.user.id, roleTarget.role);
-      setRoleTarget(null);
-      await load();
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const applyStatus = async () => {
-    if (!statusTarget) return;
-    setBusyId(statusTarget.id);
-    setActionError(null);
-    try {
-      await userApiClient.updateUserStatus(statusTarget.id, !statusTarget.enabled);
-      setStatusTarget(null);
-      await load();
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
   const isSuperAdmin = currentUser?.email?.toLowerCase() === SUPER_ADMIN_EMAIL;
 
   const canDelete = (u: AdminUser) =>
-    u.id !== currentUser?.id && (u.role !== "ADMIN" || isSuperAdmin);
+    u.id !== currentUser?.id &&
+    isStaffEmail(u.email) &&
+    (u.role !== "ADMIN" || isSuperAdmin);
 
-  const createManager = async () => {
+  const createStaff = async () => {
+    const phone = staffForm.phone?.trim() ?? "";
+    if (phone && !isValidPhone(phone)) {
+      setStaffError(`Invalid phone number. ${PHONE_HINT}`);
+      return;
+    }
     setBusyId(-1);
-    setManagerError(null);
+    setStaffError(null);
     try {
-      await userApiClient.createManager(managerForm);
-      setManagerModalOpen(false);
-      setManagerForm(emptyManagerForm);
+      await userApiClient.createStaffAccount(staffForm);
+      setStaffModalOpen(false);
+      setStaffForm(emptyStaffForm);
       await load();
     } catch (err) {
-      setManagerError(errorMessage(err));
+      setStaffError(errorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -175,26 +155,6 @@ export const AdminUsersPage = () => {
       className: "admin-table__actions",
       render: (u) => (
         <div className="admin-table__actions">
-          <Select
-            aria-label={`Change role for ${u.email}`}
-            value={u.role}
-            options={ROLES.map((r) => ({ value: r, label: r }))}
-            onChange={(e) => {
-              const role = e.target.value as UserRole;
-              if (role !== u.role) setRoleTarget({ user: u, role });
-            }}
-          />
-          <Button
-            variant={u.enabled ? "danger" : "secondary"}
-            size="sm"
-            loading={busyId === u.id}
-            onClick={(e) => {
-              e.stopPropagation();
-              setStatusTarget(u);
-            }}
-          >
-            {u.enabled ? "Disable" : "Enable"}
-          </Button>
           {canDelete(u) && (
             <Button
               variant="danger"
@@ -216,10 +176,10 @@ export const AdminUsersPage = () => {
     <>
       <AdminPageHeader
         title="User Management"
-        description="View all system users, change roles, activate or deactivate accounts, and manage managers."
+        description="View all system users. Staff accounts (@liberasen.com) can be added manually"
         actions={
-          <Button onClick={() => { setManagerError(null); setManagerModalOpen(true); }}>
-            + Add manager
+          <Button onClick={() => { setStaffError(null); setStaffModalOpen(true); }}>
+            + Add staff member
           </Button>
         }
       />
@@ -269,75 +229,64 @@ export const AdminUsersPage = () => {
       )}
 
       <Modal
-        open={roleTarget !== null}
-        onClose={() => setRoleTarget(null)}
-        title="Change user role"
-      >
-        {roleTarget && (
-          <div>
-            <p>
-              Change role of <strong>{roleTarget.user.firstName} {roleTarget.user.lastName}</strong> ({roleTarget.user.email}) from{" "}
-              <strong>{roleTarget.user.role}</strong> to <strong>{roleTarget.role}</strong>?
-            </p>
-            {actionError && <p className="admin-error-text">{actionError}</p>}
-            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
-              <Button variant="ghost" onClick={() => setRoleTarget(null)}>Cancel</Button>
-              <Button loading={busyId === roleTarget.user.id} onClick={() => void applyRole()}>
-                Update role
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <Modal
-        open={managerModalOpen}
-        onClose={() => setManagerModalOpen(false)}
-        title="Add manager"
+        open={staffModalOpen}
+        onClose={() => setStaffModalOpen(false)}
+        title="Add staff member"
       >
         <div className="admin-form-grid">
           <Input
             label="First name *"
-            value={managerForm.firstName}
-            onChange={(e) => setManagerForm({ ...managerForm, firstName: e.target.value })}
+            value={staffForm.firstName}
+            onChange={(e) => setStaffForm({ ...staffForm, firstName: e.target.value })}
           />
           <Input
             label="Last name *"
-            value={managerForm.lastName}
-            onChange={(e) => setManagerForm({ ...managerForm, lastName: e.target.value })}
+            value={staffForm.lastName}
+            onChange={(e) => setStaffForm({ ...staffForm, lastName: e.target.value })}
           />
           <Input
-            label={`Email * (must end with ${MANAGER_EMAIL_DOMAIN})`}
+            label={`Email * (must end with ${STAFF_EMAIL_DOMAIN})`}
             type="email"
-            value={managerForm.email}
-            onChange={(e) => setManagerForm({ ...managerForm, email: e.target.value })}
+            value={staffForm.email}
+            onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })}
           />
           <Input
             label="Phone"
-            value={managerForm.phone ?? ""}
-            onChange={(e) => setManagerForm({ ...managerForm, phone: e.target.value })}
+            type="tel"
+            placeholder="+15551234567"
+            hint={PHONE_HINT}
+            value={staffForm.phone ?? ""}
+            onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })}
           />
           <Input
             label="Password *"
             type="password"
-            value={managerForm.password}
-            onChange={(e) => setManagerForm({ ...managerForm, password: e.target.value })}
+            value={staffForm.password}
+            onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
+          />
+          <Select
+            label="Role"
+            value={staffForm.role}
+            onChange={(e) =>
+              setStaffForm({ ...staffForm, role: e.target.value as StaffPayload["role"] })
+            }
+            options={STAFF_ROLES.map((r) => ({ value: r, label: r }))}
           />
         </div>
-        {managerError && <p className="admin-error-text">{managerError}</p>}
+        {staffError && <p className="admin-error-text">{staffError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
-          <Button variant="ghost" onClick={() => setManagerModalOpen(false)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => setStaffModalOpen(false)}>Cancel</Button>
           <Button
             loading={busyId === -1}
             disabled={
-              !managerForm.firstName.trim() ||
-              !managerForm.lastName.trim() ||
-              !managerForm.email.trim().toLowerCase().endsWith(MANAGER_EMAIL_DOMAIN) ||
-              managerForm.password.length < 6
+              !staffForm.firstName.trim() ||
+              !staffForm.lastName.trim() ||
+              !staffForm.email.trim().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN) ||
+              staffForm.password.length < 6
             }
-            onClick={() => void createManager()}
+            onClick={() => void createStaff()}
           >
-            Create manager
+            Create staff account
           </Button>
         </div>
       </Modal>
@@ -358,33 +307,6 @@ export const AdminUsersPage = () => {
               <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button>
               <Button variant="danger" loading={busyId === deleteTarget.id} onClick={() => void doDelete()}>
                 Yes, remove
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <Modal
-        open={statusTarget !== null}
-        onClose={() => setStatusTarget(null)}
-        title={statusTarget?.enabled ? "Disable account" : "Enable account"}
-      >
-        {statusTarget && (
-          <div>
-            <p>
-              {statusTarget.enabled ? "Disable" : "Enable"} account of{" "}
-              <strong>{statusTarget.firstName} {statusTarget.lastName}</strong> ({statusTarget.email})?
-              {statusTarget.enabled && " They will no longer be able to sign in."}
-            </p>
-            {actionError && <p className="admin-error-text">{actionError}</p>}
-            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
-              <Button variant="ghost" onClick={() => setStatusTarget(null)}>Cancel</Button>
-              <Button
-                variant={statusTarget.enabled ? "danger" : "primary"}
-                loading={busyId === statusTarget.id}
-                onClick={() => void applyStatus()}
-              >
-                {statusTarget.enabled ? "Yes, disable" : "Yes, enable"}
               </Button>
             </div>
           </div>

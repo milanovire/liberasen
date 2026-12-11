@@ -55,10 +55,11 @@ export interface UserAdminStats {
   total: number;
 }
 
-export interface ManagerPayload {
+export interface StaffPayload {
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
   password: string;
+  role: "MANAGER" | "ADMIN";
 }

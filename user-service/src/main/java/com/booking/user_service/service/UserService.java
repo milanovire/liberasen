@@ -2,8 +2,8 @@ package com.booking.user_service.service;
 
 import com.booking.user_service.dto.AuthResponse;
 import com.booking.user_service.dto.LoginRequest;
-import com.booking.user_service.dto.RegisterManagerRequest;
 import com.booking.user_service.dto.RegisterRequest;
+import com.booking.user_service.dto.RegisterStaffRequest;
 import com.booking.user_service.dto.UserResponse;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.entity.User;
@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,16 +32,28 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private static final String SUPER_ADMIN_EMAIL = "admin@liberasen.com";
-    private static final String MANAGER_EMAIL_DOMAIN = "@liberasen.com";
+    private static final String STAFF_EMAIL_DOMAIN = "@liberasen.com";
+    private static final List<Role> STAFF_ROLES = List.of(Role.MANAGER, Role.ADMIN);
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+[0-9]{1,15}$");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
 
+    private void validatePhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("Phone number is required");
+        }
+        if (!PHONE_PATTERN.matcher(phone.trim()).matches()) {
+            throw new IllegalArgumentException("Phone must start with + followed by 1-15 digits");
+        }
+    }
+
     public AuthResponse register(RegisterRequest request) {
         log.info("Registering new user with email: {}", request.getEmail());
-        
+        validatePhone(request.getPhone());
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
         }
@@ -120,16 +133,27 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public UserResponse createManager(RegisterManagerRequest request) {
+    public UserResponse createStaffAccount(RegisterStaffRequest request) {
         String email = request.getEmail().trim().toLowerCase();
-        log.info("Creating manager account with email: {}", email);
+        log.info("Creating staff account with email: {}", email);
 
-        if (!email.endsWith(MANAGER_EMAIL_DOMAIN)) {
-            throw new IllegalArgumentException("Manager email must end with " + MANAGER_EMAIL_DOMAIN);
+        if (!email.endsWith(STAFF_EMAIL_DOMAIN)) {
+            throw new IllegalArgumentException("Staff email must end with " + STAFF_EMAIL_DOMAIN);
         }
         if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Email already exists");
         }
+
+        Role role;
+        try {
+            role = Role.valueOf(request.getRole().trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Role must be MANAGER or ADMIN");
+        }
+        if (!STAFF_ROLES.contains(role)) {
+            throw new IllegalArgumentException("Role must be MANAGER or ADMIN");
+        }
+        validatePhone(request.getPhone());
 
         User user = User.builder()
                 .firstName(request.getFirstName().trim())
@@ -137,12 +161,12 @@ public class UserService {
                 .email(email)
                 .phone(request.getPhone())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(Role.MANAGER)
+                .role(role)
                 .enabled(true)
                 .build();
 
         User savedUser = userRepository.save(user);
-        log.info("Manager account created with ID: {}", savedUser.getId());
+        log.info("Staff account created with ID: {} and role: {}", savedUser.getId(), role);
         return mapToUserResponse(savedUser);
     }
 
@@ -159,6 +183,10 @@ public class UserService {
                 && !SUPER_ADMIN_EMAIL.equalsIgnoreCase(requester.getEmail())) {
             throw new AccessDeniedException("Only " + SUPER_ADMIN_EMAIL + " can delete administrator accounts");
         }
+        if (target.getEmail() == null
+                || !target.getEmail().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN)) {
+            throw new IllegalArgumentException("Only " + STAFF_EMAIL_DOMAIN + " accounts can be removed");
+        }
 
         userRepository.delete(target);
         log.info("User {} deleted by {}", target.getEmail(), requester.getEmail());
@@ -170,6 +198,7 @@ public class UserService {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalArgumentException("User with email " + request.getEmail() + " already exists");
         }
+        validatePhone(request.getPhone());
 
         User user = User.builder()
                 .firstName(request.getFirstName())
@@ -191,7 +220,16 @@ public class UserService {
     public UserResponse updateUserRole(Long userId, Role newRole) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new IllegalArgumentException("Administrator accounts cannot have their role changed");
+        }
+
+        if (user.getEmail() == null
+                || !user.getEmail().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN)) {
+            throw new IllegalArgumentException("Only " + STAFF_EMAIL_DOMAIN + " accounts can be assigned a staff role");
+        }
+
         user.setRole(newRole);
         User updatedUser = userRepository.save(user);
         
@@ -221,6 +259,7 @@ public class UserService {
             user.setLastName(lastName.trim());
         }
         if (phone != null && !phone.trim().isEmpty()) {
+            validatePhone(phone);
             user.setPhone(phone.trim());
         }
         

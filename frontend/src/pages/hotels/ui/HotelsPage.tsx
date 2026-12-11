@@ -203,7 +203,6 @@ export const HotelsPage = () => {
       <Header />
       <main className="page hotels-page">
         <SectionHeading
-          eyebrow="Find your perfect stay"
           title={countryFilter ? `Hotels in ${countryFilter}` : "All Hotels"}
           description="Browse verified hotels and book your next stay in a few clicks."
         />

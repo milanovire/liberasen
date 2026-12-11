@@ -307,7 +307,7 @@ export const DonutChart = ({
         {segments.map((s) => (
           <li key={s.label}>
             <span className="admin-donut__dot" style={{ background: s.color }} />
-            {s.label}
+            <span className="admin-donut__label">{s.label}</span>
             <strong>{s.value}</strong>
           </li>
         ))}

@@ -7,6 +7,7 @@ import { Spinner } from "../../../shared/ui/Spinner";
 import { Badge } from "../../../shared/ui/Badge";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatDate } from "../../../shared/lib/format";
+import { isValidPhone, PHONE_HINT } from "../../../shared/lib/phone";
 import "./ProfileForm.scss";
 
 export const ProfileForm = () => {
@@ -16,6 +17,7 @@ export const ProfileForm = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -43,11 +45,18 @@ export const ProfileForm = () => {
     setSaving(true);
     setError(null);
     setSaved(false);
+    const phone = form.phone.trim();
+    if (phone && !isValidPhone(phone)) {
+      setPhoneError(`Invalid phone number. ${PHONE_HINT}`);
+      setSaving(false);
+      return;
+    }
+    setPhoneError(null);
     try {
       await userApiClient.updateProfile({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
-        phone: form.phone.trim(),
+        phone,
       });
       await refreshProfile();
       setSaved(true);
@@ -84,8 +93,14 @@ export const ProfileForm = () => {
       <Input
         label="Phone"
         type="tel"
+        placeholder="+15551234567"
+        hint={PHONE_HINT}
         value={form.phone}
-        onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+        error={phoneError ?? undefined}
+        onChange={(e) => {
+          setPhoneError(null);
+          setForm((p) => ({ ...p, phone: e.target.value }));
+        }}
       />
 
       <div className="profile-form__meta">

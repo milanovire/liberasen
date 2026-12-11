@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RegisterManagerRequest {
+public class RegisterStaffRequest {
 
     @NotBlank(message = "First name is required")
     private String firstName;
@@ -29,4 +29,7 @@ public class RegisterManagerRequest {
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
+
+    @Builder.Default
+    private String role = "MANAGER";
 }

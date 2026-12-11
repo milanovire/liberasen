@@ -14,7 +14,6 @@ import { AdminLayout } from "../../pages/admin/ui/AdminLayout";
 import { AdminDashboardPage } from "../../pages/admin/ui/pages/DashboardPage";
 import { AdminUsersPage } from "../../pages/admin/ui/pages/UsersPage";
 import { AdminHotelsPage } from "../../pages/admin/ui/pages/HotelsPage";
-import { AdminBookingsPage } from "../../pages/admin/ui/pages/BookingsPage";
 import { AdminOrdersPage } from "../../pages/admin/ui/pages/OrdersPage";
 import { AdminTravelAgentsPage } from "../../pages/admin/ui/pages/TravelAgentsPage";
 import { AdminNotificationsPage } from "../../pages/admin/ui/pages/NotificationsPage";
@@ -88,7 +87,6 @@ export const AppRouter = () => (
           <Route index element={<AdminDashboardPage />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="hotels" element={<AdminHotelsPage />} />
-          <Route path="bookings" element={<AdminBookingsPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="travel-agents" element={<AdminTravelAgentsPage />} />
           <Route path="notifications" element={<AdminNotificationsPage />} />

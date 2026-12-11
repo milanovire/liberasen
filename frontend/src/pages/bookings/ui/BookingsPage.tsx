@@ -94,7 +94,7 @@ export const BookingsPage = () => {
   };
 
   if (user?.role === "ADMIN") {
-    return <Navigate to="/admin/bookings" replace />;
+    return <Navigate to="/admin" replace />;
   }
 
   return (

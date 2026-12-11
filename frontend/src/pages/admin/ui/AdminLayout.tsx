@@ -3,15 +3,12 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { useAuth } from "../../../features/auth/model/AuthContext";
 import { userApiClient } from "../../../entities/user/api/userApi";
 import { hotelApi } from "../../../entities/hotel/api/hotelApi";
-import { bookingApiClient } from "../../../entities/booking/api/bookingApi";
 import type { AdminUser } from "../../../entities/user/model/types";
 import type { Hotel } from "../../../entities/hotel/model/types";
-import type { Booking } from "../../../entities/booking/model/types";
 import { Spinner } from "../../../shared/ui/Spinner";
 import iconDashboard from "../../../shared/images/dashboard.png";
 import iconUsers from "../../../shared/images/users.png";
 import iconHotels from "../../../shared/images/hotels.png";
-import iconBookings from "../../../shared/images/bookings.png";
 import iconOrders from "../../../shared/images/orders.png";
 import iconAgents from "../../../shared/images/agents.png";
 import iconNotifications from "../../../shared/images/notifications.png";
@@ -24,7 +21,6 @@ const navItems = [
   { to: "/admin", label: "Dashboard", end: true, icon: iconDashboard },
   { to: "/admin/users", label: "Users", icon: iconUsers },
   { to: "/admin/hotels", label: "Hotels", icon: iconHotels },
-  { to: "/admin/bookings", label: "Bookings", icon: iconBookings },
   { to: "/admin/orders", label: "Orders & Payments", icon: iconOrders },
   { to: "/admin/travel-agents", label: "Travel Agents", icon: iconAgents },
   { to: "/admin/notifications", label: "Notifications", icon: iconNotifications },
@@ -34,7 +30,6 @@ const navItems = [
 interface SearchResults {
   users: AdminUser[];
   hotels: Hotel[];
-  bookings: Booking[];
 }
 
 const GlobalSearch = () => {
@@ -54,10 +49,9 @@ const GlobalSearch = () => {
     }
     setLoading(true);
     const timer = setTimeout(async () => {
-      const [users, hotels, bookings] = await Promise.all([
+      const [users, hotels] = await Promise.all([
         userApiClient.getAllUsers().catch(() => [] as AdminUser[]),
         hotelApi.searchHotels({ q, size: 5 }).catch(() => ({ content: [] })),
-        bookingApiClient.getAllBookings().catch(() => [] as Booking[]),
       ]);
       const lower = q.toLowerCase();
       setResults({
@@ -71,14 +65,6 @@ const GlobalSearch = () => {
         hotels: (hotels.content ?? [])
           .map((h) => ({ id: Number(h.id), name: h.fields?.name ?? h.id }) as unknown as Hotel)
           .filter((h) => h.name?.toLowerCase().includes(lower))
-          .slice(0, 5),
-        bookings: bookings
-          .filter(
-            (b) =>
-              String(b.id) === q ||
-              (b.hotelName ?? "").toLowerCase().includes(lower) ||
-              (b.flightNumber ?? "").toLowerCase().includes(lower),
-          )
           .slice(0, 5),
       });
       setLoading(false);
@@ -104,9 +90,7 @@ const GlobalSearch = () => {
     [navigate],
   );
 
-  const hasResults =
-    results &&
-    (results.users.length > 0 || results.hotels.length > 0 || results.bookings.length > 0);
+  const hasResults = results && (results.users.length > 0 || results.hotels.length > 0);
 
   return (
     <div className="admin-search" ref={boxRef}>
@@ -114,7 +98,7 @@ const GlobalSearch = () => {
       <input
         className="admin-search__input"
         type="search"
-        placeholder="Search users, hotels, bookings…"
+        placeholder="Search users, hotels…"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -158,22 +142,6 @@ const GlobalSearch = () => {
                     >
                       <strong>{h.name}</strong>
                       <span>{[h.city, h.country].filter(Boolean).join(", ")}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {results.bookings.length > 0 && (
-                <div className="admin-search__group">
-                  <div className="admin-search__group-title">Bookings</div>
-                  {results.bookings.map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      className="admin-search__item"
-                      onClick={() => go(`/admin/bookings?q=${b.id}`)}
-                    >
-                      <strong>#{b.id} · {b.bookingType}</strong>
-                      <span>{b.hotelName ?? b.flightNumber ?? b.originCity ?? ""} · {b.status}</span>
                     </button>
                   ))}
                 </div>

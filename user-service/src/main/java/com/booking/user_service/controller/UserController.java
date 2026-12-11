@@ -1,6 +1,6 @@
 package com.booking.user_service.controller;
 
-import com.booking.user_service.dto.RegisterManagerRequest;
+import com.booking.user_service.dto.RegisterStaffRequest;
 import com.booking.user_service.dto.UserResponse;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.service.UserService;
@@ -80,11 +80,11 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/admin/managers")
+    @PostMapping("/admin/staff")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> createManager(@Valid @RequestBody RegisterManagerRequest request) {
-        log.info("Create manager request for email: {}", request.getEmail());
-        UserResponse response = userService.createManager(request);
+    public ResponseEntity<UserResponse> createStaffAccount(@Valid @RequestBody RegisterStaffRequest request) {
+        log.info("Create staff account request for email: {}", request.getEmail());
+        UserResponse response = userService.createStaffAccount(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

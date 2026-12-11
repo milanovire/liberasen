@@ -4,6 +4,7 @@ import { useAuth } from "../model/AuthContext";
 import { Button } from "../../../shared/ui/Button";
 import { Input } from "../../../shared/ui/Input";
 import { errorMessage } from "../../../shared/lib/error";
+import { isValidPhone, PHONE_HINT } from "../../../shared/lib/phone";
 import "./AuthForm.scss";
 
 interface FieldErrors {
@@ -15,7 +16,6 @@ interface FieldErrors {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^\+?[1-9]\d{1,14}$/;
 
 export const RegisterForm = () => {
   const { register, isLoading } = useAuth();
@@ -41,7 +41,7 @@ export const RegisterForm = () => {
     if (!form.email.trim()) next.email = "Email is required";
     else if (!EMAIL_RE.test(form.email)) next.email = "Enter a valid email address";
     if (!form.phone.trim()) next.phone = "Phone number is required";
-    else if (!PHONE_RE.test(form.phone.trim())) next.phone = "Enter a valid phone number";
+    else if (!isValidPhone(form.phone)) next.phone = `Invalid phone number. ${PHONE_HINT}`;
     if (!form.password) next.password = "Password is required";
     else if (form.password.length < 6) next.password = "Password must be at least 6 characters";
     setErrors(next);
@@ -102,10 +102,10 @@ export const RegisterForm = () => {
         label="Phone"
         type="tel"
         autoComplete="tel"
-        placeholder="+1 555 123 4567"
+        placeholder="+15551234567"
         value={form.phone}
         error={errors.phone}
-        hint="Format: +1234567890"
+        hint={PHONE_HINT}
         onChange={set("phone")}
       />
       <Input
