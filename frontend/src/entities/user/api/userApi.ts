@@ -4,6 +4,7 @@ import type {
   AdminUser,
   AuthResponse,
   LoginPayload,
+  ManagerPayload,
   RegisterPayload,
   UserAdminStats,
   UserProfile,
@@ -57,4 +58,9 @@ export const userApiClient = {
     userApi
       .get<AdminUser[]>(`/api/users/travel-agent/${travelAgentId}/clients`)
       .then((r) => r.data),
+
+  createManager: (payload: ManagerPayload) =>
+    userApi.post<AdminUser>("/api/users/admin/managers", payload).then((r) => r.data),
+
+  deleteUser: (id: number) => userApi.delete(`/api/users/${id}`).then((r) => r.data),
 };

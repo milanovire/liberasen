@@ -54,6 +54,8 @@ export const HotelDetailsPage = () => {
   const amenities = parseStringArray(hotel?.amenities);
   const location = [hotel?.city, hotel?.country].filter(Boolean).join(", ");
 
+  const canBook = user?.role !== "ADMIN";
+
   const onBook = (room: Room) => {
     if (!isAuthenticated) {
       navigate("/login", { state: { from: `/hotels/${hotelId}` } });
@@ -185,13 +187,15 @@ export const HotelDetailsPage = () => {
                           {formatPrice(room.pricePerNight, room.currency ?? "USD")}
                           <small>/ night</small>
                         </span>
-                        <Button
-                          size="sm"
-                          disabled={!available || heldByOthers}
-                          onClick={() => onBook(room)}
-                        >
-                          Book
-                        </Button>
+                        {canBook && (
+                          <Button
+                            size="sm"
+                            disabled={!available || heldByOthers}
+                            onClick={() => onBook(room)}
+                          >
+                            Book
+                          </Button>
+                        )}
                       </div>
                     </article>
                   );
@@ -203,15 +207,17 @@ export const HotelDetailsPage = () => {
       </main>
       <Footer />
 
-      <BookingModal
-        open={selectedRoom !== null}
-        onClose={() => {
-          setSelectedRoom(null);
-          loadRooms();
-        }}
-        hotel={hotel}
-        room={selectedRoom}
-      />
+      {canBook && (
+        <BookingModal
+          open={selectedRoom !== null}
+          onClose={() => {
+            setSelectedRoom(null);
+            loadRooms();
+          }}
+          hotel={hotel}
+          room={selectedRoom}
+        />
+      )}
     </>
   );
 };

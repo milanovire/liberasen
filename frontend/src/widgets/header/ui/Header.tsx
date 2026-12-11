@@ -50,9 +50,11 @@ export const Header = () => {
             <Link to="/profile" className="header__user-name" onClick={() => setMenuOpen(false)}>
               {user.firstName}
             </Link>
-            <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
-              My Bookings
-            </Link>
+            {user.role !== "ADMIN" && (
+              <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                My Bookings
+              </Link>
+            )}
             {user.role === "ADMIN" && (
               <Link to="/admin" className="header__user-link" onClick={() => setMenuOpen(false)}>
                 Admin Panel

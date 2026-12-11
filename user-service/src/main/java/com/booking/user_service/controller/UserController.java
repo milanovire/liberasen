@@ -1,10 +1,13 @@
 package com.booking.user_service.controller;
 
+import com.booking.user_service.dto.RegisterManagerRequest;
 import com.booking.user_service.dto.UserResponse;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -75,6 +78,24 @@ public class UserController {
         log.info("Register client by agent request from agent ID: {}", agentId);
         UserResponse response = userService.registerClientByAgent(request, agentId);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/admin/managers")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> createManager(@Valid @RequestBody RegisterManagerRequest request) {
+        log.info("Create manager request for email: {}", request.getEmail());
+        UserResponse response = userService.createManager(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteUser(
+            @PathVariable Long id,
+            @RequestAttribute("userId") Long requesterId) {
+        log.info("Delete user request for ID: {} by requester ID: {}", id, requesterId);
+        userService.deleteUser(id, requesterId);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/role")

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../../../features/auth/model/AuthContext";
 import { Header } from "../../../widgets/header/ui/Header";
 import { Footer } from "../../../widgets/footer/ui/Footer";
 import { bookingApiClient } from "../../../entities/booking/api/bookingApi";
@@ -29,6 +31,7 @@ const FILTERS: StatusFilter[] = [
 const cancellable = (s: BookingStatus) => s === "RESERVED" || s === "PAID";
 
 export const BookingsPage = () => {
+  const { user } = useAuth();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +92,10 @@ export const BookingsPage = () => {
       setPayingId(null);
     }
   };
+
+  if (user?.role === "ADMIN") {
+    return <Navigate to="/admin/bookings" replace />;
+  }
 
   return (
     <>

@@ -54,3 +54,11 @@ export interface UserAdminStats {
   admins: number;
   total: number;
 }
+
+export interface ManagerPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  password: string;
+}

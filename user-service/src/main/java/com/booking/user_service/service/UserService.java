@@ -2,6 +2,7 @@ package com.booking.user_service.service;
 
 import com.booking.user_service.dto.AuthResponse;
 import com.booking.user_service.dto.LoginRequest;
+import com.booking.user_service.dto.RegisterManagerRequest;
 import com.booking.user_service.dto.RegisterRequest;
 import com.booking.user_service.dto.UserResponse;
 import com.booking.user_service.entity.Role;
@@ -10,6 +11,7 @@ import com.booking.user_service.repository.UserRepository;
 import com.booking.user_service.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,6 +29,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Transactional
 public class UserService {
+
+    private static final String SUPER_ADMIN_EMAIL = "admin@liberasen.com";
+    private static final String MANAGER_EMAIL_DOMAIN = "@liberasen.com";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -113,6 +118,50 @@ public class UserService {
         return userRepository.findByTravelAgentId(travelAgentId).stream()
                 .map(this::mapToUserResponse)
                 .collect(Collectors.toList());
+    }
+
+    public UserResponse createManager(RegisterManagerRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+        log.info("Creating manager account with email: {}", email);
+
+        if (!email.endsWith(MANAGER_EMAIL_DOMAIN)) {
+            throw new IllegalArgumentException("Manager email must end with " + MANAGER_EMAIL_DOMAIN);
+        }
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        User user = User.builder()
+                .firstName(request.getFirstName().trim())
+                .lastName(request.getLastName().trim())
+                .email(email)
+                .phone(request.getPhone())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.MANAGER)
+                .enabled(true)
+                .build();
+
+        User savedUser = userRepository.save(user);
+        log.info("Manager account created with ID: {}", savedUser.getId());
+        return mapToUserResponse(savedUser);
+    }
+
+    public void deleteUser(Long userId, Long requesterId) {
+        User target = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User requester = userRepository.findById(requesterId)
+                .orElseThrow(() -> new IllegalArgumentException("Requester not found"));
+
+        if (userId.equals(requesterId)) {
+            throw new IllegalArgumentException("You cannot delete your own account");
+        }
+        if (target.getRole() == Role.ADMIN
+                && !SUPER_ADMIN_EMAIL.equalsIgnoreCase(requester.getEmail())) {
+            throw new AccessDeniedException("Only " + SUPER_ADMIN_EMAIL + " can delete administrator accounts");
+        }
+
+        userRepository.delete(target);
+        log.info("User {} deleted by {}", target.getEmail(), requester.getEmail());
     }
 
     public UserResponse registerClientByAgent(com.booking.user_service.dto.RegisterClientByAgentRequest request, Long agentId) {
