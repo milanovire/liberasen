@@ -195,6 +195,22 @@ public class NotificationService {
                 .collect(Collectors.toList());
     }
 
+    public void markNotificationAsRead(String notificationId) {
+        log.info("Marking notification as read: {}", notificationId);
+
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+
+        notification.setRead(true);
+        notification.setReadAt(LocalDateTime.now());
+
+        notificationRepository.save(notification);
+    }
+
+    public long getUnreadCount(Long userId) {
+        return notificationRepository.findByUserIdAndRead(userId, false).size();
+    }
+
     public NotificationResponse getNotificationById(String id) {
         log.info("Getting notification by ID: {}", id);
         
@@ -247,6 +263,8 @@ public class NotificationService {
                 .bookingDetails(notification.getBookingDetails())
                 .status(notification.getStatus())
                 .errorMessage(notification.getErrorMessage())
+                .read(notification.getRead())
+                .readAt(notification.getReadAt())
                 .createdAt(notification.getCreatedAt())
                 .sentAt(notification.getSentAt())
                 .scheduledFor(notification.getScheduledFor())

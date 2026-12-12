@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthContext";
+import { Avatar } from "../../../shared/ui/Avatar";
+import { NotificationBell } from "./NotificationBell";
+import logoutIcon from "../../../shared/images/logout.png";
 import "./Header.scss";
 
 const navigation = [
@@ -45,16 +48,35 @@ export const Header = () => {
       </nav>
 
       <div className="header__actions">
+        <NotificationBell />
         {isAuthenticated && user ? (
           <div className="header__user">
-            <Link to="/profile" className="header__user-name" onClick={() => setMenuOpen(false)}>
-              {user.firstName}
+            <Link
+              to="/profile"
+              className="header__avatar"
+              title={user.firstName}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Avatar userId={user.id} size={40} />
             </Link>
-            <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
-              My Bookings
-            </Link>
-            <button type="button" className="header__logout" onClick={onLogout}>
-              Logout
+            {user.role !== "ADMIN" && (
+              <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                My Bookings
+              </Link>
+            )}
+            {user.role === "ADMIN" && (
+              <Link to="/admin" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                Admin Panel
+              </Link>
+            )}
+            <button
+              type="button"
+              className="header__logout"
+              aria-label="Log out"
+              title="Log out"
+              onClick={onLogout}
+            >
+              <img src={logoutIcon} alt="" width={20} height={20} />
             </button>
           </div>
         ) : (

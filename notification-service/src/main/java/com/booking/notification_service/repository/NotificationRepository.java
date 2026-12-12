@@ -16,6 +16,8 @@ public interface NotificationRepository extends CrudRepository<Notification, Str
     List<Notification> findByType(String type);
     
     List<Notification> findByUserIdAndStatus(Long userId, String status);
+
+    List<Notification> findByUserIdAndRead(Long userId, Boolean read);
 }
 
 

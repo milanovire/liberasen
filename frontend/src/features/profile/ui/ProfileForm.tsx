@@ -1,12 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "../../auth/model/AuthContext";
 import { userApiClient } from "../../../entities/user/api/userApi";
+import { Avatar } from "../../../shared/ui/Avatar";
 import { Button } from "../../../shared/ui/Button";
 import { Input } from "../../../shared/ui/Input";
 import { Spinner } from "../../../shared/ui/Spinner";
 import { Badge } from "../../../shared/ui/Badge";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatDate } from "../../../shared/lib/format";
+import { isValidPhone, PHONE_HINT } from "../../../shared/lib/phone";
 import "./ProfileForm.scss";
 
 export const ProfileForm = () => {
@@ -16,7 +18,11 @@ export const ProfileForm = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [avatarVersion, setAvatarVersion] = useState(() => Date.now());
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,11 +49,18 @@ export const ProfileForm = () => {
     setSaving(true);
     setError(null);
     setSaved(false);
+    const phone = form.phone.trim();
+    if (phone && !isValidPhone(phone)) {
+      setPhoneError(`Invalid phone number. ${PHONE_HINT}`);
+      setSaving(false);
+      return;
+    }
+    setPhoneError(null);
     try {
       await userApiClient.updateProfile({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
-        phone: form.phone.trim(),
+        phone,
       });
       await refreshProfile();
       setSaved(true);
@@ -58,12 +71,72 @@ export const ProfileForm = () => {
     }
   };
 
+  const onAvatarFile = async (file: File | undefined) => {
+    if (!file) return;
+    setAvatarBusy(true);
+    setError(null);
+    try {
+      await userApiClient.uploadAvatar(file);
+      setAvatarVersion(Date.now());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setAvatarBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const onAvatarRemove = async () => {
+    setAvatarBusy(true);
+    setError(null);
+    try {
+      await userApiClient.deleteAvatar();
+      setAvatarVersion(Date.now());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
   if (loading) return <Spinner label="Loading profile…" />;
 
   return (
     <form className="profile-form" onSubmit={onSubmit}>
       {error && <div className="profile-form__error">{error}</div>}
       {saved && <div className="profile-form__success">Profile updated successfully.</div>}
+
+      <div className="profile-form__avatar">
+        <Avatar userId={user?.id} size={88} cacheKey={avatarVersion} />
+        <div className="profile-form__avatar-actions">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            hidden
+            onChange={(e) => void onAvatarFile(e.target.files?.[0])}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={avatarBusy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Change photo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            loading={avatarBusy}
+            onClick={() => void onAvatarRemove()}
+          >
+            Remove
+          </Button>
+          <span className="profile-form__avatar-hint">JPG, PNG, WEBP or GIF up to 2 MB</span>
+        </div>
+      </div>
 
       <div className="profile-form__grid">
         <Input
@@ -84,8 +157,14 @@ export const ProfileForm = () => {
       <Input
         label="Phone"
         type="tel"
+        placeholder="+15551234567"
+        hint={PHONE_HINT}
         value={form.phone}
-        onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+        error={phoneError ?? undefined}
+        onChange={(e) => {
+          setPhoneError(null);
+          setForm((p) => ({ ...p, phone: e.target.value }));
+        }}
       />
 
       <div className="profile-form__meta">

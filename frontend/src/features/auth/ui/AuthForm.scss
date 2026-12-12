@@ -25,6 +25,38 @@
     box-shadow: inset 0 0 0 1px #f3c9c9;
   }
 
+  &__hint {
+    margin: -4px 0 4px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+  }
+
+  &__link {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--color-accent-dark);
+    font-size: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__success {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: #e9f7ec;
+    color: #2c7a3f;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    box-shadow: inset 0 0 0 1px #c8e8b4;
+    margin-bottom: 8px;
+  }
+
   &__switch {
     text-align: center;
     font-size: var(--font-size-sm);

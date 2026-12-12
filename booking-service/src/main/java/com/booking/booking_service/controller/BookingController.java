@@ -22,7 +22,7 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> createBooking(
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,
@@ -36,7 +36,7 @@ public class BookingController {
 
     
     @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> createBookingWithAuth(
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,

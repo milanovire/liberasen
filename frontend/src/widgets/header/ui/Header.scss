@@ -120,13 +120,14 @@
     box-shadow: var(--shadow-cta);
   }
 
-  &__user-name {
-    padding: 10px 16px;
-    border-radius: var(--radius-full);
-    background: var(--color-surface-secondary);
-    font-weight: 700;
-    color: var(--color-text);
-    box-shadow: inset 0 0 0 1px var(--color-border);
+  &__avatar {
+    display: inline-flex;
+    border-radius: 50%;
+    transition: transform var(--transition-fast);
+
+    &:hover {
+      transform: scale(1.05);
+    }
   }
 
   &__user-link {
@@ -143,17 +144,24 @@
   }
 
   &__logout {
-    padding: 10px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
     border: none;
-    border-radius: var(--radius-full);
-    background: #fdecec;
-    color: #a83a3a;
-    font-size: 14px;
-    font-weight: 700;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
     transition: var(--transition-fast);
 
+    img {
+      width: 22px;
+      height: 22px;
+    }
+
     &:hover {
-      background: #fbdcdc;
+      background: var(--color-surface-secondary);
     }
   }
 
@@ -250,9 +258,9 @@
       font-size: 13px;
     }
 
-    &__user-name {
-      padding: 8px 12px;
-      font-size: 14px;
+    &__avatar img {
+      width: 34px;
+      height: 34px;
     }
   }
 }

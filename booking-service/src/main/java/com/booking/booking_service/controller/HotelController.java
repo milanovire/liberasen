@@ -150,7 +150,7 @@ public class HotelController {
 
 
     @PostMapping("/admin")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<HotelResponse> createHotel(@Valid @RequestBody CreateHotelRequest request) {
         log.info("Creating new hotel: {}", request.getName());
         HotelResponse response = hotelService.createHotel(request);
@@ -158,7 +158,7 @@ public class HotelController {
     }
 
     @PutMapping("/admin/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<HotelResponse> updateHotel(
             @PathVariable Long id, 
             @Valid @RequestBody UpdateHotelRequest request) {
@@ -168,7 +168,7 @@ public class HotelController {
     }
 
     @DeleteMapping("/admin/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<Void> deleteHotel(@PathVariable Long id) {
         log.info("Deleting hotel ID: {}", id);
         hotelService.deleteHotel(id);
@@ -176,7 +176,7 @@ public class HotelController {
     }
 
     @PostMapping("/admin/rooms")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RoomResponse> createRoom(@Valid @RequestBody CreateRoomRequest request) {
         log.info("Creating new room in hotel ID: {}", request.getHotelId());
         RoomResponse response = hotelService.createRoom(request);
@@ -184,7 +184,7 @@ public class HotelController {
     }
 
     @PutMapping("/admin/rooms/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RoomResponse> updateRoom(
             @PathVariable Long id, 
             @Valid @RequestBody UpdateRoomRequest request) {
@@ -194,7 +194,7 @@ public class HotelController {
     }
 
     @DeleteMapping("/admin/rooms/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<Void> deleteRoom(@PathVariable Long id) {
         log.info("Deleting room ID: {}", id);
         hotelService.deleteRoom(id);

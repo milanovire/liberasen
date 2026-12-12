@@ -13,7 +13,6 @@ export const ProfilePage = () => {
       <Header />
       <main className="page profile-page">
         <SectionHeading
-          eyebrow="My account"
           title={`Hello, ${user?.firstName ?? "Traveler"}`}
           description="Manage your personal information and account details."
         />
