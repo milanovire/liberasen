@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { userApiClient } from "../../../../entities/user/api/userApi";
+import { hotelApi } from "../../../../entities/hotel/api/hotelApi";
 import { useAuth } from "../../../../features/auth/model/AuthContext";
 import type { AdminUser, StaffPayload, UserRole } from "../../../../entities/user/model/types";
+import type { Hotel } from "../../../../entities/hotel/model/types";
 import { formatDate } from "../../../../shared/lib/format";
 import { errorMessage } from "../../../../shared/lib/error";
 import { isValidPhone, PHONE_HINT } from "../../../../shared/lib/phone";
@@ -36,11 +38,13 @@ const emptyStaffForm: StaffPayload = {
   phone: "",
   password: "",
   role: "MANAGER",
+  hotelId: null,
 };
 
 export const AdminUsersPage = () => {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
+  const [hotels, setHotels] = useState<Hotel[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
@@ -52,6 +56,8 @@ export const AdminUsersPage = () => {
   const [staffError, setStaffError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [assignTarget, setAssignTarget] = useState<AdminUser | null>(null);
+  const [assignHotelId, setAssignHotelId] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -64,6 +70,10 @@ export const AdminUsersPage = () => {
 
   useEffect(() => {
     void load();
+    hotelApi
+      .getAllHotelsAdmin({ page: 0, size: 100 })
+      .then((p) => setHotels(p.content))
+      .catch(() => setHotels([]));
   }, [load]);
 
   const filtered = useMemo(() => {
@@ -97,7 +107,11 @@ export const AdminUsersPage = () => {
     setBusyId(-1);
     setStaffError(null);
     try {
-      await userApiClient.createStaffAccount(staffForm);
+      const { hotelId, ...staffPayload } = staffForm;
+      const created = await userApiClient.createStaffAccount(staffPayload);
+      if (staffForm.role === "MANAGER" && hotelId) {
+        await hotelApi.assignHotelManager(hotelId, created.id);
+      }
       setStaffModalOpen(false);
       setStaffForm(emptyStaffForm);
       await load();
@@ -116,6 +130,21 @@ export const AdminUsersPage = () => {
       await userApiClient.deleteUser(deleteTarget.id);
       setDeleteTarget(null);
       await load();
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const doAssignHotel = async () => {
+    if (!assignTarget || !assignHotelId) return;
+    setBusyId(assignTarget.id);
+    setActionError(null);
+    try {
+      await hotelApi.assignHotelManager(Number(assignHotelId), assignTarget.id);
+      setAssignTarget(null);
+      setAssignHotelId("");
     } catch (err) {
       setActionError(errorMessage(err));
     } finally {
@@ -159,6 +188,20 @@ export const AdminUsersPage = () => {
       className: "admin-table__actions",
       render: (u) => (
         <div className="admin-table__actions">
+          {u.role === "MANAGER" && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                setAssignHotelId("");
+                setActionError(null);
+                setAssignTarget(u);
+              }}
+            >
+              Assign hotel
+            </Button>
+          )}
           {canDelete(u) && (
             <Button
               variant="danger"
@@ -272,10 +315,23 @@ export const AdminUsersPage = () => {
             label="Role"
             value={staffForm.role}
             onChange={(e) =>
-              setStaffForm({ ...staffForm, role: e.target.value as StaffPayload["role"] })
+              setStaffForm({ ...staffForm, role: e.target.value as StaffPayload["role"], hotelId: null })
             }
             options={STAFF_ROLES.map((r) => ({ value: r, label: r }))}
           />
+          {staffForm.role === "MANAGER" && (
+            <Select
+              label="Assign hotel (optional)"
+              value={staffForm.hotelId == null ? "" : String(staffForm.hotelId)}
+              onChange={(e) =>
+                setStaffForm({ ...staffForm, hotelId: e.target.value ? Number(e.target.value) : null })
+              }
+              options={[
+                { value: "", label: "No hotel yet" },
+                ...hotels.map((h) => ({ value: String(h.id), label: h.name })),
+              ]}
+            />
+          )}
         </div>
         {staffError && <p className="admin-error-text">{staffError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
@@ -293,6 +349,36 @@ export const AdminUsersPage = () => {
             Create staff account
           </Button>
         </div>
+      </Modal>
+
+      <Modal
+        open={assignTarget !== null}
+        onClose={() => setAssignTarget(null)}
+        title="Assign hotel to manager"
+      >
+        {assignTarget && (
+          <div>
+            <p>
+              Assign a hotel to <strong>{assignTarget.firstName} {assignTarget.lastName}</strong> ({assignTarget.email}).
+            </p>
+            <Select
+              label="Hotel"
+              value={assignHotelId}
+              onChange={(e) => setAssignHotelId(e.target.value)}
+              options={[
+                { value: "", label: "Select a hotel…" },
+                ...hotels.map((h) => ({ value: String(h.id), label: h.name })),
+              ]}
+            />
+            {actionError && <p className="admin-error-text">{actionError}</p>}
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
+              <Button variant="ghost" onClick={() => setAssignTarget(null)}>Cancel</Button>
+              <Button loading={busyId === assignTarget.id} disabled={!assignHotelId} onClick={() => void doAssignHotel()}>
+                Assign hotel
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <Modal

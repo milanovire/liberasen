@@ -62,6 +62,7 @@ export interface StaffPayload {
   phone?: string;
   password: string;
   role: "MANAGER" | "ADMIN";
+  hotelId?: number | null;
 }
 
 export interface AuditLog {

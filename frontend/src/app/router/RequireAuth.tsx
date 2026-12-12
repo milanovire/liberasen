@@ -33,6 +33,21 @@ export const RequireAdmin = ({ children }: RequireAuthProps) => {
   return <>{children}</>;
 };
 
+export const RequireManager = ({ children }: RequireAuthProps) => {
+  const { isAuthenticated, user } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  if (user?.role !== "MANAGER") {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+};
+
 export const GuestOnly = ({ children }: RequireAuthProps) => {
   const { isAuthenticated } = useAuth();
   const location = useLocation();

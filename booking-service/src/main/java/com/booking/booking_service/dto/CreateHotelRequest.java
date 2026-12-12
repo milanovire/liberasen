@@ -39,6 +39,11 @@ public class CreateHotelRequest {
     
     private String amenities;
     private String photos;
+    private String contactPhone;
+    private String contactEmail;
+    private String website;
+    private Long managerId;
+    private com.booking.booking_service.entity.HotelStatus status;
 }
 
 

@@ -45,6 +45,9 @@ export const userApiClient = {
 
   getAllUsers: () => userApi.get<AdminUser[]>("/api/users").then((r) => r.data),
 
+  getUserById: (id: number) =>
+    userApi.get<AdminUser>(`/api/users/${id}`).then((r) => r.data),
+
   getUsersByRole: (role: UserRole) =>
     userApi.get<AdminUser[]>(`/api/users/role/${role}`).then((r) => r.data),
 

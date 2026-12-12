@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../features/auth/model/AuthContext";
+import "../../admin/ui/AdminLayout.scss";
+import iconDashboard from "../../../shared/images/dashboard.png";
+import iconHotels from "../../../shared/images/hotels.png";
+import iconOrders from "../../../shared/images/orders.png";
+import iconUsers from "../../../shared/images/users.png";
+import iconAnalytics from "../../../shared/images/analytics.png";
+import iconBack from "../../../shared/images/back.png";
+import iconAvatar from "../../../shared/images/avatar.png";
+
+const navItems = [
+  { to: "/manager", label: "Dashboard", end: true, icon: iconDashboard },
+  { to: "/manager/hotels", label: "My Hotels", icon: iconHotels },
+  { to: "/manager/bookings", label: "Bookings", icon: iconOrders },
+  { to: "/manager/guests", label: "Guests", icon: iconUsers },
+  { to: "/manager/analytics", label: "Analytics", icon: iconAnalytics },
+  { to: "/manager/settings", label: "Profile & Settings", icon: iconAvatar },
+];
+
+export const ManagerLayout = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  const onLogout = () => {
+    logout();
+    navigate("/");
+  };
+
+  return (
+    <div className="admin">
+      <aside className={`admin__sidebar ${sidebarOpen ? "admin__sidebar--open" : ""}`}>
+        <Link to="/manager" className="admin__logo">
+          <span className="admin__logo-icon">L</span>
+          <span>
+            Liberasen
+            <small>Manager Panel</small>
+          </span>
+        </Link>
+        <nav className="admin__nav">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `admin__nav-link ${isActive ? "admin__nav-link--active" : ""}`
+              }
+            >
+              <img className="admin__nav-icon" src={item.icon} alt="" />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="admin__sidebar-footer">
+          <Link to="/" className="admin__nav-link">
+            <img className="admin__nav-icon" src={iconBack} alt="" />
+            Back to site
+          </Link>
+        </div>
+      </aside>
+
+      {sidebarOpen && (
+        <div className="admin__overlay" onClick={() => setSidebarOpen(false)} />
+      )}
+
+      <div className="admin__main">
+        <header className="admin__topbar">
+          <button
+            type="button"
+            className="admin__burger"
+            aria-label="Toggle menu"
+            onClick={() => setSidebarOpen((v) => !v)}
+          >
+            <span /><span /><span />
+          </button>
+          <div className="admin-search" style={{ flex: 1 }} />
+          <div className="admin__user">
+            <div className="admin__user-info">
+              <strong>{user?.firstName} {user?.lastName}</strong>
+              <span>{user?.email}</span>
+            </div>
+            <button type="button" className="admin__logout" onClick={onLogout}>
+              Logout
+            </button>
+          </div>
+        </header>
+        <main className="admin__content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};

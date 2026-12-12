@@ -1,7 +1,15 @@
 import { API_URLS } from "../../../shared/config/env";
 import { createApiClient } from "../../../shared/api/http";
 import type { Page } from "../../../shared/api/types";
-import type { Country, Hotel, HotelPayload, HotelSearchResult, Room, RoomPayload } from "../model/types";
+import type {
+  Country,
+  Hotel,
+  HotelPayload,
+  HotelPhoto,
+  HotelSearchResult,
+  Room,
+  RoomPayload,
+} from "../model/types";
 
 const bookingApi = createApiClient(API_URLS.booking);
 
@@ -63,7 +71,7 @@ export const hotelApi = {
   createHotel: (payload: HotelPayload) =>
     bookingApi.post<Hotel>("/api/hotels/admin", payload).then((r) => r.data),
 
-  updateHotel: (id: number, payload: HotelPayload) =>
+  updateHotel: (id: number, payload: Partial<HotelPayload>) =>
     bookingApi.put<Hotel>(`/api/hotels/admin/${id}`, payload).then((r) => r.data),
 
   deleteHotel: (id: number) =>
@@ -80,4 +88,50 @@ export const hotelApi = {
 
   deleteRoom: (id: number) =>
     bookingApi.delete(`/api/hotels/admin/rooms/${id}`).then((r) => r.data),
+
+  getMyHotels: () =>
+    bookingApi.get<Hotel[]>("/api/hotels/manager/my-hotels").then((r) => r.data),
+
+  getMyHotel: (id: number) =>
+    bookingApi.get<Hotel>(`/api/hotels/manager/${id}`).then((r) => r.data),
+
+  createManagerHotel: (payload: HotelPayload) =>
+    bookingApi.post<Hotel>("/api/hotels/manager", payload).then((r) => r.data),
+
+  updateManagerHotel: (id: number, payload: Partial<HotelPayload>) =>
+    bookingApi.put<Hotel>(`/api/hotels/manager/${id}`, payload).then((r) => r.data),
+
+  deleteManagerHotel: (id: number) =>
+    bookingApi.delete(`/api/hotels/manager/${id}`).then((r) => r.data),
+
+  submitManagerHotel: (id: number) =>
+    bookingApi.post<Hotel>(`/api/hotels/manager/${id}/submit`).then((r) => r.data),
+
+  uploadHotelPhoto: (hotelId: number, file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return bookingApi
+      .post<HotelPhoto>(`/api/hotels/admin/${hotelId}/photos`, formData)
+      .then((r) => r.data);
+  },
+
+  deleteHotelPhoto: (hotelId: number, photoUrl: string) =>
+    bookingApi
+      .delete(`/api/hotels/admin/${hotelId}/photos`, { params: { photoUrl } })
+      .then((r) => r.data),
+
+  assignHotelManager: (hotelId: number, managerId: number) =>
+    bookingApi
+      .put<Hotel>(`/api/hotels/admin/${hotelId}/manager`, null, { params: { managerId } })
+      .then((r) => r.data),
+
+  approveHotel: (hotelId: number) =>
+    bookingApi.post<Hotel>(`/api/hotels/admin/${hotelId}/approve`).then((r) => r.data),
+
+  rejectHotel: (hotelId: number, reviewNotes?: string) =>
+    bookingApi
+      .post<Hotel>(`/api/hotels/admin/${hotelId}/reject`, null, {
+        params: reviewNotes ? { reviewNotes } : undefined,
+      })
+      .then((r) => r.data),
 };

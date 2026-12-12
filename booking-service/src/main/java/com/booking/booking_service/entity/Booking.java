@@ -60,6 +60,9 @@ public class Booking {
     @Column(name = "destination_city")
     private String destinationCity;
     
+    @Column(name = "hotel_id")
+    private Long hotelId;
+
     @Column(name = "hotel_name")
     private String hotelName;
     

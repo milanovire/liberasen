@@ -23,6 +23,12 @@ public class HotelResponse {
     private Integer starRating;
     private String amenities;
     private String photos;
+    private String contactPhone;
+    private String contactEmail;
+    private String website;
+    private com.booking.booking_service.entity.HotelStatus status;
+    private Long managerId;
+    private String reviewNotes;
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

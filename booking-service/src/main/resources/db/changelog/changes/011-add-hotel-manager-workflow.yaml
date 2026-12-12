@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-hotel-manager-workflow
+      author: milana
+      changes:
+        - addColumn:
+            tableName: hotels
+            columns:
+              - column:
+                  name: contact_phone
+                  type: VARCHAR(50)
+              - column:
+                  name: contact_email
+                  type: VARCHAR(255)
+              - column:
+                  name: website
+                  type: VARCHAR(500)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: DRAFT
+              - column:
+                  name: manager_id
+                  type: BIGINT
+              - column:
+                  name: review_notes
+                  type: TEXT
+        - update:
+            tableName: hotels
+            columns:
+              - column:
+                  name: status
+                  value: PUBLISHED
+            where: is_active = true
+        - update:
+            tableName: hotels
+            columns:
+              - column:
+                  name: status
+                  value: DRAFT
+            where: is_active = false
+        - addNotNullConstraint:
+            tableName: hotels
+            columnName: status
+            columnDataType: VARCHAR(20)
+        - createIndex:
+            tableName: hotels
+            indexName: idx_hotels_manager_id
+            columns:
+              - column:
+                  name: manager_id
+        - createIndex:
+            tableName: hotels
+            indexName: idx_hotels_status
+            columns:
+              - column:
+                  name: status

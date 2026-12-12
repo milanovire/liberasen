@@ -114,9 +114,11 @@ public class BookingController {
 
     @GetMapping("/admin/all")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<List<BookingResponse>> getAllBookings() {
+    public ResponseEntity<List<BookingResponse>> getAllBookings(
+            @RequestAttribute("userId") Long userId,
+            @RequestAttribute("userRole") String userRole) {
         log.info("Getting all bookings");
-        List<BookingResponse> response = bookingService.getAllBookings();
+        List<BookingResponse> response = bookingService.getAllBookings(userId, userRole);
         return ResponseEntity.ok(response);
     }
 

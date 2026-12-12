@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../../features/auth/model/AuthContext";
-import { RequireAuth, RequireAdmin, GuestOnly } from "./RequireAuth";
+import { RequireAuth, RequireAdmin, RequireManager, GuestOnly } from "./RequireAuth";
 import { HomePage } from "../../pages/home/ui/HomePage";
 import { DestinationsPage } from "../../pages/destinations/ui/DestinationsPage";
 import { HotelsPage } from "../../pages/hotels/ui/HotelsPage";
@@ -20,6 +20,13 @@ import { AdminTravelAgentsPage } from "../../pages/admin/ui/pages/TravelAgentsPa
 import { AdminNotificationsPage } from "../../pages/admin/ui/pages/NotificationsPage";
 import { AdminAnalyticsPage } from "../../pages/admin/ui/pages/AnalyticsPage";
 import { AdminSecurityLogsPage } from "../../pages/admin/ui/pages/SecurityLogsPage";
+import { ManagerLayout } from "../../pages/manager/ui/ManagerLayout";
+import { ManagerDashboardPage } from "../../pages/manager/ui/pages/DashboardPage";
+import { ManagerHotelsPage } from "../../pages/manager/ui/pages/HotelsPage";
+import { ManagerBookingsPage } from "../../pages/manager/ui/pages/BookingsPage";
+import { ManagerGuestsPage } from "../../pages/manager/ui/pages/GuestsPage";
+import { ManagerAnalyticsPage } from "../../pages/manager/ui/pages/AnalyticsPage";
+import { ManagerSettingsPage } from "../../pages/manager/ui/pages/SettingsPage";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Link } from "react-router-dom";
 
@@ -102,6 +109,21 @@ export const AppRouter = () => (
           <Route path="notifications" element={<AdminNotificationsPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="security-logs" element={<AdminSecurityLogsPage />} />
+        </Route>
+        <Route
+          path="/manager"
+          element={
+            <RequireManager>
+              <ManagerLayout />
+            </RequireManager>
+          }
+        >
+          <Route index element={<ManagerDashboardPage />} />
+          <Route path="hotels" element={<ManagerHotelsPage />} />
+          <Route path="bookings" element={<ManagerBookingsPage />} />
+          <Route path="guests" element={<ManagerGuestsPage />} />
+          <Route path="analytics" element={<ManagerAnalyticsPage />} />
+          <Route path="settings" element={<ManagerSettingsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

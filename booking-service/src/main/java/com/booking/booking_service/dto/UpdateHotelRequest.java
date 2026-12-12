@@ -29,6 +29,10 @@ public class UpdateHotelRequest {
     
     private String amenities;
     private String photos;
+    private String contactPhone;
+    private String contactEmail;
+    private String website;
+    private Long managerId;
     private Boolean isActive;
 }
 

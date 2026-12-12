@@ -1,6 +1,7 @@
 package com.booking.booking_service.repository;
 
 import com.booking.booking_service.entity.Hotel;
+import com.booking.booking_service.entity.HotelStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -41,6 +42,12 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     List<Object[]> findPopularCountries();
     
     Optional<Hotel> findByIdAndIsActiveTrue(Long id);
+
+    List<Hotel> findByManagerId(Long managerId);
+
+    Page<Hotel> findByManagerId(Long managerId, Pageable pageable);
+
+    List<Hotel> findByStatus(HotelStatus status);
 }
 
 

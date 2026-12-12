@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Hotel } from "../model/types";
 import { parseStringArray } from "../../../shared/lib/json";
+import { resolveMediaUrl } from "../../../shared/lib/media";
 import { RatingStars } from "../../../shared/ui/RatingStars";
 import "./HotelCard.scss";
 
@@ -21,7 +22,7 @@ export const HotelImage = ({
   className?: string;
 }) => {
   const [failed, setFailed] = useState(false);
-  const src = parseStringArray(photos)[0] ?? null;
+  const src = resolveMediaUrl(parseStringArray(photos)[0] ?? null);
 
   if (!src || failed) {
     return (

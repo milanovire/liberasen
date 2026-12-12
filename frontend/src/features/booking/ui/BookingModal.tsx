@@ -74,6 +74,7 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
     try {
       const booking = await bookingApiClient.createBooking({
         bookingType: "HOTEL",
+        hotelId: hotel.id,
         hotelName: hotel.name,
         roomType: room.roomType ?? undefined,
         roomNumber: room.roomNumber ?? undefined,

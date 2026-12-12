@@ -21,6 +21,7 @@ public class CreateBookingRequest {
     private BookingType bookingType;
 
     private String hotelName;
+    private Long hotelId;
     private String roomType;
     private String roomNumber;
     private LocalDateTime checkInDate;

@@ -14,6 +14,7 @@ export interface Booking {
   arrivalDate: string | null;
   originCity: string | null;
   destinationCity: string | null;
+  hotelId: number | null;
   hotelName: string | null;
   roomType: string | null;
   roomNumber: string | null;
@@ -32,6 +33,7 @@ export interface Booking {
 
 export interface CreateBookingPayload {
   bookingType: BookingType;
+  hotelId?: number;
   hotelName?: string;
   roomType?: string;
   roomNumber?: string;

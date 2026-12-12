@@ -54,7 +54,27 @@ public class Hotel {
     
     @Column(name = "photos", columnDefinition = "TEXT")
     private String photos;
-    
+
+    @Column(name = "contact_phone")
+    private String contactPhone;
+
+    @Column(name = "contact_email")
+    private String contactEmail;
+
+    @Column(name = "website")
+    private String website;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    @Builder.Default
+    private HotelStatus status = HotelStatus.DRAFT;
+
+    @Column(name = "manager_id")
+    private Long managerId;
+
+    @Column(name = "review_notes", columnDefinition = "TEXT")
+    private String reviewNotes;
+
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     private Boolean isActive = true;
