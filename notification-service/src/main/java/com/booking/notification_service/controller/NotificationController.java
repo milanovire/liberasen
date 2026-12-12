@@ -65,6 +65,19 @@ public class NotificationController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{id}/read")
+    public ResponseEntity<Void> markNotificationAsRead(@PathVariable String id) {
+        log.info("Marking notification as read: {}", id);
+        notificationService.markNotificationAsRead(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/user/{userId}/unread-count")
+    public ResponseEntity<Long> getUnreadCount(@PathVariable Long userId) {
+        log.info("Getting unread notification count for user ID: {}", userId);
+        return ResponseEntity.ok(notificationService.getUnreadCount(userId));
+    }
+
     @PostMapping("/retry-failed")
     public ResponseEntity<Void> retryFailedNotifications() {
         log.info("Retrying failed notifications");

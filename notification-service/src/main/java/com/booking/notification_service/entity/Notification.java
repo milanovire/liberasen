@@ -34,6 +34,10 @@ public class Notification {
     
     private NotificationStatus status;
     private String errorMessage;
+
+    @Builder.Default
+    private Boolean read = false;
+    private LocalDateTime readAt;
     
     private LocalDateTime createdAt;
     private LocalDateTime sentAt;

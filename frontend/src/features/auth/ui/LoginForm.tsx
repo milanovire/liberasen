@@ -71,6 +71,9 @@ export const LoginForm = () => {
       </Button>
 
       <p className="auth-form__switch">
+        <Link to="/forgot-password">Forgot password?</Link>
+      </p>
+      <p className="auth-form__switch">
         Don't have an account? <Link to="/register">Sign Up</Link>
       </p>
     </form>

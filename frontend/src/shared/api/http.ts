@@ -105,6 +105,7 @@ export const createApiClient = (baseURL: string): AxiosInstance => {
             return client.request(config);
           }
         } catch {
+          // Refresh failed — fall through to the 401 handler below.
         }
       }
 

@@ -26,6 +26,12 @@ export const authApi = {
         headers: { "Content-Type": "text/plain" },
       })
       .then((r) => r.data),
+
+  forgotPassword: (email: string) =>
+    userApi.post("/api/auth/forgot-password", { email }).then((r) => r.data),
+
+  resetPassword: (payload: { email: string; code: string; newPassword: string }) =>
+    userApi.post("/api/auth/reset-password", payload).then((r) => r.data),
 };
 
 export const userApiClient = {

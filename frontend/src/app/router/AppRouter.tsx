@@ -8,6 +8,7 @@ import { HotelDetailsPage } from "../../pages/hotel/ui/HotelDetailsPage";
 import { AboutPage } from "../../pages/about/ui/AboutPage";
 import { LoginPage } from "../../pages/login/ui/LoginPage";
 import { RegisterPage } from "../../pages/register/ui/RegisterPage";
+import { ForgotPasswordPage } from "../../pages/forgot-password/ui/ForgotPasswordPage";
 import { ProfilePage } from "../../pages/profile/ui/ProfilePage";
 import { BookingsPage } from "../../pages/bookings/ui/BookingsPage";
 import { AdminLayout } from "../../pages/admin/ui/AdminLayout";
@@ -57,6 +58,14 @@ export const AppRouter = () => (
           element={
             <GuestOnly>
               <RegisterPage />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <GuestOnly>
+              <ForgotPasswordPage />
             </GuestOnly>
           }
         />

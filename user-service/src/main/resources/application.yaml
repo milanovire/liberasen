@@ -56,6 +56,10 @@ app:
     secure: false
     same-site: lax
 
+notification:
+  service:
+    url: ${NOTIFICATION_SERVICE_URL:http://localhost:8085}
+
 logging:
   level:
     com.booking.user_service: DEBUG

@@ -14,6 +14,8 @@ export interface AppNotification {
   bookingDetails: string | null;
   status: NotificationStatus;
   errorMessage: string | null;
+  read: boolean | null;
+  readAt: string | null;
   createdAt: string | null;
   sentAt: string | null;
   scheduledFor: string | null;

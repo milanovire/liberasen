@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthContext";
+import { NotificationBell } from "./NotificationBell";
 import "./Header.scss";
 
 const navigation = [
@@ -45,6 +46,7 @@ export const Header = () => {
       </nav>
 
       <div className="header__actions">
+        <NotificationBell />
         {isAuthenticated && user ? (
           <div className="header__user">
             <Link to="/profile" className="header__user-name" onClick={() => setMenuOpen(false)}>

@@ -1,8 +1,10 @@
 package com.booking.user_service.controller;
 
 import com.booking.user_service.dto.AuthResponse;
+import com.booking.user_service.dto.ForgotPasswordRequest;
 import com.booking.user_service.dto.LoginRequest;
 import com.booking.user_service.dto.RegisterRequest;
+import com.booking.user_service.dto.ResetPasswordRequest;
 import com.booking.user_service.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,20 @@ public class AuthController {
         log.info("Login request received for email: {}", request.getEmail());
         AuthResponse response = userService.login(request);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        log.info("Forgot password request received for email: {}", request.getEmail());
+        userService.forgotPassword(request);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        log.info("Reset password request received for email: {}", request.getEmail());
+        userService.resetPassword(request);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/refresh")

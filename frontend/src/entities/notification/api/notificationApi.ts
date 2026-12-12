@@ -35,4 +35,12 @@ export const notificationApiClient = {
 
   markSent: (id: string) =>
     notificationApi.put(`/api/notifications/${id}/mark-sent`).then((r) => r.data),
+
+  markAsRead: (id: string) =>
+    notificationApi.put(`/api/notifications/${id}/read`).then((r) => r.data),
+
+  getUnreadCount: (userId: number) =>
+    notificationApi
+      .get<number>(`/api/notifications/user/${userId}/unread-count`)
+      .then((r) => r.data),
 };

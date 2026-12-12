@@ -1,12 +1,16 @@
 package com.booking.user_service.service;
 
 import com.booking.user_service.dto.AuthResponse;
+import com.booking.user_service.dto.ForgotPasswordRequest;
 import com.booking.user_service.dto.LoginRequest;
 import com.booking.user_service.dto.RegisterRequest;
 import com.booking.user_service.dto.RegisterStaffRequest;
+import com.booking.user_service.dto.ResetPasswordRequest;
 import com.booking.user_service.dto.UserResponse;
+import com.booking.user_service.entity.PasswordResetCode;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.entity.User;
+import com.booking.user_service.repository.PasswordResetCodeRepository;
 import com.booking.user_service.repository.UserRepository;
 import com.booking.user_service.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -17,11 +21,17 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -35,11 +45,19 @@ public class UserService {
     private static final String STAFF_EMAIL_DOMAIN = "@liberasen.com";
     private static final List<Role> STAFF_ROLES = List.of(Role.MANAGER, Role.ADMIN);
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+[0-9]{1,15}$");
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int RESET_CODE_TTL_MINUTES = 10;
+    private static final int RESET_CODE_MAX_ATTEMPTS = 5;
 
     private final UserRepository userRepository;
+    private final PasswordResetCodeRepository passwordResetCodeRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
+    private final RestTemplate restTemplate;
+
+    @Value("${notification.service.url:http://localhost:8085}")
+    private String notificationServiceUrl;
 
     private void validatePhone(String phone) {
         if (phone == null || phone.isBlank()) {
@@ -95,6 +113,86 @@ public class UserService {
         } catch (AuthenticationException e) {
             log.error("Authentication failed for user: {}", request.getEmail());
             throw new BadCredentialsException("Invalid email or password");
+        }
+    }
+
+    public void forgotPassword(ForgotPasswordRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+        log.info("Password reset requested for email: {}", email);
+
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+
+            passwordResetCodeRepository.findByEmailOrderByCreatedAtDesc(email)
+                    .forEach(c -> {
+                        c.setUsed(true);
+                        passwordResetCodeRepository.save(c);
+                    });
+
+            passwordResetCodeRepository.save(PasswordResetCode.builder()
+                    .email(email)
+                    .codeHash(passwordEncoder.encode(code))
+                    .expiresAt(LocalDateTime.now().plusMinutes(RESET_CODE_TTL_MINUTES))
+                    .attempts(0)
+                    .used(false)
+                    .createdAt(LocalDateTime.now())
+                    .build());
+
+            sendResetCodeEmail(user, code);
+        });
+    }
+
+    public void resetPassword(ResetPasswordRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+        log.info("Password reset attempt for email: {}", email);
+
+        PasswordResetCode resetCode = passwordResetCodeRepository
+                .findFirstByEmailAndUsedFalseOrderByCreatedAtDesc(email)
+                .orElseThrow(() -> new IllegalArgumentException("No reset code found. Request a new one."));
+
+        if (resetCode.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Reset code has expired. Request a new one.");
+        }
+        if (resetCode.getAttempts() >= RESET_CODE_MAX_ATTEMPTS) {
+            resetCode.setUsed(true);
+            passwordResetCodeRepository.save(resetCode);
+            throw new IllegalArgumentException("Too many attempts. Request a new code.");
+        }
+        if (!passwordEncoder.matches(request.getCode().trim(), resetCode.getCodeHash())) {
+            resetCode.setAttempts(resetCode.getAttempts() + 1);
+            passwordResetCodeRepository.save(resetCode);
+            throw new IllegalArgumentException("Invalid reset code");
+        }
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        resetCode.setUsed(true);
+        passwordResetCodeRepository.save(resetCode);
+
+        log.info("Password reset successfully for user: {}", email);
+    }
+
+    private void sendResetCodeEmail(User user, String code) {
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("userId", user.getId());
+            payload.put("userEmail", user.getEmail());
+            payload.put("userFirstName", user.getFirstName());
+            payload.put("userLastName", user.getLastName());
+            payload.put("type", "PASSWORD_RESET");
+            payload.put("subject", "Your Liberasen password reset code");
+            payload.put("content", "Your password reset code is: " + code
+                    + ". It expires in " + RESET_CODE_TTL_MINUTES + " minutes."
+                    + " If you did not request this, you can ignore this email.");
+
+            restTemplate.postForEntity(notificationServiceUrl + "/api/notifications", payload, String.class);
+            log.info("Password reset code email sent to: {}", user.getEmail());
+        } catch (Exception e) {
+            log.error("Failed to send password reset code email to: {}", user.getEmail(), e);
         }
     }
 

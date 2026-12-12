@@ -27,6 +27,8 @@ public class NotificationResponse {
     private String bookingDetails;
     private NotificationStatus status;
     private String errorMessage;
+    private Boolean read;
+    private LocalDateTime readAt;
     private LocalDateTime createdAt;
     private LocalDateTime sentAt;
     private LocalDateTime scheduledFor;
