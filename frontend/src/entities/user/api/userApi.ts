@@ -75,4 +75,12 @@ export const userApiClient = {
     userApi
       .get<AuditLogPage>("/api/users/admin/audit-logs", { params })
       .then((r) => r.data),
+
+  uploadAvatar: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return userApi.post("/api/users/profile/avatar", formData).then((r) => r.data);
+  },
+
+  deleteAvatar: () => userApi.delete("/api/users/profile/avatar").then((r) => r.data),
 };

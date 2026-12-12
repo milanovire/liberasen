@@ -16,6 +16,28 @@
     }
   }
 
+  &__avatar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
+
+  &__avatar-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__avatar-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
+  }
+
   &__meta {
     display: flex;
     align-items: center;

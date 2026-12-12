@@ -10,6 +10,7 @@ import { Button } from "../../../../shared/ui/Button";
 import { Modal } from "../../../../shared/ui/Modal";
 import { Input, Select } from "../../../../shared/ui/Input";
 import { Spinner } from "../../../../shared/ui/Spinner";
+import { Avatar } from "../../../../shared/ui/Avatar";
 import {
   ActiveBadge,
   AdminError,
@@ -127,11 +128,14 @@ export const AdminUsersPage = () => {
       key: "user",
       header: "User",
       render: (u) => (
-        <div>
-          <strong>
-            {u.firstName} {u.lastName}
-          </strong>
-          <div className="admin-muted">#{u.id}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Avatar userId={u.id} size={34} />
+          <div>
+            <strong>
+              {u.firstName} {u.lastName}
+            </strong>
+            <div className="admin-muted">#{u.id}</div>
+          </div>
         </div>
       ),
     },

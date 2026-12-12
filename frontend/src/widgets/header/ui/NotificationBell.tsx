@@ -3,7 +3,7 @@ import { notificationApiClient } from "../../../entities/notification/api/notifi
 import type { AppNotification } from "../../../entities/notification/model/types";
 import { useAuth } from "../../../features/auth/model/AuthContext";
 import { formatDateTime } from "../../../shared/lib/format";
-import bellIcon from "../../../shared/images/notifications.png";
+import bellIcon from "../../../shared/images/bell.png";
 import "./NotificationBell.scss";
 
 const POLL_INTERVAL_MS = 30_000;

@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "../../auth/model/AuthContext";
 import { userApiClient } from "../../../entities/user/api/userApi";
+import { Avatar } from "../../../shared/ui/Avatar";
 import { Button } from "../../../shared/ui/Button";
 import { Input } from "../../../shared/ui/Input";
 import { Spinner } from "../../../shared/ui/Spinner";
@@ -19,6 +20,9 @@ export const ProfileForm = () => {
   const [error, setError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [avatarVersion, setAvatarVersion] = useState(() => Date.now());
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,12 +71,72 @@ export const ProfileForm = () => {
     }
   };
 
+  const onAvatarFile = async (file: File | undefined) => {
+    if (!file) return;
+    setAvatarBusy(true);
+    setError(null);
+    try {
+      await userApiClient.uploadAvatar(file);
+      setAvatarVersion(Date.now());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setAvatarBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const onAvatarRemove = async () => {
+    setAvatarBusy(true);
+    setError(null);
+    try {
+      await userApiClient.deleteAvatar();
+      setAvatarVersion(Date.now());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
   if (loading) return <Spinner label="Loading profile…" />;
 
   return (
     <form className="profile-form" onSubmit={onSubmit}>
       {error && <div className="profile-form__error">{error}</div>}
       {saved && <div className="profile-form__success">Profile updated successfully.</div>}
+
+      <div className="profile-form__avatar">
+        <Avatar userId={user?.id} size={88} cacheKey={avatarVersion} />
+        <div className="profile-form__avatar-actions">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            hidden
+            onChange={(e) => void onAvatarFile(e.target.files?.[0])}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={avatarBusy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Change photo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            loading={avatarBusy}
+            onClick={() => void onAvatarRemove()}
+          >
+            Remove
+          </Button>
+          <span className="profile-form__avatar-hint">JPG, PNG, WEBP or GIF up to 2 MB</span>
+        </div>
+      </div>
 
       <div className="profile-form__grid">
         <Input

@@ -5,6 +5,7 @@ import com.booking.user_service.dto.UserResponse;
 import com.booking.user_service.entity.AuditLog;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.service.AuditService;
+import com.booking.user_service.service.AvatarService;
 import com.booking.user_service.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class UserController {
 
     private final UserService userService;
     private final AuditService auditService;
+    private final AvatarService avatarService;
 
     @GetMapping("/profile")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
@@ -140,6 +142,29 @@ public class UserController {
         log.info("Get user count by role request: {}", role);
         Long count = userService.getUserCountByRole(role);
         return ResponseEntity.ok(count);
+    }
+
+    @PostMapping("/profile/avatar")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<Void> uploadAvatar(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        log.info("Avatar upload request for user ID: {}", userId);
+        avatarService.uploadAvatar(userId, file);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/profile/avatar")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<Void> deleteAvatar(@RequestAttribute("userId") Long userId) {
+        log.info("Avatar delete request for user ID: {}", userId);
+        avatarService.deleteAvatar(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/avatar/{userId}")
+    public ResponseEntity<org.springframework.core.io.InputStreamResource> getAvatar(@PathVariable Long userId) {
+        return avatarService.getAvatar(userId);
     }
 
     @GetMapping("/admin/audit-logs")

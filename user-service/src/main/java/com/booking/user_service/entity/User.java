@@ -65,6 +65,9 @@ public class User implements UserDetails {
 
     @Column(name = "travel_agent_id")
     private Long travelAgentId;
+
+    @Column(name = "avatar_key")
+    private String avatarKey;
     
     @PrePersist
     protected void onCreate() {

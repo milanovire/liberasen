@@ -10,6 +10,7 @@ import { errorMessage } from "../../../../shared/lib/error";
 import { Button } from "../../../../shared/ui/Button";
 import { Modal } from "../../../../shared/ui/Modal";
 import { Spinner } from "../../../../shared/ui/Spinner";
+import { Avatar } from "../../../../shared/ui/Avatar";
 import {
   ActiveBadge,
   AdminError,
@@ -138,9 +139,12 @@ export const AdminTravelAgentsPage = () => {
       key: "agent",
       header: "Agent",
       render: (a) => (
-        <div>
-          <strong>{a.firstName} {a.lastName}</strong>
-          <div className="admin-muted">Agent ID: #{a.travelAgentId ?? a.id}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Avatar userId={a.id} size={34} />
+          <div>
+            <strong>{a.firstName} {a.lastName}</strong>
+            <div className="admin-muted">Agent ID: #{a.travelAgentId ?? a.id}</div>
+          </div>
         </div>
       ),
     },
@@ -178,9 +182,12 @@ export const AdminTravelAgentsPage = () => {
       key: "client",
       header: "Client",
       render: (c) => (
-        <div>
-          <strong>{c.firstName} {c.lastName}</strong>
-          <div className="admin-muted">#{c.id}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Avatar userId={c.id} size={34} />
+          <div>
+            <strong>{c.firstName} {c.lastName}</strong>
+            <div className="admin-muted">#{c.id}</div>
+          </div>
         </div>
       ),
     },
