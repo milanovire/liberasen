@@ -13,6 +13,7 @@ import iconOrders from "../../../shared/images/orders.png";
 import iconAgents from "../../../shared/images/agents.png";
 import iconNotifications from "../../../shared/images/notifications.png";
 import iconAnalytics from "../../../shared/images/analytics.png";
+import iconAudit from "../../../shared/images/audit.png";
 import iconBack from "../../../shared/images/back.png";
 import iconSearch from "../../../shared/images/search.png";
 import "./AdminLayout.scss";
@@ -25,6 +26,7 @@ const navItems = [
   { to: "/admin/travel-agents", label: "Travel Agents", icon: iconAgents },
   { to: "/admin/notifications", label: "Notifications", icon: iconNotifications },
   { to: "/admin/analytics", label: "Analytics", icon: iconAnalytics },
+  { to: "/admin/security-logs", label: "Security Logs", icon: iconAudit },
 ];
 
 interface SearchResults {

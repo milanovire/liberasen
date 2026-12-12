@@ -63,3 +63,23 @@ export interface StaffPayload {
   password: string;
   role: "MANAGER" | "ADMIN";
 }
+
+export interface AuditLog {
+  id: number;
+  actorId: number | null;
+  actorEmail: string | null;
+  actorRole: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  details: string | null;
+  createdAt: string | null;
+}
+
+export interface AuditLogPage {
+  content: AuditLog[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}

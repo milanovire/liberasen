@@ -2,11 +2,15 @@ package com.booking.user_service.controller;
 
 import com.booking.user_service.dto.RegisterStaffRequest;
 import com.booking.user_service.dto.UserResponse;
+import com.booking.user_service.entity.AuditLog;
 import com.booking.user_service.entity.Role;
+import com.booking.user_service.service.AuditService;
 import com.booking.user_service.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +25,7 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final AuditService auditService;
 
     @GetMapping("/profile")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
@@ -82,9 +87,10 @@ public class UserController {
 
     @PostMapping("/admin/staff")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> createStaffAccount(@Valid @RequestBody RegisterStaffRequest request) {
+    public ResponseEntity<UserResponse> createStaffAccount(@Valid @RequestBody RegisterStaffRequest request,
+                                                           @RequestAttribute("userId") Long actorId) {
         log.info("Create staff account request for email: {}", request.getEmail());
-        UserResponse response = userService.createStaffAccount(request);
+        UserResponse response = userService.createStaffAccount(request, actorId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -100,17 +106,19 @@ public class UserController {
 
     @PutMapping("/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> updateUserRole(@PathVariable Long id, @RequestParam Role role) {
+    public ResponseEntity<UserResponse> updateUserRole(@PathVariable Long id, @RequestParam Role role,
+                                                       @RequestAttribute("userId") Long actorId) {
         log.info("Update user role request for ID: {} to role: {}", id, role);
-        UserResponse response = userService.updateUserRole(id, role);
+        UserResponse response = userService.updateUserRole(id, role, actorId);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> updateUserStatus(@PathVariable Long id, @RequestParam Boolean enabled) {
+    public ResponseEntity<UserResponse> updateUserStatus(@PathVariable Long id, @RequestParam Boolean enabled,
+                                                         @RequestAttribute("userId") Long actorId) {
         log.info("Update user status request for ID: {} to enabled: {}", id, enabled);
-        UserResponse response = userService.updateUserStatus(id, enabled);
+        UserResponse response = userService.updateUserStatus(id, enabled, actorId);
         return ResponseEntity.ok(response);
     }
 
@@ -132,6 +140,19 @@ public class UserController {
         log.info("Get user count by role request: {}", role);
         Long count = userService.getUserCountByRole(role);
         return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/admin/audit-logs")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Page<AuditLog>> getAuditLogs(
+            @RequestParam(required = false) String action,
+            @RequestParam(required = false) String actorEmail,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        log.info("Get audit logs request: action={}, actorEmail={}, page={}, size={}", action, actorEmail, page, size);
+        Page<AuditLog> response = auditService.search(action, actorEmail,
+                PageRequest.of(page, Math.min(size, 200)));
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/admin/stats")

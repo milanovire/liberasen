@@ -19,6 +19,7 @@ import { AdminOrdersPage } from "../../pages/admin/ui/pages/OrdersPage";
 import { AdminTravelAgentsPage } from "../../pages/admin/ui/pages/TravelAgentsPage";
 import { AdminNotificationsPage } from "../../pages/admin/ui/pages/NotificationsPage";
 import { AdminAnalyticsPage } from "../../pages/admin/ui/pages/AnalyticsPage";
+import { AdminSecurityLogsPage } from "../../pages/admin/ui/pages/SecurityLogsPage";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Link } from "react-router-dom";
 
@@ -100,6 +101,7 @@ export const AppRouter = () => (
           <Route path="travel-agents" element={<AdminTravelAgentsPage />} />
           <Route path="notifications" element={<AdminNotificationsPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="security-logs" element={<AdminSecurityLogsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

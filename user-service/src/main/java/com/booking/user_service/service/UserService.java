@@ -55,6 +55,7 @@ public class UserService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final RestTemplate restTemplate;
+    private final AuditService auditService;
 
     @Value("${notification.service.url:http://localhost:8085}")
     private String notificationServiceUrl;
@@ -89,6 +90,8 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
         log.info("User registered successfully with ID: {}", savedUser.getId());
+        auditService.record(savedUser, "USER_REGISTERED", "USER", savedUser.getId(),
+                "Registered account " + savedUser.getEmail());
 
         return createAuthResponse(savedUser);
     }
@@ -108,10 +111,13 @@ public class UserService {
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
             log.info("User logged in successfully: {}", user.getEmail());
+            auditService.record(user, "LOGIN_SUCCESS", "USER", user.getId(), null);
             return createAuthResponse(user);
 
         } catch (AuthenticationException e) {
             log.error("Authentication failed for user: {}", request.getEmail());
+            auditService.record(null, "LOGIN_FAILED", "USER", null,
+                    "Failed login attempt for " + request.getEmail());
             throw new BadCredentialsException("Invalid email or password");
         }
     }
@@ -173,6 +179,8 @@ public class UserService {
         resetCode.setUsed(true);
         passwordResetCodeRepository.save(resetCode);
 
+        auditService.record(user, "PASSWORD_RESET_COMPLETED", "USER", user.getId(),
+                "Password reset completed");
         log.info("Password reset successfully for user: {}", email);
     }
 
@@ -231,7 +239,7 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public UserResponse createStaffAccount(RegisterStaffRequest request) {
+    public UserResponse createStaffAccount(RegisterStaffRequest request, Long actorId) {
         String email = request.getEmail().trim().toLowerCase();
         log.info("Creating staff account with email: {}", email);
 
@@ -265,6 +273,8 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
         log.info("Staff account created with ID: {} and role: {}", savedUser.getId(), role);
+        auditService.recordByActorId(actorId, "STAFF_CREATED", "USER", savedUser.getId(),
+                "Created staff account " + savedUser.getEmail() + " with role " + role);
         return mapToUserResponse(savedUser);
     }
 
@@ -287,6 +297,8 @@ public class UserService {
         }
 
         userRepository.delete(target);
+        auditService.record(requester, "USER_DELETED", "USER", target.getId(),
+                "Deleted user " + target.getEmail() + " (role " + target.getRole() + ")");
         log.info("User {} deleted by {}", target.getEmail(), requester.getEmail());
     }
 
@@ -310,12 +322,14 @@ public class UserService {
                 .build();
         
         User savedUser = userRepository.save(user);
-        
+        auditService.recordByActorId(agentId, "CLIENT_REGISTERED", "USER", savedUser.getId(),
+                "Registered client " + savedUser.getEmail() + " for agent " + agentId);
+
         log.info("Client registered successfully by agent: {} with ID: {}", request.getEmail(), savedUser.getId());
         return mapToUserResponse(savedUser);
     }
 
-    public UserResponse updateUserRole(Long userId, Role newRole) {
+    public UserResponse updateUserRole(Long userId, Role newRole, Long actorId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -328,20 +342,25 @@ public class UserService {
             throw new IllegalArgumentException("Only " + STAFF_EMAIL_DOMAIN + " accounts can be assigned a staff role");
         }
 
+        Role oldRole = user.getRole();
         user.setRole(newRole);
         User updatedUser = userRepository.save(user);
-        
+
+        auditService.recordByActorId(actorId, "ROLE_CHANGED", "USER", userId,
+                "Changed role of " + user.getEmail() + " from " + oldRole + " to " + newRole);
         log.info("User role updated for user ID: {} to role: {}", userId, newRole);
         return mapToUserResponse(updatedUser);
     }
 
-    public UserResponse updateUserStatus(Long userId, Boolean enabled) {
+    public UserResponse updateUserStatus(Long userId, Boolean enabled, Long actorId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        
+
         user.setEnabled(enabled);
         User updatedUser = userRepository.save(user);
-        
+
+        auditService.recordByActorId(actorId, "STATUS_CHANGED", "USER", userId,
+                (enabled ? "Enabled" : "Disabled") + " account " + user.getEmail());
         log.info("User status updated for user ID: {} to enabled: {}", userId, enabled);
         return mapToUserResponse(updatedUser);
     }
@@ -362,7 +381,8 @@ public class UserService {
         }
         
         User updatedUser = userRepository.save(user);
-        
+
+        auditService.record(user, "PROFILE_UPDATED", "USER", userId, "Profile updated");
         log.info("User profile updated for user ID: {}", userId);
         return mapToUserResponse(updatedUser);
     }

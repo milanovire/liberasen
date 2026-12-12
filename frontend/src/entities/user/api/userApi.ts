@@ -2,6 +2,7 @@ import { API_URLS } from "../../../shared/config/env";
 import { createApiClient } from "../../../shared/api/http";
 import type {
   AdminUser,
+  AuditLogPage,
   AuthResponse,
   LoginPayload,
   StaffPayload,
@@ -69,4 +70,9 @@ export const userApiClient = {
     userApi.post<AdminUser>("/api/users/admin/staff", payload).then((r) => r.data),
 
   deleteUser: (id: number) => userApi.delete(`/api/users/${id}`).then((r) => r.data),
+
+  getAuditLogs: (params: { action?: string; actorEmail?: string; page?: number; size?: number }) =>
+    userApi
+      .get<AuditLogPage>("/api/users/admin/audit-logs", { params })
+      .then((r) => r.data),
 };
