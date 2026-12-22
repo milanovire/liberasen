@@ -36,7 +36,7 @@ export const Footer = () => (
     <div className="footer__inner">
       <div className="footer__brand">
         <Link to="/" className="footer__logo">
-          <span className="footer__logo-icon">L</span>
+          <img className="footer__logo-img" src="/logo.png" alt="" />
           <span>Liberasen</span>
         </Link>
         <p className="footer__tagline">

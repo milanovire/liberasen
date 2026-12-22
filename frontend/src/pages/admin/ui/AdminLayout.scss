@@ -60,6 +60,17 @@
     box-shadow: var(--shadow-soft);
   }
 
+  &__logo-img {
+    width: 48px;
+    height: 48px;
+    padding: 6px;
+    border-radius: var(--radius-md);
+    background: #fff;
+    object-fit: contain;
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+  }
+
   &__nav {
     display: flex;
     flex-direction: column;
@@ -93,8 +104,8 @@
   }
 
   &__nav-icon {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
     flex-shrink: 0;
   }
@@ -222,8 +233,8 @@
     left: 16px;
     top: 50%;
     transform: translateY(-50%);
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     object-fit: contain;
     opacity: 0.7;
     pointer-events: none;

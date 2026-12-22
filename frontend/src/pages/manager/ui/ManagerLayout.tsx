@@ -40,7 +40,7 @@ export const ManagerLayout = () => {
     <div className="admin">
       <aside className={`admin__sidebar ${sidebarOpen ? "admin__sidebar--open" : ""}`}>
         <Link to="/manager" className="admin__logo">
-          <span className="admin__logo-icon">L</span>
+          <img className="admin__logo-img" src="/logo.png" alt="" />
           <span>
             Liberasen
             <small>Manager Panel</small>

@@ -175,7 +175,7 @@ export const AdminLayout = () => {
     <div className="admin">
       <aside className={`admin__sidebar ${sidebarOpen ? "admin__sidebar--open" : ""}`}>
         <Link to="/admin" className="admin__logo">
-          <span className="admin__logo-icon">L</span>
+          <img className="admin__logo-img" src="/logo.png" alt="" />
           <span>
             Liberasen
             <small>Admin Panel</small>

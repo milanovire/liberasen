@@ -27,7 +27,7 @@ export const Header = () => {
   return (
     <header className="header">
       <Link to="/" className="header__logo">
-        <span className="header__logo-icon">L</span>
+        <img className="header__logo-img" src="/logo.png" alt="" />
         <span>Liberasen</span>
       </Link>
 

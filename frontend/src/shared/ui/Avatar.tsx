@@ -18,16 +18,19 @@ export const Avatar = ({
 }) => {
   const [failed, setFailed] = useState(false);
   const remoteSrc = avatarUrl(userId, cacheKey);
-  const src = srcOverride ?? remoteSrc;
+  const requestedSrc = srcOverride ?? remoteSrc;
 
   useEffect(() => {
     setFailed(false);
-  }, [src]);
+  }, [requestedSrc]);
+
+  const src = failed || !requestedSrc ? defaultAvatar : requestedSrc;
+  const isDefault = src === defaultAvatar;
 
   return (
     <img
-      className={`avatar ${className}`}
-      src={failed || !src ? defaultAvatar : src}
+      className={`avatar ${isDefault ? "avatar--default" : ""} ${className}`}
+      src={src}
       alt="Avatar"
       width={size}
       height={size}
