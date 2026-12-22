@@ -22,6 +22,7 @@ export const ProfileForm = () => {
   const [saved, setSaved] = useState(false);
   const [avatarVersion, setAvatarVersion] = useState(() => Date.now());
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -73,14 +74,19 @@ export const ProfileForm = () => {
 
   const onAvatarFile = async (file: File | undefined) => {
     if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
     setAvatarBusy(true);
     setError(null);
     try {
       await userApiClient.uploadAvatar(file);
       setAvatarVersion(Date.now());
+      await refreshProfile();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
+      URL.revokeObjectURL(previewUrl);
+      setAvatarPreview(null);
       setAvatarBusy(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -107,7 +113,7 @@ export const ProfileForm = () => {
       {saved && <div className="profile-form__success">Profile updated successfully.</div>}
 
       <div className="profile-form__avatar">
-        <Avatar userId={user?.id} size={88} cacheKey={avatarVersion} />
+        <Avatar userId={user?.id} size={88} cacheKey={avatarVersion} src={avatarPreview} />
         <div className="profile-form__avatar-actions">
           <input
             ref={fileInputRef}

@@ -54,6 +54,7 @@ export const ManagerRoomsPage = () => {
   const [roomBusy, setRoomBusy] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingRoomPhoto, setPendingRoomPhoto] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -164,6 +165,8 @@ export const ManagerRoomsPage = () => {
   const uploadRoomPhoto = async (file: File | undefined) => {
     const hotelId = roomModal.room?.hotelId ?? formHotelId;
     if (!file || !hotelId) return;
+    const previewUrl = URL.createObjectURL(file);
+    setPendingRoomPhoto(previewUrl);
     setPhotoBusy(true);
     setRoomError(null);
     try {
@@ -174,6 +177,8 @@ export const ManagerRoomsPage = () => {
     } catch (err) {
       setRoomError(errorMessage(err));
     } finally {
+      URL.revokeObjectURL(previewUrl);
+      setPendingRoomPhoto(null);
       setPhotoBusy(false);
       if (photoInputRef.current) photoInputRef.current.value = "";
     }
@@ -318,6 +323,14 @@ export const ManagerRoomsPage = () => {
                 <img key={url} src={src} alt="Room" style={{ width: 90, height: 64, objectFit: "cover", borderRadius: 8 }} />
               ) : null;
             })}
+            {pendingRoomPhoto && (
+              <div style={{ position: "relative", width: 90, height: 64 }}>
+                <img src={pendingRoomPhoto} alt="Uploading room photo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 8, opacity: 0.6 }} />
+                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0, 0, 0, 0.45)", color: "#fff", fontSize: 11, borderRadius: 8 }}>
+                  Uploading…
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -326,7 +339,7 @@ export const ManagerRoomsPage = () => {
           <Button variant="ghost" onClick={() => setRoomModal({ open: false, room: null })}>Cancel</Button>
           <Button
             loading={roomBusy}
-            disabled={!roomForm.roomNumber.trim() || !roomForm.pricePerNight || (!roomModal.room && !formHotelId)}
+            disabled={!roomForm.roomNumber.trim() || !roomForm.pricePerNight || (!roomModal.room && !formHotelId) || photoBusy}
             onClick={() => void saveRoom()}
           >
             {roomModal.room ? "Save room" : "Create room"}

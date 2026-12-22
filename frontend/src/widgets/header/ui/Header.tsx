@@ -57,7 +57,7 @@ export const Header = () => {
               title={user.firstName}
               onClick={() => setMenuOpen(false)}
             >
-              <Avatar userId={user.id} size={40} />
+              <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
             </Link>
             {user.role !== "ADMIN" && user.role !== "MANAGER" && (
               <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { avatarUrl } from "../lib/avatar";
 import defaultAvatar from "../images/avatar.png";
 import "./Avatar.scss";
@@ -8,14 +8,21 @@ export const Avatar = ({
   size = 40,
   className = "",
   cacheKey,
+  src: srcOverride,
 }: {
   userId: number | null | undefined;
   size?: number;
   className?: string;
   cacheKey?: string | number;
+  src?: string | null;
 }) => {
   const [failed, setFailed] = useState(false);
-  const src = avatarUrl(userId, cacheKey);
+  const remoteSrc = avatarUrl(userId, cacheKey);
+  const src = srcOverride ?? remoteSrc;
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   return (
     <img

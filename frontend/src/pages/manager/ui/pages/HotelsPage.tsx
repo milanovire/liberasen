@@ -62,6 +62,7 @@ export const ManagerHotelsPage = () => {
   const [hotelBusy, setHotelBusy] = useState(false);
   const [hotelError, setHotelError] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingHotelPhoto, setPendingHotelPhoto] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [roomsHotel, setRoomsHotel] = useState<Hotel | null>(null);
@@ -73,6 +74,7 @@ export const ManagerHotelsPage = () => {
   const [roomBusy, setRoomBusy] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
   const [roomPhotoBusy, setRoomPhotoBusy] = useState(false);
+  const [pendingRoomPhoto, setPendingRoomPhoto] = useState<string | null>(null);
   const roomPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -153,19 +155,24 @@ export const ManagerHotelsPage = () => {
   };
 
   const uploadPhoto = async (file: File | undefined) => {
-    if (!file || !hotelModal.hotel) return;
+    const hotel = hotelModal.hotel;
+    if (!file || !hotel) return;
+    const previewUrl = URL.createObjectURL(file);
+    setPendingHotelPhoto(previewUrl);
     setPhotoBusy(true);
     setHotelError(null);
     try {
-      const photo = await hotelApi.uploadHotelPhoto(hotelModal.hotel.id, file);
+      const photo = await hotelApi.uploadHotelPhoto(hotel.id, file);
       const next = [...hotelPhotos, photo.url];
       setHotelPhotos(next);
       setHotelForm((f) => ({ ...f, photos: JSON.stringify(next) }));
-      await hotelApi.updateManagerHotel(hotelModal.hotel.id, { photos: JSON.stringify(next) });
+      await hotelApi.updateManagerHotel(hotel.id, { photos: JSON.stringify(next) });
       await load();
     } catch (err) {
       setHotelError(errorMessage(err));
     } finally {
+      URL.revokeObjectURL(previewUrl);
+      setPendingHotelPhoto(null);
       setPhotoBusy(false);
       if (photoInputRef.current) photoInputRef.current.value = "";
     }
@@ -266,17 +273,22 @@ export const ManagerHotelsPage = () => {
   };
 
   const uploadRoomPhoto = async (file: File | undefined) => {
-    if (!file || !roomsHotel) return;
+    const hotelId = roomsHotel?.id;
+    if (!file || !hotelId) return;
+    const previewUrl = URL.createObjectURL(file);
+    setPendingRoomPhoto(previewUrl);
     setRoomPhotoBusy(true);
     setRoomError(null);
     try {
-      const photo = await hotelApi.uploadHotelPhoto(roomsHotel.id, file);
+      const photo = await hotelApi.uploadHotelPhoto(hotelId, file);
       const next = [...roomPhotos, photo.url];
       setRoomPhotos(next);
       setRoomForm((f) => ({ ...f, photos: JSON.stringify(next) }));
     } catch (err) {
       setRoomError(errorMessage(err));
     } finally {
+      URL.revokeObjectURL(previewUrl);
+      setPendingRoomPhoto(null);
       setRoomPhotoBusy(false);
       if (roomPhotoInputRef.current) roomPhotoInputRef.current.value = "";
     }
@@ -430,6 +442,7 @@ export const ManagerHotelsPage = () => {
                     <button
                       type="button"
                       onClick={() => void removePhoto(url)}
+                      disabled={photoBusy}
                       style={{ position: "absolute", top: 4, right: 4, border: 0, borderRadius: "50%", width: 22, height: 22, background: "#b23b3b", color: "#fff" }}
                       aria-label="Remove photo"
                     >
@@ -438,7 +451,15 @@ export const ManagerHotelsPage = () => {
                   </div>
                 );
               })}
-              {hotelPhotos.length === 0 && <span className="admin-muted">No photos uploaded yet.</span>}
+              {pendingHotelPhoto && (
+                <div style={{ position: "relative", width: 110, height: 80 }}>
+                  <img src={pendingHotelPhoto} alt="Uploading hotel photo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 8, opacity: 0.6 }} />
+                  <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0, 0, 0, 0.45)", color: "#fff", fontSize: 11, borderRadius: 8 }}>
+                    Uploading…
+                  </div>
+                </div>
+              )}
+              {hotelPhotos.length === 0 && !pendingHotelPhoto && <span className="admin-muted">No photos uploaded yet.</span>}
             </div>
           </div>
         )}
@@ -446,7 +467,7 @@ export const ManagerHotelsPage = () => {
         {hotelError && <p className="admin-error-text">{hotelError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
           <Button variant="ghost" onClick={() => setHotelModal({ open: false, hotel: null })}>Cancel</Button>
-          <Button loading={hotelBusy} disabled={!hotelForm.name.trim()} onClick={() => void saveHotel()}>
+          <Button loading={hotelBusy} disabled={!hotelForm.name.trim() || photoBusy} onClick={() => void saveHotel()}>
             {hotelModal.hotel ? "Save changes" : "Create draft hotel"}
           </Button>
         </div>
@@ -501,12 +522,26 @@ export const ManagerHotelsPage = () => {
               </div>
             </div>
             <Textarea label="Or photo URLs (one per line)" rows={2} value={roomPhotos.join("\n")} onChange={(e) => setRoomPhotos(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))} />
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+              {roomPhotos.map((url) => {
+                const src = resolveMediaUrl(url);
+                return src ? <img key={url} src={src} alt="Room" style={{ width: 90, height: 64, objectFit: "cover", borderRadius: 8 }} /> : null;
+              })}
+              {pendingRoomPhoto && (
+                <div style={{ position: "relative", width: 90, height: 64 }}>
+                  <img src={pendingRoomPhoto} alt="Uploading room photo" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 8, opacity: 0.6 }} />
+                  <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0, 0, 0, 0.45)", color: "#fff", fontSize: 11, borderRadius: 8 }}>
+                    Uploading…
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
         {roomError && <p className="admin-error-text">{roomError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
           <Button variant="ghost" onClick={() => setRoomModal({ open: false, room: null })}>Cancel</Button>
-          <Button loading={roomBusy} disabled={!roomForm.roomNumber.trim() || !roomForm.pricePerNight} onClick={() => void saveRoom()}>
+          <Button loading={roomBusy} disabled={!roomForm.roomNumber.trim() || !roomForm.pricePerNight || roomPhotoBusy} onClick={() => void saveRoom()}>
             {roomModal.room ? "Save room" : "Create room"}
           </Button>
         </div>

@@ -150,10 +150,12 @@ export const AdminHotelsPage = () => {
       const photos = JSON.stringify(photosText.split("\n").map((s) => s.trim()).filter(Boolean));
       const payload: HotelPayload = { ...hotelForm, amenities, photos };
       if (hotelModal.hotel) {
-        const { status: _status, ...updatePayload } = payload;
+        const updatePayload = { ...payload };
+        delete updatePayload.status;
         await hotelApi.updateHotel(hotelModal.hotel.id, updatePayload);
       } else {
-        const { isActive: _isActive, ...createPayload } = payload;
+        const createPayload = { ...payload };
+        delete createPayload.isActive;
         await hotelApi.createHotel(createPayload);
       }
       setHotelModal({ open: false, hotel: null });

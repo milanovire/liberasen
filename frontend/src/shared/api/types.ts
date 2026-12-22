@@ -7,6 +7,7 @@ export interface AuthUser {
   lastName: string;
   role: UserRole;
   travelAgentId: number | null;
+  updatedAt?: string | null;
 }
 
 export interface StoredAuth {

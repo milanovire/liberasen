@@ -75,13 +75,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 lastName: data.lastName,
                 role: data.role,
                 travelAgentId: data.travelAgentId ?? null,
+                updatedAt: data.updatedAt,
               },
             }
           : prev,
       );
-    } catch {
-      // Profile fetch is best-effort; auth state still comes from stored tokens.
-    }
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -91,9 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [logout]);
 
   useEffect(() => {
-    if (stored) void refreshProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (stored) void refreshProfile();}, []);
 
   const login = useCallback(
     async (payload: LoginPayload) => {
@@ -133,6 +130,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         lastName: profile.lastName,
         role: profile.role,
         travelAgentId: profile.travelAgentId ?? null,
+        updatedAt: profile.updatedAt,
       };
     }
     return stored.user;
