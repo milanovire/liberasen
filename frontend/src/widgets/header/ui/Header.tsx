@@ -27,7 +27,7 @@ export const Header = () => {
   return (
     <header className="header">
       <Link to="/" className="header__logo">
-        <span className="header__logo-icon">L</span>
+        <img className="header__logo-img" src="/logo.png" alt="" />
         <span>Liberasen</span>
       </Link>
 
@@ -57,9 +57,9 @@ export const Header = () => {
               title={user.firstName}
               onClick={() => setMenuOpen(false)}
             >
-              <Avatar userId={user.id} size={40} />
+              <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
             </Link>
-            {user.role !== "ADMIN" && (
+            {user.role !== "ADMIN" && user.role !== "MANAGER" && (
               <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
                 My Bookings
               </Link>
@@ -67,6 +67,11 @@ export const Header = () => {
             {user.role === "ADMIN" && (
               <Link to="/admin" className="header__user-link" onClick={() => setMenuOpen(false)}>
                 Admin Panel
+              </Link>
+            )}
+            {user.role === "MANAGER" && (
+              <Link to="/manager" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                Manager Panel
               </Link>
             )}
             <button

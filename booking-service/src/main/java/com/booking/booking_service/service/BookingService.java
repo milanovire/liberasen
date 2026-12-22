@@ -6,13 +6,16 @@ import com.booking.booking_service.dto.CreateBookingRequest;
 import com.booking.booking_service.entity.Booking;
 import com.booking.booking_service.entity.BookingStatus;
 import com.booking.booking_service.entity.BookingType;
+import com.booking.booking_service.entity.Hotel;
 import com.booking.booking_service.entity.Room;
 import com.booking.booking_service.repository.BookingRepository;
+import com.booking.booking_service.repository.HotelRepository;
 import com.booking.booking_service.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +36,7 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
+    private final HotelRepository hotelRepository;
     private final KafkaProducerService kafkaProducerService;
 
     @Value("${booking.hold.duration-minutes:20}")
@@ -44,6 +49,10 @@ public class BookingService {
         log.info("Creating booking for user ID: {} with type: {}", userId, request.getBookingType());
 
         Long actualUserId = determineActualUserId(request, userId, userRole, travelAgentId);
+        Hotel bookedHotel = resolveBookedHotel(request);
+        if (bookedHotel != null) {
+            request.setHotelName(bookedHotel.getName());
+        }
 
         validateBookingAvailability(request, actualUserId);
 
@@ -61,7 +70,8 @@ public class BookingService {
                 .arrivalDate(request.getArrivalDate())
                 .originCity(request.getOriginCity())
                 .destinationCity(request.getDestinationCity())
-                .hotelName(request.getHotelName())
+                .hotelId(bookedHotel != null ? bookedHotel.getId() : null)
+                .hotelName(bookedHotel != null ? bookedHotel.getName() : request.getHotelName())
                 .roomType(request.getRoomType())
                 .roomNumber(request.getRoomNumber())
                 .flightNumber(request.getFlightNumber())
@@ -106,9 +116,16 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookingResponse> getAllBookings() {
-        log.info("Getting all bookings");
-        return bookingRepository.findAll().stream()
+    public List<BookingResponse> getAllBookings(Long userId, String userRole) {
+        log.info("Getting bookings for role: {}", userRole);
+        List<Booking> bookings = bookingRepository.findAll();
+        if ("MANAGER".equals(userRole)) {
+            ManagerHotelScope scope = managerHotelScope(userId);
+            bookings = bookings.stream()
+                    .filter(booking -> isBookingInManagerScope(booking, scope))
+                    .collect(Collectors.toList());
+        }
+        return bookings.stream()
                 .map(this::mapToBookingResponse)
                 .collect(Collectors.toList());
     }
@@ -135,7 +152,11 @@ public class BookingService {
             booking = bookingRepository.findByUserIdAndId(userId, id)
                     .orElseThrow(() -> new IllegalArgumentException("Booking not found or access denied"));
         }
-        
+
+        if ("MANAGER".equals(userRole)) {
+            assertManagerBookingAccess(booking, userId);
+        }
+
         return mapToBookingResponse(booking);
     }
 
@@ -145,6 +166,9 @@ public class BookingService {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
 
+        if ("MANAGER".equals(userRole)) {
+            assertManagerBookingAccess(booking, userId);
+        }
         validateStatusChangePermission(booking, newStatus, userRole);
         
         BookingStatus oldStatus = booking.getStatus();
@@ -177,7 +201,11 @@ public class BookingService {
             booking = bookingRepository.findByUserIdAndId(userId, id)
                     .orElseThrow(() -> new IllegalArgumentException("Booking not found or access denied"));
         }
-        
+
+        if ("MANAGER".equals(userRole)) {
+            assertManagerBookingAccess(booking, userId);
+        }
+
         if (booking.getStatus() == BookingStatus.PAID) {
             throw new IllegalArgumentException("Cannot cancel paid booking");
         }
@@ -195,6 +223,18 @@ public class BookingService {
     @Transactional(readOnly = true)
     public Long getBookingCountByStatus(BookingStatus status) {
         return bookingRepository.countByStatus(status);
+    }
+
+    @Transactional(readOnly = true)
+    public Long getBookingCountByStatus(BookingStatus status, Long userId, String userRole) {
+        if (!"MANAGER".equals(userRole)) {
+            return bookingRepository.countByStatus(status);
+        }
+        ManagerHotelScope scope = managerHotelScope(userId);
+        return bookingRepository.findAll().stream()
+                .filter(booking -> booking.getStatus() == status)
+                .filter(booking -> isBookingInManagerScope(booking, scope))
+                .count();
     }
 
     @Transactional(readOnly = true)
@@ -264,6 +304,7 @@ public class BookingService {
                 .holdExpiresAt(LocalDateTime.now().plusMinutes(holdDurationMinutes))
                 .checkInDate(request.getCheckInDate().atStartOfDay())
                 .checkOutDate(request.getCheckOutDate().atStartOfDay())
+                .hotelId(room.getHotel().getId())
                 .hotelName(room.getHotel().getName())
                 .roomType(room.getRoomType())
                 .roomNumber(room.getRoomNumber())
@@ -356,6 +397,18 @@ public class BookingService {
         log.info("Updating room availability: {} in hotel: {} to {}", roomNumber, hotelName, isAvailable);
     }
 
+    private Hotel resolveBookedHotel(CreateBookingRequest request) {
+        if (request.getBookingType() != BookingType.HOTEL || request.getHotelId() == null) {
+            return null;
+        }
+        Hotel hotel = hotelRepository.findById(request.getHotelId())
+                .orElseThrow(() -> new IllegalArgumentException("Hotel not found"));
+        if (!Boolean.TRUE.equals(hotel.getIsActive())) {
+            throw new IllegalArgumentException("Hotel is not available for booking");
+        }
+        return hotel;
+    }
+
     private Long determineActualUserId(CreateBookingRequest request, Long userId, String userRole, Long travelAgentId) {
         if ("TRAVEL_AGENT".equals(userRole) && request.getClientId() != null) {
             return request.getClientId();
@@ -398,6 +451,31 @@ public class BookingService {
                 .build();
     }
 
+    private record ManagerHotelScope(Set<Long> hotelIds, Set<String> hotelNames) {
+    }
+
+    private ManagerHotelScope managerHotelScope(Long managerId) {
+        List<Hotel> hotels = hotelRepository.findByManagerId(managerId);
+        return new ManagerHotelScope(
+                hotels.stream().map(Hotel::getId).collect(Collectors.toSet()),
+                hotels.stream().map(Hotel::getName).collect(Collectors.toSet())
+        );
+    }
+
+    private boolean isBookingInManagerScope(Booking booking, ManagerHotelScope scope) {
+        if (booking.getBookingType() != BookingType.HOTEL) {
+            return false;
+        }
+        return (booking.getHotelId() != null && scope.hotelIds().contains(booking.getHotelId()))
+                || (booking.getHotelName() != null && scope.hotelNames().contains(booking.getHotelName()));
+    }
+
+    private void assertManagerBookingAccess(Booking booking, Long managerId) {
+        if (!isBookingInManagerScope(booking, managerHotelScope(managerId))) {
+            throw new AccessDeniedException("Booking does not belong to an assigned hotel");
+        }
+    }
+
     private BookingResponse mapToBookingResponse(Booking booking) {
         return BookingResponse.builder()
                 .id(booking.getId())
@@ -411,6 +489,7 @@ public class BookingService {
                 .arrivalDate(booking.getArrivalDate())
                 .originCity(booking.getOriginCity())
                 .destinationCity(booking.getDestinationCity())
+                .hotelId(booking.getHotelId())
                 .hotelName(booking.getHotelName())
                 .roomType(booking.getRoomType())
                 .roomNumber(booking.getRoomNumber())

@@ -28,16 +28,13 @@ public class Hotel {
     @Column(name = "name", nullable = false)
     private String name;
     
-    @NotBlank(message = "Address is required")
-    @Column(name = "address", nullable = false)
+    @Column(name = "address")
     private String address;
-    
-    @NotBlank(message = "City is required")
-    @Column(name = "city", nullable = false)
+
+    @Column(name = "city")
     private String city;
-    
-    @NotBlank(message = "Country is required")
-    @Column(name = "country", nullable = false)
+
+    @Column(name = "country")
     private String country;
     
     @Column(name = "description", columnDefinition = "TEXT")
@@ -54,7 +51,36 @@ public class Hotel {
     
     @Column(name = "photos", columnDefinition = "TEXT")
     private String photos;
-    
+
+    @Column(name = "contact_phone")
+    private String contactPhone;
+
+    @Column(name = "contact_email")
+    private String contactEmail;
+
+    @Column(name = "website")
+    private String website;
+
+    @Column(name = "check_in_time", length = 10)
+    private String checkInTime;
+
+    @Column(name = "check_out_time", length = 10)
+    private String checkOutTime;
+
+    @Column(name = "policies", columnDefinition = "TEXT")
+    private String policies;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    @Builder.Default
+    private HotelStatus status = HotelStatus.DRAFT;
+
+    @Column(name = "manager_id")
+    private Long managerId;
+
+    @Column(name = "review_notes", columnDefinition = "TEXT")
+    private String reviewNotes;
+
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     private Boolean isActive = true;

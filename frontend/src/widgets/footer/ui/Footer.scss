@@ -37,6 +37,17 @@
     transform: rotate(-8deg);
   }
 
+  &__logo-img {
+    width: 42px;
+    height: 42px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #fff;
+    object-fit: contain;
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+  }
+
   &__tagline {
     margin-top: 16px;
     max-width: 320px;

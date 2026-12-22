@@ -28,6 +28,7 @@ public class BookingResponse {
     private LocalDateTime arrivalDate;
     private String originCity;
     private String destinationCity;
+    private Long hotelId;
     private String hotelName;
     private String roomType;
     private String roomNumber;

@@ -54,7 +54,7 @@ export const HotelDetailsPage = () => {
   const amenities = parseStringArray(hotel?.amenities);
   const location = [hotel?.city, hotel?.country].filter(Boolean).join(", ");
 
-  const canBook = user?.role !== "ADMIN";
+  const canBook = user?.role !== "ADMIN" && user?.role !== "MANAGER";
 
   const onBook = (room: Room) => {
     if (!isAuthenticated) {

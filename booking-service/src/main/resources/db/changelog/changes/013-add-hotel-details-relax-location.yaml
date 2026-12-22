@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-add-hotel-details-relax-location
+      author: milana
+      changes:
+        - addColumn:
+            tableName: hotels
+            columns:
+              - column:
+                  name: check_in_time
+                  type: VARCHAR(10)
+              - column:
+                  name: check_out_time
+                  type: VARCHAR(10)
+              - column:
+                  name: policies
+                  type: TEXT
+        - dropNotNullConstraint:
+            tableName: hotels
+            columnName: address
+            columnDataType: VARCHAR(500)
+        - dropNotNullConstraint:
+            tableName: hotels
+            columnName: city
+            columnDataType: VARCHAR(100)
+        - dropNotNullConstraint:
+            tableName: hotels
+            columnName: country
+            columnDataType: VARCHAR(100)

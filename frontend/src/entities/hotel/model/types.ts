@@ -1,3 +1,5 @@
+export type HotelStatus = "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED";
+
 export interface Hotel {
   id: number;
   name: string;
@@ -9,6 +11,15 @@ export interface Hotel {
   starRating: number | null;
   amenities: string | null;
   photos: string | null;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  website: string | null;
+  checkInTime: string | null;
+  checkOutTime: string | null;
+  policies: string | null;
+  status: HotelStatus | null;
+  managerId: number | null;
+  reviewNotes: string | null;
   isActive: boolean | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -50,15 +61,28 @@ export interface Country {
 
 export interface HotelPayload {
   name: string;
-  address: string;
-  city: string;
-  country: string;
+  address?: string;
+  city?: string;
+  country?: string;
   description?: string;
   rating?: number;
   starRating?: number;
   amenities?: string;
   photos?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  website?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  policies?: string;
+  managerId?: number | null;
+  status?: HotelStatus;
   isActive?: boolean;
+}
+
+export interface HotelPhoto {
+  key: string;
+  url: string;
 }
 
 export interface RoomPayload {

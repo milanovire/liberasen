@@ -47,6 +47,17 @@
     box-shadow: var(--shadow-soft);
   }
 
+  &__logo-img {
+    width: 42px;
+    height: 42px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #fff;
+    object-fit: contain;
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+  }
+
   &__navigation {
     display: flex;
     align-items: center;
@@ -156,8 +167,8 @@
     transition: var(--transition-fast);
 
     img {
-      width: 22px;
-      height: 22px;
+      width: 25px;
+      height: 25px;
     }
 
     &:hover {
@@ -250,6 +261,12 @@
       width: 32px;
       height: 32px;
       font-size: 17px;
+    }
+
+    &__logo-img {
+      width: 36px;
+      height: 36px;
+      padding: 5px;
     }
 
     &__login,
