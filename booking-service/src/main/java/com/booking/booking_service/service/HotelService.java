@@ -207,11 +207,11 @@ public class HotelService {
     public HotelResponse createHotel(CreateHotelRequest request, Long userId, String userRole) {
         log.info("Creating new hotel: {}", request.getName());
 
-        boolean managerCreated = "MANAGER".equals(userRole);
-        HotelStatus status = managerCreated
-                ? HotelStatus.DRAFT
-                : (request.getStatus() != null ? request.getStatus() : HotelStatus.PUBLISHED);
-        Long managerId = managerCreated ? userId : request.getManagerId();
+        if ("MANAGER".equals(userRole)) {
+            throw new AccessDeniedException("Managers cannot create hotels; ask an administrator to assign one");
+        }
+        HotelStatus status = request.getStatus() != null ? request.getStatus() : HotelStatus.PUBLISHED;
+        Long managerId = request.getManagerId();
 
         Hotel hotel = Hotel.builder()
                 .name(request.getName())
@@ -226,6 +226,9 @@ public class HotelService {
                 .contactPhone(request.getContactPhone())
                 .contactEmail(request.getContactEmail())
                 .website(request.getWebsite())
+                .checkInTime(request.getCheckInTime())
+                .checkOutTime(request.getCheckOutTime())
+                .policies(request.getPolicies())
                 .status(status)
                 .managerId(managerId)
                 .isActive(status == HotelStatus.PUBLISHED)
@@ -259,6 +262,9 @@ public class HotelService {
         if (request.getContactPhone() != null) hotel.setContactPhone(request.getContactPhone());
         if (request.getContactEmail() != null) hotel.setContactEmail(request.getContactEmail());
         if (request.getWebsite() != null) hotel.setWebsite(request.getWebsite());
+        if (request.getCheckInTime() != null) hotel.setCheckInTime(request.getCheckInTime());
+        if (request.getCheckOutTime() != null) hotel.setCheckOutTime(request.getCheckOutTime());
+        if (request.getPolicies() != null) hotel.setPolicies(request.getPolicies());
 
         if ("ADMIN".equals(userRole)) {
             if (request.getManagerId() != null) hotel.setManagerId(request.getManagerId());
@@ -292,6 +298,7 @@ public class HotelService {
                 && hotel.getStatus() != HotelStatus.REJECTED) {
             throw new AccessDeniedException("Managers can only delete draft or rejected hotels");
         }
+        assertNoActiveBookings(hotel);
 
         hotelRepository.delete(hotel);
         log.info("Hotel deleted successfully");
@@ -431,9 +438,25 @@ public class HotelService {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Room not found"));
         assertHotelAccess(room.getHotel(), userId, userRole);
+        assertNoActiveBookingsForRoom(room);
 
         roomRepository.delete(room);
         log.info("Room deleted successfully");
+    }
+
+    private void assertNoActiveBookings(Hotel hotel) {
+        Long active = bookingRepository.countActiveBookingsForHotel(hotel.getId(), hotel.getName());
+        if (active != null && active > 0) {
+            throw new IllegalStateException("Hotel has " + active + " active booking(s) and cannot be deleted");
+        }
+    }
+
+    private void assertNoActiveBookingsForRoom(Room room) {
+        Long active = bookingRepository.countActiveBookingsForRoom(
+                room.getHotel().getName(), room.getRoomNumber());
+        if (active != null && active > 0) {
+            throw new IllegalStateException("Room has " + active + " active booking(s) and cannot be deleted");
+        }
     }
 
     private void assertHotelAccess(Hotel hotel, Long userId, String userRole) {
@@ -474,6 +497,9 @@ public class HotelService {
                 .contactPhone(hotel.getContactPhone())
                 .contactEmail(hotel.getContactEmail())
                 .website(hotel.getWebsite())
+                .checkInTime(hotel.getCheckInTime())
+                .checkOutTime(hotel.getCheckOutTime())
+                .policies(hotel.getPolicies())
                 .status(hotel.getStatus())
                 .managerId(hotel.getManagerId())
                 .reviewNotes(hotel.getReviewNotes())

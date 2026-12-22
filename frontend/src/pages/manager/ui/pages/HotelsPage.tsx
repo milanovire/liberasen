@@ -34,6 +34,9 @@ const emptyHotelForm: HotelPayload = {
   contactPhone: "",
   contactEmail: "",
   website: "",
+  checkInTime: "",
+  checkOutTime: "",
+  policies: "",
 };
 
 const emptyRoomForm: RoomPayload = {
@@ -69,6 +72,8 @@ export const ManagerHotelsPage = () => {
   const [roomPhotos, setRoomPhotos] = useState<string[]>([]);
   const [roomBusy, setRoomBusy] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
+  const [roomPhotoBusy, setRoomPhotoBusy] = useState(false);
+  const roomPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -110,6 +115,9 @@ export const ManagerHotelsPage = () => {
             contactPhone: hotel.contactPhone ?? "",
             contactEmail: hotel.contactEmail ?? "",
             website: hotel.website ?? "",
+            checkInTime: hotel.checkInTime ?? "",
+            checkOutTime: hotel.checkOutTime ?? "",
+            policies: hotel.policies ?? "",
           }
         : emptyHotelForm,
     );
@@ -257,6 +265,23 @@ export const ManagerHotelsPage = () => {
     }
   };
 
+  const uploadRoomPhoto = async (file: File | undefined) => {
+    if (!file || !roomsHotel) return;
+    setRoomPhotoBusy(true);
+    setRoomError(null);
+    try {
+      const photo = await hotelApi.uploadHotelPhoto(roomsHotel.id, file);
+      const next = [...roomPhotos, photo.url];
+      setRoomPhotos(next);
+      setRoomForm((f) => ({ ...f, photos: JSON.stringify(next) }));
+    } catch (err) {
+      setRoomError(errorMessage(err));
+    } finally {
+      setRoomPhotoBusy(false);
+      if (roomPhotoInputRef.current) roomPhotoInputRef.current.value = "";
+    }
+  };
+
   const deleteRoom = async (room: Room) => {
     if (!roomsHotel || !window.confirm(`Delete room ${room.roomNumber}?`)) return;
     try {
@@ -338,8 +363,7 @@ export const ManagerHotelsPage = () => {
     <>
       <AdminPageHeader
         title="My Hotels"
-        description="Create and manage hotels assigned to you. Submit completed hotels for admin approval."
-        actions={<Button onClick={() => openHotelModal(null)}>+ Add hotel</Button>}
+        description="Complete and manage the hotels assigned to you. Submit finished hotels for admin approval."
       />
 
       {error && <AdminError message={error} onRetry={() => void load()} />}
@@ -361,19 +385,22 @@ export const ManagerHotelsPage = () => {
       <Modal
         open={hotelModal.open}
         onClose={() => setHotelModal({ open: false, hotel: null })}
-        title={hotelModal.hotel ? `Edit ${hotelModal.hotel.name}` : "Add hotel"}
+        title={hotelModal.hotel ? `Edit ${hotelModal.hotel.name}` : "Hotel"}
         wide
       >
         <div className="admin-form-grid">
           <Input label="Hotel name *" value={hotelForm.name} onChange={(e) => setHotelForm({ ...hotelForm, name: e.target.value })} />
-          <Input label="Address *" value={hotelForm.address} onChange={(e) => setHotelForm({ ...hotelForm, address: e.target.value })} />
-          <Input label="City *" value={hotelForm.city} onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })} />
-          <Input label="Country *" value={hotelForm.country} onChange={(e) => setHotelForm({ ...hotelForm, country: e.target.value })} />
+          <Input label="Address" value={hotelForm.address} onChange={(e) => setHotelForm({ ...hotelForm, address: e.target.value })} />
+          <Input label="City" value={hotelForm.city} onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })} />
+          <Input label="Country" value={hotelForm.country} onChange={(e) => setHotelForm({ ...hotelForm, country: e.target.value })} />
           <Input label="Star rating" type="number" min={1} max={5} value={hotelForm.starRating ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, starRating: Number(e.target.value) })} />
+          <Input label="Check-in time" type="time" value={hotelForm.checkInTime ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, checkInTime: e.target.value })} />
+          <Input label="Check-out time" type="time" value={hotelForm.checkOutTime ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, checkOutTime: e.target.value })} />
           <Input label="Contact phone" value={hotelForm.contactPhone ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, contactPhone: e.target.value })} />
           <Input label="Contact email" type="email" value={hotelForm.contactEmail ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, contactEmail: e.target.value })} />
           <Input label="Website" value={hotelForm.website ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, website: e.target.value })} />
           <Textarea label="Description" rows={4} value={hotelForm.description ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, description: e.target.value })} />
+          <Textarea label="Accommodation policies" rows={3} value={hotelForm.policies ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, policies: e.target.value })} />
           <Input label="Amenities (comma separated)" value={hotelAmenities} onChange={(e) => setHotelAmenities(e.target.value)} />
         </div>
 
@@ -419,7 +446,7 @@ export const ManagerHotelsPage = () => {
         {hotelError && <p className="admin-error-text">{hotelError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
           <Button variant="ghost" onClick={() => setHotelModal({ open: false, hotel: null })}>Cancel</Button>
-          <Button loading={hotelBusy} disabled={!hotelForm.name.trim() || !hotelForm.address.trim() || !hotelForm.city.trim() || !hotelForm.country.trim()} onClick={() => void saveHotel()}>
+          <Button loading={hotelBusy} disabled={!hotelForm.name.trim()} onClick={() => void saveHotel()}>
             {hotelModal.hotel ? "Save changes" : "Create draft hotel"}
           </Button>
         </div>
@@ -457,7 +484,24 @@ export const ManagerHotelsPage = () => {
           <Select label="Availability" value={roomForm.isAvailable ? "true" : "false"} onChange={(e) => setRoomForm({ ...roomForm, isAvailable: e.target.value === "true" })} options={[{ value: "true", label: "Available" }, { value: "false", label: "Unavailable" }]} />
           <Textarea label="Description" rows={3} value={roomForm.description ?? ""} onChange={(e) => setRoomForm({ ...roomForm, description: e.target.value })} />
           <Input label="Amenities (comma separated)" value={roomAmenities} onChange={(e) => setRoomAmenities(e.target.value)} />
-          <Textarea label="Photo URLs (one per line)" rows={2} value={roomPhotos.join("\n")} onChange={(e) => setRoomPhotos(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))} />
+          <div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+              <span className="admin-muted">Photos</span>
+              <div>
+                <input
+                  ref={roomPhotoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(e) => void uploadRoomPhoto(e.target.files?.[0])}
+                />
+                <Button size="sm" variant="secondary" loading={roomPhotoBusy} onClick={() => roomPhotoInputRef.current?.click()}>
+                  Upload photo
+                </Button>
+              </div>
+            </div>
+            <Textarea label="Or photo URLs (one per line)" rows={2} value={roomPhotos.join("\n")} onChange={(e) => setRoomPhotos(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))} />
+          </div>
         </div>
         {roomError && <p className="admin-error-text">{roomError}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>

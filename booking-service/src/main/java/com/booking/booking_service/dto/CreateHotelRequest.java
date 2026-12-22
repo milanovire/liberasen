@@ -18,13 +18,10 @@ public class CreateHotelRequest {
     @NotBlank(message = "Hotel name is required")
     private String name;
     
-    @NotBlank(message = "Address is required")
     private String address;
-    
-    @NotBlank(message = "City is required")
+
     private String city;
-    
-    @NotBlank(message = "Country is required")
+
     private String country;
     
     private String description;
@@ -42,6 +39,9 @@ public class CreateHotelRequest {
     private String contactPhone;
     private String contactEmail;
     private String website;
+    private String checkInTime;
+    private String checkOutTime;
+    private String policies;
     private Long managerId;
     private com.booking.booking_service.entity.HotelStatus status;
 }

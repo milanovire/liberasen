@@ -26,6 +26,9 @@ public class HotelResponse {
     private String contactPhone;
     private String contactEmail;
     private String website;
+    private String checkInTime;
+    private String checkOutTime;
+    private String policies;
     private com.booking.booking_service.entity.HotelStatus status;
     private Long managerId;
     private String reviewNotes;

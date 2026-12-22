@@ -104,7 +104,7 @@ services:
       - liberasen-network
 
   minio:
-    image: minio/minio:latest
+    image: elestio/minio:latest
     container_name: minio
     command: server /data --console-address ":9001"
     ports:
@@ -115,21 +115,6 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
       - minio_data:/data
-    networks:
-      - liberasen-network
-
-  minio-setup:
-    image: minio/mc:latest
-    container_name: minio_setup
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}; do sleep 2; done;
-      mc mb --ignore-existing local/liberasen-avatars;
-      mc mb --ignore-existing local/liberasen-hotels;
-      exit 0;
-      "
     networks:
       - liberasen-network
 

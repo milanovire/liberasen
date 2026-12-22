@@ -226,6 +226,18 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
+    public Long getBookingCountByStatus(BookingStatus status, Long userId, String userRole) {
+        if (!"MANAGER".equals(userRole)) {
+            return bookingRepository.countByStatus(status);
+        }
+        ManagerHotelScope scope = managerHotelScope(userId);
+        return bookingRepository.findAll().stream()
+                .filter(booking -> booking.getStatus() == status)
+                .filter(booking -> isBookingInManagerScope(booking, scope))
+                .count();
+    }
+
+    @Transactional(readOnly = true)
     public Long getBookingCountByTypeAndStatus(BookingType bookingType, BookingStatus status) {
         return bookingRepository.countByBookingTypeAndStatus(bookingType, status);
     }

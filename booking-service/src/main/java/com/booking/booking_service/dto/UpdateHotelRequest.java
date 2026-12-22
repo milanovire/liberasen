@@ -32,6 +32,9 @@ public class UpdateHotelRequest {
     private String contactPhone;
     private String contactEmail;
     private String website;
+    private String checkInTime;
+    private String checkOutTime;
+    private String policies;
     private Long managerId;
     private Boolean isActive;
 }

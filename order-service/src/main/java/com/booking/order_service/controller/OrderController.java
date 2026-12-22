@@ -21,7 +21,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody CreateOrderRequest request,
             @RequestAttribute("userId") Long userId) {
@@ -32,7 +32,7 @@ public class OrderController {
     }
 
     @PostMapping("/hotel")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> createHotelOrder(
             @Valid @RequestBody CreateHotelOrderRequest request,
             @RequestAttribute("userId") Long userId) {
@@ -43,7 +43,7 @@ public class OrderController {
     }
 
     @PostMapping("/pay-booking")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> payBooking(
             @Valid @RequestBody PayBookingRequest request,
             @RequestAttribute("userId") Long userId) {
@@ -54,7 +54,7 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> getOrderById(
             @PathVariable Long id,
             @RequestAttribute("userId") Long userId,
@@ -66,7 +66,7 @@ public class OrderController {
     }
 
     @GetMapping("/booking/{bookingId}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> getOrderByBookingId(
             @PathVariable Long bookingId,
             @RequestAttribute("userId") Long userId,
@@ -78,7 +78,7 @@ public class OrderController {
     }
 
     @GetMapping("/my-orders")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<List<OrderResponse>> getMyOrders(
             @RequestAttribute("userId") Long userId) {
         
@@ -88,7 +88,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/payment")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<PaymentResponse> processPayment(
             @PathVariable Long id,
             @Valid @RequestBody PaymentRequest request,
@@ -102,7 +102,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/payment/async")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<PaymentResponse> processPaymentAsync(
             @PathVariable Long id,
             @Valid @RequestBody PaymentRequest request,
@@ -116,7 +116,7 @@ public class OrderController {
     }
 
     @PostMapping("/payment")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<PaymentResponse> processPaymentDirect(
             @Valid @RequestBody PaymentRequest request,
             @RequestAttribute("userId") Long userId,

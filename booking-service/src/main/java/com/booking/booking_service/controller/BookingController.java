@@ -22,7 +22,7 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> createBooking(
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,
@@ -36,7 +36,7 @@ public class BookingController {
 
     
     @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> createBookingWithAuth(
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,
@@ -49,7 +49,7 @@ public class BookingController {
     }
 
     @GetMapping("/my-bookings")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<List<BookingResponse>> getMyBookings(
             @RequestAttribute("userId") Long userId,
             @RequestAttribute("userRole") String userRole,
@@ -74,7 +74,7 @@ public class BookingController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> getBookingById(
             @PathVariable Long id,
             @RequestAttribute("userId") Long userId,
@@ -100,7 +100,7 @@ public class BookingController {
     }
 
     @PutMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<BookingResponse> cancelBooking(
             @PathVariable Long id,
             @RequestAttribute("userId") Long userId,
@@ -124,9 +124,12 @@ public class BookingController {
 
     @GetMapping("/admin/stats/count-by-status/{status}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<Long> getBookingCountByStatus(@PathVariable BookingStatus status) {
+    public ResponseEntity<Long> getBookingCountByStatus(
+            @PathVariable BookingStatus status,
+            @RequestAttribute("userId") Long userId,
+            @RequestAttribute("userRole") String userRole) {
         log.info("Getting booking count by status: {}", status);
-        Long count = bookingService.getBookingCountByStatus(status);
+        Long count = bookingService.getBookingCountByStatus(status, userId, userRole);
         return ResponseEntity.ok(count);
     }
 

@@ -306,9 +306,9 @@ export const AdminHotelsPage = () => {
       >
         <div className="admin-form-grid">
           <Input label="Hotel name *" value={hotelForm.name} onChange={(e) => setHotelForm({ ...hotelForm, name: e.target.value })} />
-          <Input label="Address *" value={hotelForm.address} onChange={(e) => setHotelForm({ ...hotelForm, address: e.target.value })} />
-          <Input label="City *" value={hotelForm.city} onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })} />
-          <Input label="Country *" value={hotelForm.country} onChange={(e) => setHotelForm({ ...hotelForm, country: e.target.value })} />
+          <Input label="Address" value={hotelForm.address} onChange={(e) => setHotelForm({ ...hotelForm, address: e.target.value })} />
+          <Input label="City" value={hotelForm.city} onChange={(e) => setHotelForm({ ...hotelForm, city: e.target.value })} />
+          <Input label="Country" value={hotelForm.country} onChange={(e) => setHotelForm({ ...hotelForm, country: e.target.value })} />
           <Input label="Star rating" type="number" min={1} max={5} value={hotelForm.starRating ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, starRating: Number(e.target.value) })} />
           <Input label="Contact phone" value={hotelForm.contactPhone ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, contactPhone: e.target.value })} />
           <Input label="Contact email" type="email" value={hotelForm.contactEmail ?? ""} onChange={(e) => setHotelForm({ ...hotelForm, contactEmail: e.target.value })} />
@@ -345,7 +345,7 @@ export const AdminHotelsPage = () => {
           <Button variant="ghost" onClick={() => setHotelModal({ open: false, hotel: null })}>Cancel</Button>
           <Button
             loading={hotelBusy}
-            disabled={!hotelForm.name.trim() || !hotelForm.address.trim() || !hotelForm.city.trim() || !hotelForm.country.trim()}
+            disabled={!hotelForm.name.trim()}
             onClick={() => void saveHotel()}
           >
             {hotelModal.hotel ? "Save changes" : "Create hotel"}

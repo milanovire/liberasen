@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/search").permitAll()
                 .requestMatchers("/api/search/documents/**").hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers("/api/hotels", "/api/hotels/search/**", "/api/hotels/*/rooms/**").hasAnyRole("USER", "ADMIN", "MANAGER", "TRAVEL_AGENT")
-                .requestMatchers("/api/bookings", "/api/bookings/my-bookings", "/api/bookings/*").hasAnyRole("USER", "ADMIN", "MANAGER", "TRAVEL_AGENT")
+                .requestMatchers("/api/bookings", "/api/bookings/my-bookings", "/api/bookings/*").hasAnyRole("USER", "ADMIN", "TRAVEL_AGENT")
                 .requestMatchers("/api/hotels/admin/**").hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers("/api/hotels/manager/**").hasRole("MANAGER")
                 .requestMatchers("/api/bookings/admin/**").hasAnyRole("ADMIN", "MANAGER")

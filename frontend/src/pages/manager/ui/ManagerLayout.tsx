@@ -4,6 +4,7 @@ import { useAuth } from "../../../features/auth/model/AuthContext";
 import "../../admin/ui/AdminLayout.scss";
 import iconDashboard from "../../../shared/images/dashboard.png";
 import iconHotels from "../../../shared/images/hotels.png";
+import iconRooms from "../../../shared/images/bookings.png";
 import iconOrders from "../../../shared/images/orders.png";
 import iconUsers from "../../../shared/images/users.png";
 import iconAnalytics from "../../../shared/images/analytics.png";
@@ -13,6 +14,7 @@ import iconAvatar from "../../../shared/images/avatar.png";
 const navItems = [
   { to: "/manager", label: "Dashboard", end: true, icon: iconDashboard },
   { to: "/manager/hotels", label: "My Hotels", icon: iconHotels },
+  { to: "/manager/rooms", label: "Room Management", icon: iconRooms },
   { to: "/manager/bookings", label: "Bookings", icon: iconOrders },
   { to: "/manager/guests", label: "Guests", icon: iconUsers },
   { to: "/manager/analytics", label: "Analytics", icon: iconAnalytics },

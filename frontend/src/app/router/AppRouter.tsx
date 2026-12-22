@@ -23,6 +23,7 @@ import { AdminSecurityLogsPage } from "../../pages/admin/ui/pages/SecurityLogsPa
 import { ManagerLayout } from "../../pages/manager/ui/ManagerLayout";
 import { ManagerDashboardPage } from "../../pages/manager/ui/pages/DashboardPage";
 import { ManagerHotelsPage } from "../../pages/manager/ui/pages/HotelsPage";
+import { ManagerRoomsPage } from "../../pages/manager/ui/pages/RoomsPage";
 import { ManagerBookingsPage } from "../../pages/manager/ui/pages/BookingsPage";
 import { ManagerGuestsPage } from "../../pages/manager/ui/pages/GuestsPage";
 import { ManagerAnalyticsPage } from "../../pages/manager/ui/pages/AnalyticsPage";
@@ -120,6 +121,7 @@ export const AppRouter = () => (
         >
           <Route index element={<ManagerDashboardPage />} />
           <Route path="hotels" element={<ManagerHotelsPage />} />
+          <Route path="rooms" element={<ManagerRoomsPage />} />
           <Route path="bookings" element={<ManagerBookingsPage />} />
           <Route path="guests" element={<ManagerGuestsPage />} />
           <Route path="analytics" element={<ManagerAnalyticsPage />} />

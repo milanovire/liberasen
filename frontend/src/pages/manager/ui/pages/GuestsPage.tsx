@@ -12,7 +12,9 @@ import {
   AdminError,
   AdminPageHeader,
   AdminTable,
+  AdminToolbar,
   BookingStatusBadge,
+  FilterSelect,
   type Column,
 } from "../../../admin/ui/components/AdminUI";
 
@@ -28,6 +30,7 @@ export const ManagerGuestsPage = () => {
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [guests, setGuests] = useState<Map<number, AdminUser>>(new Map());
   const [error, setError] = useState<string | null>(null);
+  const [hotelFilter, setHotelFilter] = useState("ALL");
   const [selected, setSelected] = useState<GuestRow | null>(null);
 
   const load = useCallback(async () => {
@@ -48,9 +51,18 @@ export const ManagerGuestsPage = () => {
     void load();
   }, [load]);
 
+  const hotels = useMemo(() => {
+    const map = new Map<number | string, string>();
+    for (const b of bookings ?? []) {
+      if (b.bookingType === "HOTEL") map.set(b.hotelId ?? b.hotelName ?? "unknown", b.hotelName ?? `Hotel #${b.hotelId}`);
+    }
+    return [...map.entries()].map(([value, label]) => ({ value: String(value), label }));
+  }, [bookings]);
+
   const rows = useMemo<GuestRow[]>(() => {
     const byUser = new Map<number, Booking[]>();
     for (const b of bookings ?? []) {
+      if (hotelFilter !== "ALL" && String(b.hotelId ?? b.hotelName ?? "unknown") !== hotelFilter) continue;
       const list = byUser.get(b.userId) ?? [];
       list.push(b);
       byUser.set(b.userId, list);
@@ -67,7 +79,7 @@ export const ManagerGuestsPage = () => {
         lastStay: dates.sort().length ? dates[dates.length - 1] : null,
       };
     });
-  }, [bookings, guests]);
+  }, [bookings, guests, hotelFilter]);
 
   const columns: Column<GuestRow>[] = [
     {
@@ -105,7 +117,17 @@ export const ManagerGuestsPage = () => {
       {error && <AdminError message={error} onRetry={() => void load()} />}
       {!error && bookings === null && <Spinner label="Loading guests…" />}
       {bookings !== null && (
-        <AdminTable columns={columns} rows={rows} rowKey={(g) => g.userId} emptyTitle="No guests yet" emptyDescription="Guests appear after hotel bookings are created." />
+        <>
+          <AdminToolbar>
+            <FilterSelect
+              label="Hotel"
+              value={hotelFilter}
+              onChange={setHotelFilter}
+              options={[{ value: "ALL", label: "All hotels" }, ...hotels]}
+            />
+          </AdminToolbar>
+          <AdminTable columns={columns} rows={rows} rowKey={(g) => g.userId} emptyTitle="No guests yet" emptyDescription="Guests appear after hotel bookings are created." />
+        </>
       )}
 
       <Modal open={selected !== null} onClose={() => setSelected(null)} title={selected?.user ? `${selected.user.firstName} ${selected.user.lastName}` : `Guest #${selected?.userId ?? ""}`} wide>

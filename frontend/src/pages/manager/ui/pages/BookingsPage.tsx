@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bookingApiClient } from "../../../../entities/booking/api/bookingApi";
+import { userApiClient } from "../../../../entities/user/api/userApi";
 import type { Booking, BookingStatus } from "../../../../entities/booking/model/types";
+import type { AdminUser } from "../../../../entities/user/model/types";
 import { formatDate, formatDateTime, formatPrice } from "../../../../shared/lib/format";
 import { errorMessage } from "../../../../shared/lib/error";
 import { Badge } from "../../../../shared/ui/Badge";
 import { Button } from "../../../../shared/ui/Button";
+import { Input } from "../../../../shared/ui/Input";
 import { Modal } from "../../../../shared/ui/Modal";
 import { Spinner } from "../../../../shared/ui/Spinner";
 import {
@@ -26,7 +29,10 @@ export const ManagerBookingsPage = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [hotelFilter, setHotelFilter] = useState("ALL");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [detail, setDetail] = useState<Booking | null>(null);
+  const [guest, setGuest] = useState<AdminUser | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -53,10 +59,21 @@ export const ManagerBookingsPage = () => {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const from = dateFrom ? new Date(`${dateFrom}T00:00:00`) : null;
+    const to = dateTo ? new Date(`${dateTo}T23:59:59`) : null;
     return (bookings ?? []).filter((b) => {
       if (b.bookingType !== "HOTEL") return false;
       if (statusFilter !== "ALL" && b.status !== statusFilter) return false;
       if (hotelFilter !== "ALL" && String(b.hotelId ?? b.hotelName ?? "unknown") !== hotelFilter) return false;
+      if (from || to) {
+        const ci = b.checkInDate ? new Date(b.checkInDate) : null;
+        const co = b.checkOutDate ? new Date(b.checkOutDate) : null;
+        const start = ci ?? co;
+        const end = co ?? ci;
+        if (!start || !end) return false;
+        if (from && end < from) return false;
+        if (to && start > to) return false;
+      }
       if (!q) return true;
       return (
         String(b.id).includes(q) ||
@@ -65,7 +82,14 @@ export const ManagerBookingsPage = () => {
         (b.roomNumber ?? "").toLowerCase().includes(q)
       );
     });
-  }, [bookings, search, statusFilter, hotelFilter]);
+  }, [bookings, search, statusFilter, hotelFilter, dateFrom, dateTo]);
+
+  const openDetail = (b: Booking) => {
+    setActionError(null);
+    setGuest(null);
+    setDetail(b);
+    userApiClient.getUserById(b.userId).then(setGuest).catch(() => setGuest(null));
+  };
 
   const updateStatus = async (booking: Booking, status: BookingStatus) => {
     setBusyId(booking.id);
@@ -96,7 +120,7 @@ export const ManagerBookingsPage = () => {
       className: "admin-table__actions",
       render: (b) => (
         <div className="admin-table__actions">
-          <Button size="sm" variant="secondary" onClick={() => { setActionError(null); setDetail(b); }}>
+          <Button size="sm" variant="secondary" onClick={() => openDetail(b)}>
             Details
           </Button>
         </div>
@@ -126,6 +150,8 @@ export const ManagerBookingsPage = () => {
               onChange={setStatusFilter}
               options={[{ value: "ALL", label: "All statuses" }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
             />
+            <Input label="Check-in from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <Input label="Check-in to" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </AdminToolbar>
           <AdminTable columns={columns} rows={filtered} rowKey={(b) => b.id} emptyTitle="No bookings" emptyDescription="Bookings for your hotels will appear here." />
           <p className="admin-muted" style={{ marginTop: 12 }}>{filtered.length} hotel bookings</p>
@@ -137,7 +163,13 @@ export const ManagerBookingsPage = () => {
           <div className="admin-detail">
             <div className="admin-detail__row"><span>Hotel</span><strong>{detail.hotelName ?? `#${detail.hotelId ?? "—"}`}</strong></div>
             <div className="admin-detail__row"><span>Room</span><strong>{[detail.roomType, detail.roomNumber].filter(Boolean).join(" · ") || "—"}</strong></div>
-            <div className="admin-detail__row"><span>Guest ID</span><strong>#{detail.userId}</strong></div>
+            <div className="admin-detail__row">
+              <span>Guest</span>
+              <strong>{guest ? `${guest.firstName} ${guest.lastName} (#${detail.userId})` : `#${detail.userId}`}</strong>
+            </div>
+            {guest && (
+              <div className="admin-detail__row"><span>Guest contact</span><strong>{[guest.email, guest.phone].filter(Boolean).join(" · ") || "—"}</strong></div>
+            )}
             <div className="admin-detail__row"><span>Check-in</span><strong>{formatDateTime(detail.checkInDate)}</strong></div>
             <div className="admin-detail__row"><span>Check-out</span><strong>{formatDateTime(detail.checkOutDate)}</strong></div>
             <div className="admin-detail__row"><span>Guests</span><strong>{detail.passengerCount ?? "—"}</strong></div>
@@ -161,7 +193,7 @@ export const ManagerBookingsPage = () => {
                 ))}
               </div>
             )}
-            <Badge tone="gray" >Guest profile details are available on the Guests page.</Badge>
+            <Badge tone="gray">Full guest history is available on the Guests page.</Badge>
           </div>
         )}
       </Modal>

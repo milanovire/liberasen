@@ -14,6 +14,9 @@ export interface Hotel {
   contactPhone: string | null;
   contactEmail: string | null;
   website: string | null;
+  checkInTime: string | null;
+  checkOutTime: string | null;
+  policies: string | null;
   status: HotelStatus | null;
   managerId: number | null;
   reviewNotes: string | null;
@@ -58,9 +61,9 @@ export interface Country {
 
 export interface HotelPayload {
   name: string;
-  address: string;
-  city: string;
-  country: string;
+  address?: string;
+  city?: string;
+  country?: string;
   description?: string;
   rating?: number;
   starRating?: number;
@@ -69,6 +72,9 @@ export interface HotelPayload {
   contactPhone?: string;
   contactEmail?: string;
   website?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  policies?: string;
   managerId?: number | null;
   status?: HotelStatus;
   isActive?: boolean;

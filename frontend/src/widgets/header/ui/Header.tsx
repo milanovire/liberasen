@@ -59,7 +59,7 @@ export const Header = () => {
             >
               <Avatar userId={user.id} size={40} />
             </Link>
-            {user.role !== "ADMIN" && (
+            {user.role !== "ADMIN" && user.role !== "MANAGER" && (
               <Link to="/bookings" className="header__user-link" onClick={() => setMenuOpen(false)}>
                 My Bookings
               </Link>
@@ -67,6 +67,11 @@ export const Header = () => {
             {user.role === "ADMIN" && (
               <Link to="/admin" className="header__user-link" onClick={() => setMenuOpen(false)}>
                 Admin Panel
+              </Link>
+            )}
+            {user.role === "MANAGER" && (
+              <Link to="/manager" className="header__user-link" onClick={() => setMenuOpen(false)}>
+                Manager Panel
               </Link>
             )}
             <button

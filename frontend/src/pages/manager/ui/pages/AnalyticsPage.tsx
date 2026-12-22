@@ -24,6 +24,8 @@ const STATUS_COLORS: Record<string, string> = {
   CANCELLED: "#c96f6f",
 };
 
+const OCCUPYING = new Set(["PAID", "CONFIRMED", "COMPLETED"]);
+
 const monthKey = (value: string | null) => {
   if (!value) return null;
   const d = new Date(value);
@@ -34,6 +36,28 @@ const monthKey = (value: string | null) => {
 const monthLabel = (key: string) => {
   const [y, m] = key.split("-").map(Number);
   return new Date(y, m, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+};
+
+const toDay = (value: string | null) => {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+};
+
+const nightsBetween = (a: string | null, b: string | null) => {
+  const da = toDay(a);
+  const db = toDay(b);
+  if (!da || !db) return 0;
+  return Math.max(0, Math.round((db.getTime() - da.getTime()) / 86_400_000));
+};
+
+const overlapNights = (checkIn: string | null, checkOut: string | null, from: Date, to: Date) => {
+  const ci = toDay(checkIn);
+  const co = toDay(checkOut);
+  if (!ci || !co) return 0;
+  const start = ci < from ? from : ci;
+  const end = co > to ? to : co;
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000));
 };
 
 export const ManagerAnalyticsPage = () => {
@@ -112,7 +136,19 @@ export const ManagerAnalyticsPage = () => {
       .map(([label, v]) => ({ label, value: Math.round(v.revenue) }));
   }, [hotelBookings]);
 
-  const roomTypeData = useMemo(() => {
+  const popularRoomTypes = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of hotelBookings) {
+      if (!OCCUPYING.has(b.status)) continue;
+      const type = b.roomType ?? "Other";
+      counts.set(type, (counts.get(type) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([label, value]) => ({ label, value }));
+  }, [hotelBookings]);
+
+  const roomTypeSupply = useMemo(() => {
     const counts = new Map<string, number>();
     for (const r of rooms) counts.set(r.roomType ?? "Other", (counts.get(r.roomType ?? "Other") ?? 0) + 1);
     return [...counts.entries()].map(([label, value]) => ({ label, value }));
@@ -121,9 +157,41 @@ export const ManagerAnalyticsPage = () => {
   const kpis = useMemo(() => {
     const active = hotelBookings.filter((b) => b.status !== "CANCELLED");
     const revenue = active.reduce((s, b) => s + Number(b.price ?? 0), 0);
-    const occupancy = rooms.length ? Math.round((rooms.filter((r) => !r.isAvailable).length / rooms.length) * 100) : 0;
-    const cancellationRate = hotelBookings.length ? Math.round((hotelBookings.filter((b) => b.status === "CANCELLED").length / hotelBookings.length) * 100) : 0;
-    return { revenue, avgBooking: active.length ? revenue / active.length : 0, occupancy, cancellationRate, guests: new Set(hotelBookings.map((b) => b.userId)).size };
+    const roomNights = active
+      .filter((b) => OCCUPYING.has(b.status))
+      .reduce((s, b) => s + nightsBetween(b.checkInDate, b.checkOutDate), 0);
+    const adr = roomNights > 0 ? revenue / roomNights : 0;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const windowEnd = new Date(today.getTime() + 30 * 86_400_000);
+    const occupying = hotelBookings.filter((b) => OCCUPYING.has(b.status));
+    const bookedNights30 = occupying.reduce(
+      (s, b) => s + overlapNights(b.checkInDate, b.checkOutDate, today, windowEnd),
+      0,
+    );
+    const revenue30 = occupying
+      .filter((b) => {
+        const d = toDay(b.checkInDate);
+        return d && d >= today && d <= windowEnd;
+      })
+      .reduce((s, b) => s + Number(b.price ?? 0), 0);
+    const availableRoomNights = rooms.length * 30;
+    const occupancyRate = availableRoomNights > 0 ? (bookedNights30 / availableRoomNights) * 100 : 0;
+    const revpar = availableRoomNights > 0 ? revenue30 / availableRoomNights : 0;
+
+    const cancellationRate = hotelBookings.length
+      ? Math.round((hotelBookings.filter((b) => b.status === "CANCELLED").length / hotelBookings.length) * 100)
+      : 0;
+    return {
+      revenue,
+      avgBooking: active.length ? revenue / active.length : 0,
+      adr,
+      revpar,
+      occupancyRate,
+      cancellationRate,
+      guests: new Set(hotelBookings.map((b) => b.userId)).size,
+    };
   }, [hotelBookings, rooms]);
 
   if (error) return <AdminError message={error} onRetry={() => void load()} />;
@@ -134,11 +202,12 @@ export const ManagerAnalyticsPage = () => {
       <AdminPageHeader title="Analytics" description="Booking, revenue, occupancy and guest analytics for your hotels." />
 
       <div className="admin-grid admin-grid--stats">
-        <StatCard label="Booking revenue" value={formatPrice(kpis.revenue)} accent="green" />
-        <StatCard label="Avg. booking value" value={formatPrice(kpis.avgBooking)} />
-        <StatCard label="Unique guests" value={kpis.guests} accent="blue" />
-        <StatCard label="Room unavailability" value={`${kpis.occupancy}%`} hint="Share of rooms marked unavailable" />
+        <StatCard label="Total revenue" value={formatPrice(kpis.revenue)} accent="green" />
+        <StatCard label="Occupancy rate" value={`${kpis.occupancyRate.toFixed(1)}%`} hint="Next 30 days" accent="blue" />
+        <StatCard label="ADR" value={formatPrice(kpis.adr)} hint="Avg. daily rate" />
+        <StatCard label="RevPAR" value={formatPrice(kpis.revpar)} hint="Revenue per available room" />
         <StatCard label="Cancellation rate" value={`${kpis.cancellationRate}%`} hint="Cancelled / all bookings" accent={kpis.cancellationRate > 20 ? "red" : "amber"} />
+        <StatCard label="Unique guests" value={kpis.guests} />
       </div>
 
       <div className="admin-grid admin-grid--2">
@@ -146,7 +215,8 @@ export const ManagerAnalyticsPage = () => {
         <AdminCard><h3 className="admin-card__title">Revenue per month</h3><LineChart data={monthly.revenue} /></AdminCard>
         <AdminCard><h3 className="admin-card__title">Bookings by status</h3><DonutChart segments={statusSegments} /></AdminCard>
         <AdminCard><h3 className="admin-card__title">Revenue by hotel</h3><BarChart data={hotelPerformance} /></AdminCard>
-        <AdminCard><h3 className="admin-card__title">Rooms by type</h3><BarChart data={roomTypeData} /></AdminCard>
+        <AdminCard><h3 className="admin-card__title">Popular room categories</h3><BarChart data={popularRoomTypes} /></AdminCard>
+        <AdminCard><h3 className="admin-card__title">Room inventory by type</h3><BarChart data={roomTypeSupply} /></AdminCard>
       </div>
     </>
   );

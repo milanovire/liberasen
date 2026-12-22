@@ -69,6 +69,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findConflictingFlightBookings(@Param("flightNumber") String flightNumber, 
                                               @Param("departureDate") LocalDateTime departureDate);
     
+    @Query("SELECT COUNT(b) FROM Booking b WHERE (b.hotelId = :hotelId OR b.hotelName = :hotelName) AND b.status <> 'CANCELLED'")
+    Long countActiveBookingsForHotel(@Param("hotelId") Long hotelId, @Param("hotelName") String hotelName);
+
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.hotelName = :hotelName AND b.roomNumber = :roomNumber AND b.status <> 'CANCELLED'")
+    Long countActiveBookingsForRoom(@Param("hotelName") String hotelName, @Param("roomNumber") String roomNumber);
+
     Optional<Booking> findByUserIdAndId(Long userId, Long id);
     
     Optional<Booking> findByTravelAgentIdAndId(Long travelAgentId, Long id);

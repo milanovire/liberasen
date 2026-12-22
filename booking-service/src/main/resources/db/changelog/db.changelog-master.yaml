@@ -23,5 +23,7 @@ databaseChangeLog:
       file: db/changelog/changes/011-add-hotel-manager-workflow.yaml
   - include:
       file: db/changelog/changes/012-add-booking-hotel-id.yaml
+  - include:
+      file: db/changelog/changes/013-add-hotel-details-relax-location.yaml
 
 

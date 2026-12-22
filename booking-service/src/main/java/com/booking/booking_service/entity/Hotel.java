@@ -28,16 +28,13 @@ public class Hotel {
     @Column(name = "name", nullable = false)
     private String name;
     
-    @NotBlank(message = "Address is required")
-    @Column(name = "address", nullable = false)
+    @Column(name = "address")
     private String address;
-    
-    @NotBlank(message = "City is required")
-    @Column(name = "city", nullable = false)
+
+    @Column(name = "city")
     private String city;
-    
-    @NotBlank(message = "Country is required")
-    @Column(name = "country", nullable = false)
+
+    @Column(name = "country")
     private String country;
     
     @Column(name = "description", columnDefinition = "TEXT")
@@ -63,6 +60,15 @@ public class Hotel {
 
     @Column(name = "website")
     private String website;
+
+    @Column(name = "check_in_time", length = 10)
+    private String checkInTime;
+
+    @Column(name = "check_out_time", length = 10)
+    private String checkOutTime;
+
+    @Column(name = "policies", columnDefinition = "TEXT")
+    private String policies;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
