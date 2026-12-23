@@ -55,6 +55,15 @@ export interface UserAdminStats {
   total: number;
 }
 
+export interface RegisterClientPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  travelAgentId?: number | null;
+}
+
 export interface StaffPayload {
   firstName: string;
   lastName: string;

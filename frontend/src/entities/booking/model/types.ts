@@ -52,3 +52,13 @@ export interface CreateBookingPayload {
   passengerCount?: number;
   specialRequests?: string;
 }
+
+export interface CreateBookingForClientPayload {
+  hotelId: number;
+  roomId: number;
+  checkInDate: string;
+  checkOutDate: string;
+  numberOfGuests?: number;
+  specialRequests?: string;
+  clientUserId: number;
+}

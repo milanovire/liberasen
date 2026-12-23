@@ -5,6 +5,7 @@ import type {
   AuditLogPage,
   AuthResponse,
   LoginPayload,
+  RegisterClientPayload,
   StaffPayload,
   RegisterPayload,
   UserAdminStats,
@@ -67,6 +68,11 @@ export const userApiClient = {
   getClientsByTravelAgent: (travelAgentId: number) =>
     userApi
       .get<AdminUser[]>(`/api/users/travel-agent/${travelAgentId}/clients`)
+      .then((r) => r.data),
+
+  registerClientByAgent: (payload: RegisterClientPayload) =>
+    userApi
+      .post<AdminUser>("/api/users/travel-agent/register-client", payload)
       .then((r) => r.data),
 
   createStaffAccount: (payload: StaffPayload) =>

@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../../features/auth/model/AuthContext";
-import { RequireAuth, RequireAdmin, RequireManager, GuestOnly } from "./RequireAuth";
+import { RequireAuth, RequireAdmin, RequireManager, RequireAgent, GuestOnly } from "./RequireAuth";
 import { HomePage } from "../../pages/home/ui/HomePage";
 import { DestinationsPage } from "../../pages/destinations/ui/DestinationsPage";
 import { HotelsPage } from "../../pages/hotels/ui/HotelsPage";
@@ -28,6 +28,14 @@ import { ManagerBookingsPage } from "../../pages/manager/ui/pages/BookingsPage";
 import { ManagerGuestsPage } from "../../pages/manager/ui/pages/GuestsPage";
 import { ManagerAnalyticsPage } from "../../pages/manager/ui/pages/AnalyticsPage";
 import { ManagerSettingsPage } from "../../pages/manager/ui/pages/SettingsPage";
+import { AgentLayout } from "../../pages/agent/ui/AgentLayout";
+import { AgentDashboardPage } from "../../pages/agent/ui/pages/DashboardPage";
+import { AgentClientsPage } from "../../pages/agent/ui/pages/ClientsPage";
+import { AgentBookingsPage } from "../../pages/agent/ui/pages/BookingsPage";
+import { AgentExploreHotelsPage } from "../../pages/agent/ui/pages/ExploreHotelsPage";
+import { AgentOrdersPage } from "../../pages/agent/ui/pages/OrdersPage";
+import { AgentAnalyticsPage } from "../../pages/agent/ui/pages/AnalyticsPage";
+import { AgentSettingsPage } from "../../pages/agent/ui/pages/SettingsPage";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Link } from "react-router-dom";
 
@@ -126,6 +134,22 @@ export const AppRouter = () => (
           <Route path="guests" element={<ManagerGuestsPage />} />
           <Route path="analytics" element={<ManagerAnalyticsPage />} />
           <Route path="settings" element={<ManagerSettingsPage />} />
+        </Route>
+        <Route
+          path="/agent"
+          element={
+            <RequireAgent>
+              <AgentLayout />
+            </RequireAgent>
+          }
+        >
+          <Route index element={<AgentDashboardPage />} />
+          <Route path="clients" element={<AgentClientsPage />} />
+          <Route path="bookings" element={<AgentBookingsPage />} />
+          <Route path="explore" element={<AgentExploreHotelsPage />} />
+          <Route path="orders" element={<AgentOrdersPage />} />
+          <Route path="analytics" element={<AgentAnalyticsPage />} />
+          <Route path="settings" element={<AgentSettingsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

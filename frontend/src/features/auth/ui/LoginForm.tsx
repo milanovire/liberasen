@@ -4,6 +4,7 @@ import { useAuth } from "../model/AuthContext";
 import { Button } from "../../../shared/ui/Button";
 import { Input } from "../../../shared/ui/Input";
 import { errorMessage } from "../../../shared/lib/error";
+import { readStoredAuth } from "../../../shared/api/http";
 import "./AuthForm.scss";
 
 interface FieldErrors {
@@ -37,7 +38,14 @@ export const LoginForm = () => {
     if (!validate()) return;
     try {
       await login({ email: email.trim(), password });
-      navigate("/profile", { replace: true });
+      const role = readStoredAuth()?.user.role;
+      const target =
+        role === "ADMIN" ? "/admin" : role === "MANAGER"
+            ? "/manager"
+            : role === "TRAVEL_AGENT"
+              ? "/agent"
+              : "/profile";
+      navigate(target, { replace: true });
     } catch (err) {
       setFormError(errorMessage(err));
     }
