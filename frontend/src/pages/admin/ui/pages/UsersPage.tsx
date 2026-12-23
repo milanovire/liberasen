@@ -25,7 +25,7 @@ import {
 } from "../components/AdminUI";
 
 const ROLES: UserRole[] = ["USER", "MANAGER", "TRAVEL_AGENT", "ADMIN"];
-const STAFF_ROLES: StaffPayload["role"][] = ["MANAGER", "ADMIN"];
+const STAFF_ROLES: StaffPayload["role"][] = ["MANAGER", "ADMIN", "TRAVEL_AGENT"];
 const SUPER_ADMIN_EMAIL = "admin@liberasen.com";
 const STAFF_EMAIL_DOMAIN = "@liberasen.com";
 
@@ -58,6 +58,8 @@ export const AdminUsersPage = () => {
   const [actionError, setActionError] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<AdminUser | null>(null);
   const [assignHotelId, setAssignHotelId] = useState("");
+  const [roleTarget, setRoleTarget] = useState<AdminUser | null>(null);
+  const [roleValue, setRoleValue] = useState<UserRole>("USER");
 
   const load = useCallback(async () => {
     try {
@@ -137,6 +139,30 @@ export const AdminUsersPage = () => {
     }
   };
 
+  const openRoleModal = (u: AdminUser) => {
+    setRoleValue(u.role);
+    setActionError(null);
+    setRoleTarget(u);
+  };
+
+  const doChangeRole = async () => {
+    if (!roleTarget) return;
+    setBusyId(roleTarget.id);
+    setActionError(null);
+    try {
+      await userApiClient.updateUserRole(roleTarget.id, roleValue);
+      setRoleTarget(null);
+      await load();
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const roleOptionsFor = (u: AdminUser): UserRole[] =>
+    isStaffEmail(u.email) ? ROLES : ["USER", "TRAVEL_AGENT"];
+
   const doAssignHotel = async () => {
     if (!assignTarget || !assignHotelId) return;
     setBusyId(assignTarget.id);
@@ -188,6 +214,18 @@ export const AdminUsersPage = () => {
       className: "admin-table__actions",
       render: (u) => (
         <div className="admin-table__actions">
+          {u.role !== "ADMIN" && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                openRoleModal(u);
+              }}
+            >
+              Change role
+            </Button>
+          )}
           {u.role === "MANAGER" && (
             <Button
               variant="secondary"
@@ -375,6 +413,38 @@ export const AdminUsersPage = () => {
               <Button variant="ghost" onClick={() => setAssignTarget(null)}>Cancel</Button>
               <Button loading={busyId === assignTarget.id} disabled={!assignHotelId} onClick={() => void doAssignHotel()}>
                 Assign hotel
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={roleTarget !== null}
+        onClose={() => setRoleTarget(null)}
+        title="Change user role"
+      >
+        {roleTarget && (
+          <div>
+            <p>
+              Change role for <strong>{roleTarget.firstName} {roleTarget.lastName}</strong> (
+              {roleTarget.email}). Current role: <strong>{roleTarget.role}</strong>.
+            </p>
+            <Select
+              label="New role"
+              value={roleValue}
+              onChange={(e) => setRoleValue(e.target.value as UserRole)}
+              options={roleOptionsFor(roleTarget).map((r) => ({ value: r, label: r }))}
+            />
+            {actionError && <p className="admin-error-text">{actionError}</p>}
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
+              <Button variant="ghost" onClick={() => setRoleTarget(null)}>Cancel</Button>
+              <Button
+                loading={busyId === roleTarget.id}
+                disabled={roleValue === roleTarget.role}
+                onClick={() => void doChangeRole()}
+              >
+                Save role
               </Button>
             </div>
           </div>

@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../../features/auth/model/AuthContext";
 import { userApiClient } from "../../../../entities/user/api/userApi";
-import type { AdminUser, RegisterClientPayload } from "../../../../entities/user/model/types";
+import type { AdminUser } from "../../../../entities/user/model/types";
 import { formatDate } from "../../../../shared/lib/format";
 import { errorMessage } from "../../../../shared/lib/error";
-import { isValidPhone, PHONE_HINT } from "../../../../shared/lib/phone";
-import { ActiveBadge } from "../../../admin/ui/components/AdminUI";
 import { Button } from "../../../../shared/ui/Button";
-import { Input } from "../../../../shared/ui/Input";
-import { Modal } from "../../../../shared/ui/Modal";
 import { Spinner } from "../../../../shared/ui/Spinner";
+import { ActiveBadge } from "../../../admin/ui/components/AdminUI";
 import {
   AdminError,
   AdminPageHeader,
@@ -17,14 +15,7 @@ import {
   AdminToolbar,
   type Column,
 } from "../../../admin/ui/components/AdminUI";
-
-const emptyForm: RegisterClientPayload = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  password: "",
-};
+import { RegisterClientModal } from "../components/RegisterClientModal";
 
 export const AgentClientsPage = () => {
   const { user } = useAuth();
@@ -32,11 +23,9 @@ export const AgentClientsPage = () => {
 
   const [clients, setClients] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("q") ?? "");
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState<RegisterClientPayload>(emptyForm);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     if (agentKey == null) return;
@@ -61,38 +50,6 @@ export const AgentClientsPage = () => {
         `${c.firstName} ${c.lastName}`.toLowerCase().includes(q),
     );
   }, [clients, search]);
-
-  const openModal = () => {
-    setForm(emptyForm);
-    setFormError(null);
-    setModalOpen(true);
-  };
-
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const phone = form.phone.trim();
-    if (phone && !isValidPhone(phone)) {
-      setFormError(`Invalid phone number. ${PHONE_HINT}`);
-      return;
-    }
-    setSaving(true);
-    setFormError(null);
-    try {
-      await userApiClient.registerClientByAgent({
-        ...form,
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        email: form.email.trim(),
-        phone,
-      });
-      setModalOpen(false);
-      await load();
-    } catch (err) {
-      setFormError(errorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const columns: Column<AdminUser>[] = [
     {
@@ -123,7 +80,7 @@ export const AgentClientsPage = () => {
         title="My Clients"
         description="Clients registered under your agency."
         actions={
-          <Button size="sm" onClick={openModal}>
+          <Button size="sm" onClick={() => setModalOpen(true)}>
             + Register client
           </Button>
         }
@@ -148,57 +105,11 @@ export const AgentClientsPage = () => {
         </>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Register client">
-        <form onSubmit={(e) => void onSubmit(e)}>
-          {formError && <div className="admin-error-text" style={{ marginBottom: 12 }}>{formError}</div>}
-          <div className="admin-form-grid">
-            <Input
-              label="First name"
-              value={form.firstName}
-              onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))}
-              required
-            />
-            <Input
-              label="Last name"
-              value={form.lastName}
-              onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))}
-              required
-            />
-          </div>
-          <Input
-            label="Email"
-            type="email"
-            value={form.email}
-            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-            required
-          />
-          <Input
-            label="Phone"
-            type="tel"
-            placeholder="+15551234567"
-            hint={PHONE_HINT}
-            value={form.phone}
-            onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-            required
-          />
-          <Input
-            label="Temporary password"
-            type="password"
-            value={form.password}
-            onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-            required
-            hint="The client can sign in with this password."
-          />
-          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
-            <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" loading={saving}>
-              Register
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      <RegisterClientModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={() => void load()}
+      />
     </>
   );
 };

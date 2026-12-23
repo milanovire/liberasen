@@ -70,7 +70,7 @@ export interface StaffPayload {
   email: string;
   phone?: string;
   password: string;
-  role: "MANAGER" | "ADMIN";
+  role: "MANAGER" | "ADMIN" | "TRAVEL_AGENT";
   hotelId?: number | null;
 }
 

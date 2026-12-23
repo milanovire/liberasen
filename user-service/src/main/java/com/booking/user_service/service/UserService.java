@@ -43,7 +43,7 @@ public class UserService {
 
     private static final String SUPER_ADMIN_EMAIL = "admin@liberasen.com";
     private static final String STAFF_EMAIL_DOMAIN = "@liberasen.com";
-    private static final List<Role> STAFF_ROLES = List.of(Role.MANAGER, Role.ADMIN);
+    private static final List<Role> STAFF_ROLES = List.of(Role.MANAGER, Role.ADMIN, Role.TRAVEL_AGENT);
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+[0-9]{1,15}$");
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int RESET_CODE_TTL_MINUTES = 10;
@@ -254,10 +254,10 @@ public class UserService {
         try {
             role = Role.valueOf(request.getRole().trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Role must be MANAGER or ADMIN");
+            throw new IllegalArgumentException("Role must be MANAGER, ADMIN or TRAVEL_AGENT");
         }
         if (!STAFF_ROLES.contains(role)) {
-            throw new IllegalArgumentException("Role must be MANAGER or ADMIN");
+            throw new IllegalArgumentException("Role must be MANAGER, ADMIN or TRAVEL_AGENT");
         }
         validatePhone(request.getPhone());
 
@@ -272,6 +272,10 @@ public class UserService {
                 .build();
 
         User savedUser = userRepository.save(user);
+        if (role == Role.TRAVEL_AGENT) {
+            savedUser.setTravelAgentId(savedUser.getId());
+            savedUser = userRepository.save(savedUser);
+        }
         log.info("Staff account created with ID: {} and role: {}", savedUser.getId(), role);
         auditService.recordByActorId(actorId, "STAFF_CREATED", "USER", savedUser.getId(),
                 "Created staff account " + savedUser.getEmail() + " with role " + role);
@@ -337,13 +341,20 @@ public class UserService {
             throw new IllegalArgumentException("Administrator accounts cannot have their role changed");
         }
 
-        if (user.getEmail() == null
-                || !user.getEmail().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN)) {
-            throw new IllegalArgumentException("Only " + STAFF_EMAIL_DOMAIN + " accounts can be assigned a staff role");
+        boolean staffDomainRequired = newRole == Role.MANAGER || newRole == Role.ADMIN;
+        if (staffDomainRequired
+                && (user.getEmail() == null
+                || !user.getEmail().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN))) {
+            throw new IllegalArgumentException("Only " + STAFF_EMAIL_DOMAIN + " accounts can be assigned MANAGER or ADMIN roles");
         }
 
         Role oldRole = user.getRole();
         user.setRole(newRole);
+        if (newRole == Role.TRAVEL_AGENT) {
+            user.setTravelAgentId(userId);
+        } else if (user.getTravelAgentId() != null && user.getTravelAgentId().equals(userId)) {
+            user.setTravelAgentId(null);
+        }
         User updatedUser = userRepository.save(user);
 
         auditService.recordByActorId(actorId, "ROLE_CHANGED", "USER", userId,
