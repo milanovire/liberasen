@@ -31,6 +31,7 @@ import { ManagerSettingsPage } from "../../pages/manager/ui/pages/SettingsPage";
 import { AgentLayout } from "../../pages/agent/ui/AgentLayout";
 import { AgentDashboardPage } from "../../pages/agent/ui/pages/DashboardPage";
 import { AgentClientsPage } from "../../pages/agent/ui/pages/ClientsPage";
+import { AgentClientDetailsPage } from "../../pages/agent/ui/pages/ClientDetailsPage";
 import { AgentBookingsPage } from "../../pages/agent/ui/pages/BookingsPage";
 import { AgentExploreHotelsPage } from "../../pages/agent/ui/pages/ExploreHotelsPage";
 import { AgentOrdersPage } from "../../pages/agent/ui/pages/OrdersPage";
@@ -145,6 +146,7 @@ export const AppRouter = () => (
         >
           <Route index element={<AgentDashboardPage />} />
           <Route path="clients" element={<AgentClientsPage />} />
+          <Route path="clients/:id" element={<AgentClientDetailsPage />} />
           <Route path="bookings" element={<AgentBookingsPage />} />
           <Route path="explore" element={<AgentExploreHotelsPage />} />
           <Route path="orders" element={<AgentOrdersPage />} />

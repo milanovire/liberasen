@@ -12,7 +12,7 @@ const emptyForm: RegisterClientPayload = {
   lastName: "",
   email: "",
   phone: "",
-  password: "",
+  country: "",
 };
 
 interface RegisterClientModalProps {
@@ -98,13 +98,14 @@ export const RegisterClientModal = ({ open, onClose, onCreated }: RegisterClient
           required
         />
         <Input
-          label="Temporary password"
-          type="password"
-          value={form.password}
-          onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-          required
-          hint="The client can sign in with this password."
+          label="Country"
+          placeholder="e.g. United States"
+          value={form.country ?? ""}
+          onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
         />
+        <p className="admin-muted" style={{ marginTop: -6 }}>
+          The client will receive an activation email with a code to set their own password.
+        </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18 }}>
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel

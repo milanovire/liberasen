@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { bookingApiClient } from "../../../../entities/booking/api/bookingApi";
 import { hotelApi } from "../../../../entities/hotel/api/hotelApi";
-import type { AdminUser } from "../../../../entities/user/model/types";
 import type { Hotel, Room } from "../../../../entities/hotel/model/types";
 import type { Booking } from "../../../../entities/booking/model/types";
+
+export interface BookingClientOption {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
 import { errorMessage } from "../../../../shared/lib/error";
 import { formatPrice } from "../../../../shared/lib/format";
 import { Button } from "../../../../shared/ui/Button";
@@ -15,7 +21,8 @@ import { Badge } from "../../../../shared/ui/Badge";
 interface CreateBookingModalProps {
   open: boolean;
   onClose: () => void;
-  clients: AdminUser[];
+  clients: BookingClientOption[];
+  initialClientId?: number | null;
   onCreated?: (booking: Booking) => void;
 }
 
@@ -25,7 +32,7 @@ const todayPlus = (days: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export const CreateBookingModal = ({ open, onClose, clients, onCreated }: CreateBookingModalProps) => {
+export const CreateBookingModal = ({ open, onClose, clients, initialClientId, onCreated }: CreateBookingModalProps) => {
   const [hotels, setHotels] = useState<Hotel[] | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomsLoading, setRoomsLoading] = useState(false);
@@ -42,7 +49,7 @@ export const CreateBookingModal = ({ open, onClose, clients, onCreated }: Create
 
   useEffect(() => {
     if (!open) return;
-    setClientId("");
+    setClientId(initialClientId != null ? String(initialClientId) : "");
     setHotelId("");
     setRoomId("");
     setCheckIn(todayPlus(1));
@@ -58,7 +65,7 @@ export const CreateBookingModal = ({ open, onClose, clients, onCreated }: Create
         .then(setHotels)
         .catch((err: unknown) => setError(errorMessage(err)));
     }
-  }, [open, hotels]);
+  }, [open, hotels, initialClientId]);
 
   useEffect(() => {
     if (!open || !hotelId) {

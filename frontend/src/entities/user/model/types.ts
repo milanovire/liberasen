@@ -60,7 +60,7 @@ export interface RegisterClientPayload {
   lastName: string;
   email: string;
   phone: string;
-  password: string;
+  country?: string;
   travelAgentId?: number | null;
 }
 
@@ -92,4 +92,56 @@ export interface AuditLogPage {
   totalPages: number;
   number: number;
   size: number;
+}
+
+export type AgentClientLinkStatus = "PENDING" | "ACTIVE" | "ENDED";
+
+export interface AgentClientProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  country: string | null;
+  role: UserRole;
+  enabled: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+  travelAgentId: number | null;
+  notes: string | null;
+  linkStatus: AgentClientLinkStatus | null;
+}
+
+export interface ClientSearchResult {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+  enabled: boolean;
+  linked: boolean;
+  linkStatus: string | null;
+}
+
+export interface AgentLinkRequest {
+  id: number;
+  agentId: number;
+  agentFirstName: string | null;
+  agentLastName: string | null;
+  agentEmail: string | null;
+  clientId: number;
+  clientFirstName: string | null;
+  clientLastName: string | null;
+  clientEmail: string | null;
+  status: AgentClientLinkStatus;
+  createdAt: string | null;
+}
+
+export interface UpdateAgentClientPayload {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  country?: string;
+  notes?: string;
 }

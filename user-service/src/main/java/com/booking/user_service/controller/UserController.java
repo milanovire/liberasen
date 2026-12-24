@@ -87,6 +87,90 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/travel-agent/my-clients")
+    @PreAuthorize("hasRole('TRAVEL_AGENT')")
+    public ResponseEntity<List<com.booking.user_service.dto.AgentClientProfile>> getMyAgentClients(
+            @RequestAttribute("userId") Long agentId) {
+        log.info("Get my agent clients request for agent ID: {}", agentId);
+        return ResponseEntity.ok(userService.getMyAgentClients(agentId));
+    }
+
+    @GetMapping("/travel-agent/search")
+    @PreAuthorize("hasRole('TRAVEL_AGENT')")
+    public ResponseEntity<List<com.booking.user_service.dto.ClientSearchResult>> searchClients(
+            @RequestAttribute("userId") Long agentId,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String phone) {
+        log.info("Client search request by agent ID: {}", agentId);
+        return ResponseEntity.ok(userService.searchClients(agentId, email, firstName, lastName, phone));
+    }
+
+    @PostMapping("/travel-agent/clients/{clientId}/link-request")
+    @PreAuthorize("hasRole('TRAVEL_AGENT')")
+    public ResponseEntity<com.booking.user_service.dto.AgentLinkResponse> requestClientLink(
+            @PathVariable Long clientId,
+            @RequestAttribute("userId") Long agentId) {
+        log.info("Link request from agent {} to client {}", agentId, clientId);
+        return ResponseEntity.ok(userService.requestClientLink(clientId, agentId));
+    }
+
+    @GetMapping("/travel-agent/clients/{clientId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TRAVEL_AGENT')")
+    public ResponseEntity<com.booking.user_service.dto.AgentClientProfile> getAgentClientDetails(
+            @PathVariable Long clientId,
+            @RequestAttribute("userId") Long agentId) {
+        log.info("Get agent client details: client {} by agent {}", clientId, agentId);
+        return ResponseEntity.ok(userService.getAgentClientDetails(clientId, agentId));
+    }
+
+    @PutMapping("/travel-agent/clients/{clientId}")
+    @PreAuthorize("hasRole('TRAVEL_AGENT')")
+    public ResponseEntity<com.booking.user_service.dto.AgentClientProfile> updateAgentClient(
+            @PathVariable Long clientId,
+            @RequestAttribute("userId") Long agentId,
+            @RequestBody com.booking.user_service.dto.UpdateAgentClientRequest request) {
+        log.info("Update agent client: {} by agent {}", clientId, agentId);
+        return ResponseEntity.ok(userService.updateAgentClient(clientId, agentId, request));
+    }
+
+    @DeleteMapping("/travel-agent/clients/{clientId}")
+    @PreAuthorize("hasRole('TRAVEL_AGENT')")
+    public ResponseEntity<Void> removeAgentClient(
+            @PathVariable Long clientId,
+            @RequestAttribute("userId") Long agentId) {
+        log.info("Remove agent client: {} by agent {}", clientId, agentId);
+        userService.removeAgentClient(clientId, agentId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/agent-links/pending")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<com.booking.user_service.dto.AgentLinkResponse>> getPendingAgentLinks(
+            @RequestAttribute("userId") Long userId) {
+        log.info("Get pending agent links for user ID: {}", userId);
+        return ResponseEntity.ok(userService.getPendingAgentLinks(userId));
+    }
+
+    @PostMapping("/agent-links/{linkId}/confirm")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<com.booking.user_service.dto.AgentLinkResponse> confirmAgentLink(
+            @PathVariable Long linkId,
+            @RequestAttribute("userId") Long userId) {
+        log.info("Confirm agent link {} by user {}", linkId, userId);
+        return ResponseEntity.ok(userService.respondToAgentLink(linkId, userId, true));
+    }
+
+    @PostMapping("/agent-links/{linkId}/decline")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<com.booking.user_service.dto.AgentLinkResponse> declineAgentLink(
+            @PathVariable Long linkId,
+            @RequestAttribute("userId") Long userId) {
+        log.info("Decline agent link {} by user {}", linkId, userId);
+        return ResponseEntity.ok(userService.respondToAgentLink(linkId, userId, false));
+    }
+
     @PostMapping("/admin/staff")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponse> createStaffAccount(@Valid @RequestBody RegisterStaffRequest request,

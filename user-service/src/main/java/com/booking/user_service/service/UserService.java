@@ -7,9 +7,16 @@ import com.booking.user_service.dto.RegisterRequest;
 import com.booking.user_service.dto.RegisterStaffRequest;
 import com.booking.user_service.dto.ResetPasswordRequest;
 import com.booking.user_service.dto.UserResponse;
+import com.booking.user_service.dto.AgentClientProfile;
+import com.booking.user_service.dto.AgentLinkResponse;
+import com.booking.user_service.dto.ClientSearchResult;
+import com.booking.user_service.dto.UpdateAgentClientRequest;
+import com.booking.user_service.entity.AgentClientLink;
+import com.booking.user_service.entity.AgentClientStatus;
 import com.booking.user_service.entity.PasswordResetCode;
 import com.booking.user_service.entity.Role;
 import com.booking.user_service.entity.User;
+import com.booking.user_service.repository.AgentClientLinkRepository;
 import com.booking.user_service.repository.PasswordResetCodeRepository;
 import com.booking.user_service.repository.UserRepository;
 import com.booking.user_service.security.JwtUtil;
@@ -32,6 +39,8 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -51,6 +60,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordResetCodeRepository passwordResetCodeRepository;
+    private final AgentClientLinkRepository agentClientLinkRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
@@ -144,8 +154,30 @@ public class UserService {
                     .createdAt(LocalDateTime.now())
                     .build());
 
-            sendResetCodeEmail(user, code);
+            sendCodeEmail(user, code, "PASSWORD_RESET",
+                    "Your Liberasen password reset code",
+                    "Your password reset code is: " + code
+                            + ". It expires in " + RESET_CODE_TTL_MINUTES + " minutes."
+                            + " If you did not request this, you can ignore this email.");
         });
+    }
+
+    private void sendCodeEmail(User user, String code, String type, String subject, String content) {
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("userId", user.getId());
+            payload.put("userEmail", user.getEmail());
+            payload.put("userFirstName", user.getFirstName());
+            payload.put("userLastName", user.getLastName());
+            payload.put("type", type);
+            payload.put("subject", subject);
+            payload.put("content", content);
+
+            restTemplate.postForEntity(notificationServiceUrl + "/api/notifications", payload, String.class);
+            log.info("Notification email ({}) sent to: {}", type, user.getEmail());
+        } catch (Exception e) {
+            log.error("Failed to send notification email ({}) to: {}", type, user.getEmail(), e);
+        }
     }
 
     public void resetPassword(ResetPasswordRequest request) {
@@ -184,26 +216,6 @@ public class UserService {
         log.info("Password reset successfully for user: {}", email);
     }
 
-    private void sendResetCodeEmail(User user, String code) {
-        try {
-            Map<String, Object> payload = new HashMap<>();
-            payload.put("userId", user.getId());
-            payload.put("userEmail", user.getEmail());
-            payload.put("userFirstName", user.getFirstName());
-            payload.put("userLastName", user.getLastName());
-            payload.put("type", "PASSWORD_RESET");
-            payload.put("subject", "Your Liberasen password reset code");
-            payload.put("content", "Your password reset code is: " + code
-                    + ". It expires in " + RESET_CODE_TTL_MINUTES + " minutes."
-                    + " If you did not request this, you can ignore this email.");
-
-            restTemplate.postForEntity(notificationServiceUrl + "/api/notifications", payload, String.class);
-            log.info("Password reset code email sent to: {}", user.getEmail());
-        } catch (Exception e) {
-            log.error("Failed to send password reset code email to: {}", user.getEmail(), e);
-        }
-    }
-
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
@@ -234,7 +246,13 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserResponse> getClientsByTravelAgent(Long travelAgentId) {
-        return userRepository.findByTravelAgentId(travelAgentId).stream()
+        Set<Long> clientIds = new java.util.HashSet<>();
+        userRepository.findByTravelAgentId(travelAgentId).forEach(u -> clientIds.add(u.getId()));
+        agentClientLinkRepository.findByAgentIdAndStatus(travelAgentId, AgentClientStatus.ACTIVE)
+                .forEach(l -> clientIds.add(l.getClientId()));
+        return clientIds.stream()
+                .map(id -> userRepository.findById(id).orElse(null))
+                .filter(u -> u != null && u.getRole() == Role.USER)
                 .map(this::mapToUserResponse)
                 .collect(Collectors.toList());
     }
@@ -314,23 +332,341 @@ public class UserService {
         }
         validatePhone(request.getPhone());
 
+        byte[] randomBytes = new byte[24];
+        RANDOM.nextBytes(randomBytes);
+        String tempPassword = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .email(request.getEmail())
                 .phone(request.getPhone())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .password(passwordEncoder.encode(tempPassword))
                 .role(Role.USER)
                 .enabled(true)
+                .country(request.getCountry())
                 .travelAgentId(request.getTravelAgentId() != null ? request.getTravelAgentId() : agentId)
                 .build();
-        
+
         User savedUser = userRepository.save(user);
+
+        agentClientLinkRepository.save(AgentClientLink.builder()
+                .agentId(request.getTravelAgentId() != null ? request.getTravelAgentId() : agentId)
+                .clientId(savedUser.getId())
+                .status(AgentClientStatus.ACTIVE)
+                .build());
+
+        sendAccountActivationEmail(savedUser);
+
         auditService.recordByActorId(agentId, "CLIENT_REGISTERED", "USER", savedUser.getId(),
                 "Registered client " + savedUser.getEmail() + " for agent " + agentId);
 
         log.info("Client registered successfully by agent: {} with ID: {}", request.getEmail(), savedUser.getId());
         return mapToUserResponse(savedUser);
+    }
+
+    private void sendAccountActivationEmail(User user) {
+        String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+
+        passwordResetCodeRepository.findByEmailOrderByCreatedAtDesc(user.getEmail())
+                .forEach(c -> {
+                    c.setUsed(true);
+                    passwordResetCodeRepository.save(c);
+                });
+
+        passwordResetCodeRepository.save(PasswordResetCode.builder()
+                .email(user.getEmail())
+                .codeHash(passwordEncoder.encode(code))
+                .expiresAt(LocalDateTime.now().plusMinutes(RESET_CODE_TTL_MINUTES))
+                .attempts(0)
+                .used(false)
+                .createdAt(LocalDateTime.now())
+                .build());
+
+        sendCodeEmail(user, code, "ACCOUNT_ACTIVATION",
+                "Activate your Liberasen account",
+                "Hello " + user.getFirstName() + ", your Liberasen customer account has been created"
+                        + " by your travel agent. Your activation code is: " + code
+                        + ". It expires in " + RESET_CODE_TTL_MINUTES + " minutes."
+                        + " Use it on the password reset page to set your password and activate your account."
+                        + " If you were not expecting this, you can ignore this email.");
+    }
+
+    private Optional<AgentClientLink> findActiveLink(Long agentId, Long clientId) {
+        return agentClientLinkRepository.findByAgentIdAndClientId(agentId, clientId)
+                .filter(l -> l.getStatus() == AgentClientStatus.ACTIVE);
+    }
+
+    private boolean isAssociated(User client, Long agentId) {
+        if (agentId.equals(client.getTravelAgentId())) {
+            return true;
+        }
+        return findActiveLink(agentId, client.getId()).isPresent();
+    }
+
+    private AgentClientProfile toClientProfile(User client, Long agentId) {
+        AgentClientLink link = agentClientLinkRepository
+                .findByAgentIdAndClientId(agentId, client.getId())
+                .orElse(null);
+        String linkStatus = link != null ? link.getStatus().name()
+                : (agentId.equals(client.getTravelAgentId()) ? "ACTIVE" : null);
+        return AgentClientProfile.builder()
+                .id(client.getId())
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .email(client.getEmail())
+                .phone(client.getPhone())
+                .country(client.getCountry())
+                .role(client.getRole())
+                .enabled(client.getEnabled())
+                .createdAt(client.getCreatedAt())
+                .updatedAt(client.getUpdatedAt())
+                .travelAgentId(client.getTravelAgentId())
+                .notes(link != null ? link.getNotes() : null)
+                .linkStatus(linkStatus)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgentClientProfile> getMyAgentClients(Long agentId) {
+        Set<Long> clientIds = new java.util.HashSet<>();
+        userRepository.findByTravelAgentId(agentId).forEach(u -> clientIds.add(u.getId()));
+        agentClientLinkRepository.findByAgentIdAndStatus(agentId, AgentClientStatus.ACTIVE)
+                .forEach(l -> clientIds.add(l.getClientId()));
+
+        return clientIds.stream()
+                .map(id -> userRepository.findById(id).orElse(null))
+                .filter(u -> u != null && u.getRole() == Role.USER)
+                .map(u -> toClientProfile(u, agentId))
+                .sorted((a, b) -> {
+                    String an = (a.getFirstName() + " " + a.getLastName()).toLowerCase();
+                    String bn = (b.getFirstName() + " " + b.getLastName()).toLowerCase();
+                    return an.compareTo(bn);
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public AgentClientProfile getAgentClientDetails(Long clientId, Long agentId) {
+        User client = userRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+        if (!isAssociated(client, agentId)) {
+            throw new AccessDeniedException("You are not associated with this client");
+        }
+        return toClientProfile(client, agentId);
+    }
+
+    private static String maskEmail(String email) {
+        int at = email.indexOf('@');
+        if (at <= 0) return "***";
+        return email.charAt(0) + "***" + email.substring(at);
+    }
+
+    private static String maskPhone(String phone) {
+        if (phone == null || phone.length() <= 4) return "***";
+        return "***" + phone.substring(phone.length() - 2);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClientSearchResult> searchClients(Long agentId, String email, String firstName,
+                                                  String lastName, String phone) {
+        String e = email == null ? "" : email.trim().toLowerCase();
+        String fn = firstName == null ? "" : firstName.trim().toLowerCase();
+        String ln = lastName == null ? "" : lastName.trim().toLowerCase();
+        String ph = phone == null ? "" : phone.trim();
+
+        if (e.isEmpty() && fn.isEmpty() && ln.isEmpty() && ph.isEmpty()) {
+            return List.of();
+        }
+
+        return userRepository.findAll().stream()
+                .filter(u -> u.getRole() == Role.USER)
+                .filter(u -> e.isEmpty() || u.getEmail().toLowerCase().contains(e))
+                .filter(u -> fn.isEmpty()
+                        || (u.getFirstName() != null && u.getFirstName().toLowerCase().contains(fn)))
+                .filter(u -> ln.isEmpty()
+                        || (u.getLastName() != null && u.getLastName().toLowerCase().contains(ln)))
+                .filter(u -> ph.isEmpty()
+                        || (u.getPhone() != null && u.getPhone().contains(ph)))
+                .limit(20)
+                .map(u -> {
+                    Optional<AgentClientLink> link = agentClientLinkRepository
+                            .findByAgentIdAndClientId(agentId, u.getId());
+                    boolean linked = u.getTravelAgentId() != null && u.getTravelAgentId().equals(agentId)
+                            || link.map(l -> l.getStatus() == AgentClientStatus.ACTIVE).orElse(false);
+                    String linkStatus = link.map(l -> l.getStatus().name()).orElse(null);
+                    if (linked) linkStatus = "ACTIVE";
+                    boolean pending = link.map(l -> l.getStatus() == AgentClientStatus.PENDING).orElse(false);
+                    return ClientSearchResult.builder()
+                            .id(u.getId())
+                            .firstName(u.getFirstName())
+                            .lastName(u.getLastName())
+                            .email(linked ? u.getEmail() : maskEmail(u.getEmail()))
+                            .phone(linked ? u.getPhone() : maskPhone(u.getPhone()))
+                            .role(u.getRole())
+                            .enabled(u.getEnabled())
+                            .linked(linked)
+                            .linkStatus(linked ? "ACTIVE" : (pending ? "PENDING" : linkStatus))
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+    public AgentLinkResponse requestClientLink(Long clientId, Long agentId) {
+        User client = userRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+
+        if (!client.getRole().equals(Role.USER)) {
+            throw new IllegalArgumentException("Only customer accounts can be associated with an agent");
+        }
+        if (clientId.equals(agentId)) {
+            throw new IllegalArgumentException("You cannot associate your own account");
+        }
+
+        Optional<AgentClientLink> existing = agentClientLinkRepository
+                .findByAgentIdAndClientId(agentId, clientId);
+        if (existing.isPresent() && existing.get().getStatus() == AgentClientStatus.ACTIVE) {
+            throw new IllegalArgumentException("This client is already associated with you");
+        }
+        if (agentId.equals(client.getTravelAgentId())) {
+            throw new IllegalArgumentException("This client is already associated with you");
+        }
+        if (existing.isPresent() && existing.get().getStatus() == AgentClientStatus.PENDING) {
+            return toLinkResponse(existing.get());
+        }
+
+        AgentClientLink link = existing.orElseGet(() -> AgentClientLink.builder()
+                .agentId(agentId)
+                .clientId(clientId)
+                .build());
+        link.setStatus(AgentClientStatus.PENDING);
+        AgentClientLink saved = agentClientLinkRepository.save(link);
+
+        auditService.recordByActorId(agentId, "AGENT_LINK_REQUESTED", "USER", clientId,
+                "Requested association with client " + client.getEmail());
+        log.info("Agent {} requested link to client {}", agentId, clientId);
+        return toLinkResponse(saved);
+    }
+
+    public AgentLinkResponse respondToAgentLink(Long linkId, Long userId, boolean accept) {
+        AgentClientLink link = agentClientLinkRepository.findById(linkId)
+                .orElseThrow(() -> new IllegalArgumentException("Link request not found"));
+
+        if (!link.getClientId().equals(userId)) {
+            throw new AccessDeniedException("This link request does not belong to you");
+        }
+        if (link.getStatus() != AgentClientStatus.PENDING) {
+            throw new IllegalArgumentException("This link request has already been processed");
+        }
+
+        User client = userRepository.findById(link.getClientId())
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+
+        if (accept) {
+            link.setStatus(AgentClientStatus.ACTIVE);
+            client.setTravelAgentId(link.getAgentId());
+            userRepository.save(client);
+            auditService.record(client, "AGENT_LINK_CONFIRMED", "USER", client.getId(),
+                    "Confirmed association with agent " + link.getAgentId());
+            log.info("Client {} confirmed link to agent {}", userId, link.getAgentId());
+        } else {
+            link.setStatus(AgentClientStatus.ENDED);
+            auditService.record(client, "AGENT_LINK_DECLINED", "USER", client.getId(),
+                    "Declined association with agent " + link.getAgentId());
+            log.info("Client {} declined link to agent {}", userId, link.getAgentId());
+        }
+
+        return toLinkResponse(agentClientLinkRepository.save(link));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgentLinkResponse> getPendingAgentLinks(Long userId) {
+        return agentClientLinkRepository.findByClientIdAndStatus(userId, AgentClientStatus.PENDING)
+                .stream()
+                .map(this::toLinkResponse)
+                .collect(Collectors.toList());
+    }
+
+    public AgentClientProfile updateAgentClient(Long clientId, Long agentId, UpdateAgentClientRequest request) {
+        User client = userRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+        if (!isAssociated(client, agentId)) {
+            throw new AccessDeniedException("You are not associated with this client");
+        }
+
+        if (request.getFirstName() != null && !request.getFirstName().isBlank()) {
+            client.setFirstName(request.getFirstName().trim());
+        }
+        if (request.getLastName() != null && !request.getLastName().isBlank()) {
+            client.setLastName(request.getLastName().trim());
+        }
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            validatePhone(request.getPhone());
+            client.setPhone(request.getPhone().trim());
+        }
+        if (request.getCountry() != null) {
+            client.setCountry(request.getCountry().trim().isEmpty() ? null : request.getCountry().trim());
+        }
+        userRepository.save(client);
+
+        if (request.getNotes() != null) {
+            AgentClientLink link = agentClientLinkRepository
+                    .findByAgentIdAndClientId(agentId, clientId)
+                    .orElseGet(() -> AgentClientLink.builder()
+                            .agentId(agentId)
+                            .clientId(clientId)
+                            .status(AgentClientStatus.ACTIVE)
+                            .build());
+            if (link.getStatus() == AgentClientStatus.ENDED) {
+                link.setStatus(AgentClientStatus.ACTIVE);
+            }
+            link.setNotes(request.getNotes());
+            agentClientLinkRepository.save(link);
+        }
+
+        auditService.recordByActorId(agentId, "CLIENT_UPDATED", "USER", clientId,
+                "Updated client profile for " + client.getEmail());
+        return toClientProfile(client, agentId);
+    }
+
+    public void removeAgentClient(Long clientId, Long agentId) {
+        User client = userRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client not found"));
+        if (!isAssociated(client, agentId)) {
+            throw new AccessDeniedException("You are not associated with this client");
+        }
+
+        agentClientLinkRepository.findByAgentIdAndClientId(agentId, clientId)
+                .ifPresent(link -> {
+                    link.setStatus(AgentClientStatus.ENDED);
+                    agentClientLinkRepository.save(link);
+                });
+        if (agentId.equals(client.getTravelAgentId())) {
+            client.setTravelAgentId(null);
+            userRepository.save(client);
+        }
+
+        auditService.recordByActorId(agentId, "CLIENT_UNLINKED", "USER", clientId,
+                "Ended association with client " + client.getEmail());
+        log.info("Agent {} ended association with client {}", agentId, clientId);
+    }
+
+    private AgentLinkResponse toLinkResponse(AgentClientLink link) {
+        User agent = userRepository.findById(link.getAgentId()).orElse(null);
+        User client = userRepository.findById(link.getClientId()).orElse(null);
+        return AgentLinkResponse.builder()
+                .id(link.getId())
+                .agentId(link.getAgentId())
+                .agentFirstName(agent != null ? agent.getFirstName() : null)
+                .agentLastName(agent != null ? agent.getLastName() : null)
+                .agentEmail(agent != null ? agent.getEmail() : null)
+                .clientId(link.getClientId())
+                .clientFirstName(client != null ? client.getFirstName() : null)
+                .clientLastName(client != null ? client.getLastName() : null)
+                .clientEmail(client != null ? client.getEmail() : null)
+                .status(link.getStatus())
+                .createdAt(link.getCreatedAt())
+                .build();
     }
 
     public UserResponse updateUserRole(Long userId, Role newRole, Long actorId) {
@@ -461,6 +797,7 @@ public class UserService {
                 .lastName(user.getLastName())
                 .email(user.getEmail())
                 .phone(user.getPhone())
+                .country(user.getCountry())
                 .role(user.getRole())
                 .enabled(user.getEnabled())
                 .createdAt(user.getCreatedAt())
