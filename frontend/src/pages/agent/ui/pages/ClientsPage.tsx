@@ -36,12 +36,13 @@ const isUpcoming = (b: Booking) => {
   return new Date(d).getTime() >= Date.now() - 86_400_000;
 };
 
-const lastActivityOf = (list: Booking[]) =>
-  list
+const lastActivityOf = (list: Booking[]) => {
+  const sorted = list
     .map((b) => b.bookingDate ?? b.createdAt)
     .filter((d): d is string => Boolean(d))
-    .sort()
-    .at(-1) ?? null;
+    .sort();
+  return sorted.length ? sorted[sorted.length - 1] : null;
+};
 
 export const AgentClientsPage = () => {
   const navigate = useNavigate();

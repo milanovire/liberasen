@@ -29,6 +29,9 @@ public class Order {
     @NotNull(message = "User ID is required")
     @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    @Column(name = "travel_agent_id")
+    private Long travelAgentId;
     
     @NotNull(message = "Amount is required")
     @Column(name = "amount", precision = 10, scale = 2, nullable = false)

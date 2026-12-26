@@ -1,0 +1,35 @@
+.agent-hotel-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--surface-color, #fff);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.agent-hotel-card:hover {
+  border-color: var(--primary-color, #347bd4);
+}
+
+.agent-hotel-detail .hotel-map--compact {
+  margin-bottom: 16px;
+}
+
+.agent-room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-room-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  background: var(--surface-color, #fff);
+}

@@ -27,10 +27,11 @@ public class BookingController {
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,
             @RequestAttribute("userRole") String userRole,
-            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         
         log.info("Creating booking request for user ID: {}", userId);
-        BookingResponse response = bookingService.createBooking(request, userId, userRole, travelAgentId);
+        BookingResponse response = bookingService.createBooking(request, userId, userRole, travelAgentId, authorizationHeader);
         return ResponseEntity.ok(response);
     }
 
@@ -41,10 +42,11 @@ public class BookingController {
             @Valid @RequestBody CreateBookingRequest request,
             @RequestAttribute("userId") Long userId,
             @RequestAttribute("userRole") String userRole,
-            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         
         log.info("Creating booking request for user ID: {}", userId);
-        BookingResponse response = bookingService.createBooking(request, userId, userRole, travelAgentId);
+        BookingResponse response = bookingService.createBooking(request, userId, userRole, travelAgentId, authorizationHeader);
         return ResponseEntity.ok(response);
     }
 
@@ -170,10 +172,11 @@ public class BookingController {
     public ResponseEntity<BookingResponse> createBookingForClient(
             @Valid @RequestBody com.booking.booking_service.dto.CreateBookingForClientRequest request,
             @RequestAttribute("userId") Long agentId,
-            @RequestAttribute("travelAgentId") Long travelAgentId) {
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         
         log.info("Travel agent {} creating booking for client ID: {}", agentId, request.getClientUserId());
-        BookingResponse response = bookingService.createBookingForClient(request, agentId, travelAgentId);
+        BookingResponse response = bookingService.createBookingForClient(request, agentId, travelAgentId, authorizationHeader);
         return ResponseEntity.ok(response);
     }
 }

@@ -49,6 +49,11 @@ export const BookingDetailModal = ({
           </>
         )}
         <div className="admin-detail__row"><span>Travellers</span><strong>{booking.passengerCount ?? "—"}</strong></div>
+        {(booking.travelerFirstName || booking.travelerLastName) && (
+          <div className="admin-detail__row"><span>Lead traveller</span><strong>{[booking.travelerFirstName, booking.travelerLastName].filter(Boolean).join(" ")}</strong></div>
+        )}
+        {booking.travelerEmail && <div className="admin-detail__row"><span>Traveller email</span><strong>{booking.travelerEmail}</strong></div>}
+        {booking.travelerPhone && <div className="admin-detail__row"><span>Traveller phone</span><strong>{booking.travelerPhone}</strong></div>}
         <div className="admin-detail__row"><span>Price</span><strong>{formatPrice(booking.price, booking.currency ?? "USD")}</strong></div>
         <div className="admin-detail__row"><span>Status</span><BookingStatusBadge status={booking.status} /></div>
         {order && (

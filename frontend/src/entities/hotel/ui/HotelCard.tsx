@@ -49,7 +49,7 @@ export const HotelCard = ({ hotel, minPrice, currency }: HotelCardProps) => {
   return (
     <Link to={`/hotels/${hotel.id}`} className="hotel-card">
       <div className="hotel-card__media">
-        <HotelImage photos={hotel.photos} alt={hotel.name} />
+        <HotelImage photos={hotel.photos ?? null} alt={hotel.name} />
         {hotel.starRating != null && hotel.starRating > 0 && (
           <span className="hotel-card__stars">{"★".repeat(Math.min(hotel.starRating, 5))}</span>
         )}

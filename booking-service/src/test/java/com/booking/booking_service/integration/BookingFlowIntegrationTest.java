@@ -77,6 +77,8 @@ class BookingFlowIntegrationTest {
 
     @MockitoBean
     private KafkaProducerService kafkaProducerService;
+    @MockitoBean
+    private com.booking.booking_service.service.TravelAgentClientAccessService travelAgentClientAccessService;
 
     private SecretKey key;
 
@@ -340,7 +342,11 @@ class BookingFlowIntegrationTest {
                   "checkInDate": "%s",
                   "checkOutDate": "%s",
                   "numberOfGuests": 2,
-                  "clientUserId": 55
+                  "clientUserId": 55,
+                  "travelerFirstName": "Jane",
+                  "travelerLastName": "Doe",
+                  "travelerEmail": "jane@example.com",
+                  "travelerPhone": "+15551234567"
                 }
                 """.formatted(hotel.getId(), room.getId(),
                 LocalDate.now().plusDays(10), LocalDate.now().plusDays(12));

@@ -734,6 +734,21 @@ public class UserService {
         return mapToUserResponse(updatedUser);
     }
 
+    public void changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+        if (newPassword == null || newPassword.length() < 8) {
+            throw new IllegalArgumentException("New password must be at least 8 characters");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        auditService.record(user, "PASSWORD_CHANGED", "USER", userId, "Password changed");
+        log.info("Password changed for user ID: {}", userId);
+    }
+
     @Transactional(readOnly = true)
     public Long getUserCountByRole(Role role) {
         return userRepository.countByRole(role);

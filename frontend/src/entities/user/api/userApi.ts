@@ -48,6 +48,11 @@ export const userApiClient = {
       .put<UserProfile>("/api/users/profile", null, { params: data })
       .then((r) => r.data),
 
+  changePassword: (currentPassword: string, newPassword: string) =>
+    userApi
+      .put("/api/users/profile/password", null, { params: { currentPassword, newPassword } })
+      .then((r) => r.data),
+
   getAllUsers: () => userApi.get<AdminUser[]>("/api/users").then((r) => r.data),
 
   getUserById: (id: number) =>

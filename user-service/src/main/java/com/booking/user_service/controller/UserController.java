@@ -220,6 +220,17 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/profile/password")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'TRAVEL_AGENT')")
+    public ResponseEntity<Void> changePassword(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam String currentPassword,
+            @RequestParam String newPassword) {
+        log.info("Change password request for user ID: {}", userId);
+        userService.changePassword(userId, currentPassword, newPassword);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/stats/count-by-role/{role}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Long> getUserCountByRole(@PathVariable Role role) {

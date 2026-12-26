@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-travel-agent-id
+      author: milana
+      changes:
+        - addColumn:
+            tableName: orders
+            columns:
+              - column:
+                  name: travel_agent_id
+                  type: BIGINT
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_travel_agent_id
+            columns:
+              - column:
+                  name: travel_agent_id

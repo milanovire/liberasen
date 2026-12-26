@@ -18,6 +18,7 @@ public class OrderResponse {
     private Long id;
     private Long bookingId;
     private Long userId;
+    private Long travelAgentId;
     private BigDecimal amount;
     private String currency;
     private PaymentStatus paymentStatus;

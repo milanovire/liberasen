@@ -3,6 +3,8 @@ import { bookingApiClient } from "../../../../entities/booking/api/bookingApi";
 import { hotelApi } from "../../../../entities/hotel/api/hotelApi";
 import type { Hotel, Room } from "../../../../entities/hotel/model/types";
 import type { Booking } from "../../../../entities/booking/model/types";
+import type { AdminUser } from "../../../../entities/user/model/types";
+import { RegisterClientModal } from "./RegisterClientModal";
 
 export interface BookingClientOption {
   id: number;
@@ -23,6 +25,9 @@ interface CreateBookingModalProps {
   onClose: () => void;
   clients: BookingClientOption[];
   initialClientId?: number | null;
+  initialHotelId?: number | null;
+  initialRoomId?: number | null;
+  lockSelection?: boolean;
   onCreated?: (booking: Booking) => void;
 }
 
@@ -32,7 +37,7 @@ const todayPlus = (days: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export const CreateBookingModal = ({ open, onClose, clients, initialClientId, onCreated }: CreateBookingModalProps) => {
+export const CreateBookingModal = ({ open, onClose, clients, initialClientId, initialHotelId, initialRoomId, lockSelection = false, onCreated }: CreateBookingModalProps) => {
   const [hotels, setHotels] = useState<Hotel[] | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomsLoading, setRoomsLoading] = useState(false);
@@ -43,19 +48,33 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
   const [checkOut, setCheckOut] = useState(todayPlus(3));
   const [guests, setGuests] = useState("1");
   const [requests, setRequests] = useState("");
+  const [travelerFirstName, setTravelerFirstName] = useState("");
+  const [travelerLastName, setTravelerLastName] = useState("");
+  const [travelerEmail, setTravelerEmail] = useState("");
+  const [travelerPhone, setTravelerPhone] = useState("");
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [clientOptions, setClientOptions] = useState<BookingClientOption[]>(clients);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Booking | null>(null);
 
   useEffect(() => {
+    setClientOptions(clients);
+  }, [clients]);
+
+  useEffect(() => {
     if (!open) return;
     setClientId(initialClientId != null ? String(initialClientId) : "");
-    setHotelId("");
-    setRoomId("");
+    setHotelId(initialHotelId != null ? String(initialHotelId) : "");
+    setRoomId(initialRoomId != null ? String(initialRoomId) : "");
     setCheckIn(todayPlus(1));
     setCheckOut(todayPlus(3));
     setGuests("1");
     setRequests("");
+    setTravelerFirstName("");
+    setTravelerLastName("");
+    setTravelerEmail("");
+    setTravelerPhone("");
     setError(null);
     setResult(null);
     setRooms([]);
@@ -65,17 +84,17 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
         .then(setHotels)
         .catch((err: unknown) => setError(errorMessage(err)));
     }
-  }, [open, hotels, initialClientId]);
+  }, [open, hotels, initialClientId, initialHotelId, initialRoomId]);
 
   useEffect(() => {
     if (!open || !hotelId) {
       setRooms([]);
-      setRoomId("");
+      if (!lockSelection) setRoomId("");
       return;
     }
     let cancelled = false;
     setRoomsLoading(true);
-    setRoomId("");
+    if (!lockSelection) setRoomId("");
     hotelApi
       .getHotelRooms(Number(hotelId))
       .then((list) => {
@@ -90,7 +109,7 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
     return () => {
       cancelled = true;
     };
-  }, [open, hotelId]);
+  }, [open, hotelId, lockSelection]);
 
   const activeHotels = useMemo(
     () => (hotels ?? []).filter((h) => h.isActive !== false),
@@ -109,6 +128,9 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
     Boolean(clientId) &&
     Boolean(hotelId) &&
     Boolean(roomId) &&
+    travelerFirstName.trim() !== "" &&
+    travelerLastName.trim() !== "" &&
+    travelerEmail.trim() !== "" &&
     nights > 0 &&
     !submitting;
 
@@ -126,6 +148,10 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
         checkOutDate: checkOut,
         numberOfGuests: Math.max(1, Number(guests) || 1),
         specialRequests: requests.trim() || undefined,
+        travelerFirstName: travelerFirstName.trim(),
+        travelerLastName: travelerLastName.trim(),
+        travelerEmail: travelerEmail.trim(),
+        travelerPhone: travelerPhone.trim() || undefined,
       });
       setResult(booking);
       onCreated?.(booking);
@@ -140,12 +166,22 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
     if (!submitting) onClose();
   };
 
-  const clientOptions = clients.map((c) => ({
+  const clientOptionsList = clientOptions.map((c) => ({
     value: String(c.id),
     label: `${c.firstName} ${c.lastName} — ${c.email}`,
   }));
 
+  const onClientRegistered = (client: AdminUser) => {
+    setClientOptions((prev) =>
+      prev.some((c) => c.id === client.id)
+        ? prev
+        : [...prev, { id: client.id, firstName: client.firstName, lastName: client.lastName, email: client.email }],
+    );
+    setClientId(String(client.id));
+  };
+
   return (
+    <>
     <Modal open={open} onClose={close} title={result ? "Booking created" : "Create booking for client"} wide>
       {result ? (
         <div>
@@ -172,13 +208,19 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
                 label="Customer *"
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                options={[{ value: "", label: "Select a client…" }, ...clientOptions]}
+                options={[{ value: "", label: "Select a client…" }, ...clientOptionsList]}
                 required
               />
+              <div style={{ alignSelf: "end", paddingBottom: 10 }}>
+                <Button type="button" size="sm" variant="secondary" onClick={() => setRegisterOpen(true)}>
+                  Add new client
+                </Button>
+              </div>
               <Select
                 label="Hotel *"
                 value={hotelId}
                 onChange={(e) => setHotelId(e.target.value)}
+                disabled={lockSelection}
                 options={[
                   { value: "", label: "Select a hotel…" },
                   ...activeHotels.map((h) => ({
@@ -192,7 +234,7 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
                 label="Room *"
                 value={roomId}
                 onChange={(e) => setRoomId(e.target.value)}
-                disabled={!hotelId || roomsLoading}
+                disabled={lockSelection || !hotelId || roomsLoading}
                 options={[
                   { value: "", label: roomsLoading ? "Loading rooms…" : hotelId ? "Select a room…" : "Choose a hotel first" },
                   ...rooms.map((r) => ({
@@ -226,6 +268,30 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
               />
+              <Input
+                label="Traveller first name *"
+                value={travelerFirstName}
+                onChange={(e) => setTravelerFirstName(e.target.value)}
+                required
+              />
+              <Input
+                label="Traveller last name *"
+                value={travelerLastName}
+                onChange={(e) => setTravelerLastName(e.target.value)}
+                required
+              />
+              <Input
+                label="Traveller email *"
+                type="email"
+                value={travelerEmail}
+                onChange={(e) => setTravelerEmail(e.target.value)}
+                required
+              />
+              <Input
+                label="Traveller phone"
+                value={travelerPhone}
+                onChange={(e) => setTravelerPhone(e.target.value)}
+              />
             </div>
           )}
 
@@ -256,5 +322,11 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, on
         </form>
       )}
     </Modal>
+    <RegisterClientModal
+      open={registerOpen}
+      onClose={() => setRegisterOpen(false)}
+      onCreated={onClientRegistered}
+    />
+    </>
   );
 };

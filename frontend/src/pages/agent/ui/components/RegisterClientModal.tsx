@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { userApiClient } from "../../../../entities/user/api/userApi";
-import type { RegisterClientPayload } from "../../../../entities/user/model/types";
+import type { AdminUser, RegisterClientPayload } from "../../../../entities/user/model/types";
 import { errorMessage } from "../../../../shared/lib/error";
 import { isValidPhone, PHONE_HINT } from "../../../../shared/lib/phone";
 import { Button } from "../../../../shared/ui/Button";
@@ -18,7 +18,7 @@ const emptyForm: RegisterClientPayload = {
 interface RegisterClientModalProps {
   open: boolean;
   onClose: () => void;
-  onCreated?: () => void;
+  onCreated?: (client: AdminUser) => void;
 }
 
 export const RegisterClientModal = ({ open, onClose, onCreated }: RegisterClientModalProps) => {
@@ -43,7 +43,7 @@ export const RegisterClientModal = ({ open, onClose, onCreated }: RegisterClient
     setSaving(true);
     setFormError(null);
     try {
-      await userApiClient.registerClientByAgent({
+      const created = await userApiClient.registerClientByAgent({
         ...form,
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
@@ -51,7 +51,7 @@ export const RegisterClientModal = ({ open, onClose, onCreated }: RegisterClient
         phone,
       });
       onClose();
-      onCreated?.();
+      onCreated?.(created);
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {

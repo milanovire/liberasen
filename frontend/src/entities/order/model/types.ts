@@ -10,6 +10,7 @@ export interface Order {
   id: number;
   bookingId: number | null;
   userId: number;
+  travelAgentId?: number | null;
   amount: number | string | null;
   currency: string | null;
   paymentStatus: PaymentStatus;

@@ -125,20 +125,22 @@ public class OrderService {
         return mapToOrderResponse(savedOrder);
     }
 
-    public OrderResponse payBooking(PayBookingRequest request, Long userId) {
+    public OrderResponse payBooking(PayBookingRequest request, Long userId, String userRole, Long travelAgentId) {
         log.info("Processing payment for booking ID: {} by user: {}", request.getBookingId(), userId);
         
         BookingResponse bookingInfo = getBookingInfo(request.getBookingId());
         if (bookingInfo == null) {
             throw new IllegalArgumentException("Booking not found with ID: " + request.getBookingId());
         }
+        authorizeBookingPayment(bookingInfo, userId, userRole, travelAgentId);
         if (orderRepository.findByBookingId(request.getBookingId()).isPresent()) {
             throw new IllegalArgumentException("Order already exists for booking ID: " + request.getBookingId());
         }
 
         Order order = Order.builder()
                 .bookingId(request.getBookingId())
-                .userId(userId)
+                .userId(bookingInfo.getUserId())
+                .travelAgentId(bookingInfo.getTravelAgentId())
                 .amount(bookingInfo.getPrice())
                 .currency(bookingInfo.getCurrency())
                 .paymentStatus(PaymentStatus.PENDING)
@@ -153,9 +155,45 @@ public class OrderService {
                 .paymentMethod(request.getPaymentMethod())
                 .build();
 
-        PaymentResponse paymentResponse = processPayment(paymentRequest, userId, "USER");
+        PaymentResponse paymentResponse = processPayment(paymentRequest, userId, userRole, travelAgentId);
         
         return mapToOrderResponse(savedOrder);
+    }
+
+    private void authorizeBookingPayment(BookingResponse bookingInfo, Long userId, String userRole, Long travelAgentId) {
+        if ("ADMIN".equals(userRole) || "MANAGER".equals(userRole)) {
+            return;
+        }
+        if ("TRAVEL_AGENT".equals(userRole)) {
+            Long effectiveAgentId = travelAgentId != null ? travelAgentId : userId;
+            if (bookingInfo.getTravelAgentId() != null && bookingInfo.getTravelAgentId().equals(effectiveAgentId)) {
+                return;
+            }
+            throw new IllegalArgumentException("Access denied to pay for this booking");
+        }
+        if (!bookingInfo.getUserId().equals(userId)) {
+            throw new IllegalArgumentException("Access denied to pay for this booking");
+        }
+    }
+
+    private boolean canAccessOrder(Order order, Long userId, String userRole, Long travelAgentId) {
+        if ("ADMIN".equals(userRole) || "MANAGER".equals(userRole)) {
+            return true;
+        }
+        if (order.getUserId() != null && order.getUserId().equals(userId)) {
+            return true;
+        }
+        if ("TRAVEL_AGENT".equals(userRole)) {
+            Long effectiveAgentId = travelAgentId != null ? travelAgentId : userId;
+            return order.getTravelAgentId() != null && order.getTravelAgentId().equals(effectiveAgentId);
+        }
+        return false;
+    }
+
+    private void assertOrderAccess(Order order, Long userId, String userRole, Long travelAgentId) {
+        if (!canAccessOrder(order, userId, userRole, travelAgentId)) {
+            throw new IllegalArgumentException("Access denied to order");
+        }
     }
 
     private BookingResponse getBookingInfo(Long bookingId) {
@@ -202,29 +240,25 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse getOrderById(Long id, Long userId, String userRole) {
+    public OrderResponse getOrderById(Long id, Long userId, String userRole, Long travelAgentId) {
         log.info("Getting order by ID: {} for user: {}", id, userId);
         
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
 
-        if (!"ADMIN".equals(userRole) && !"MANAGER".equals(userRole) && !order.getUserId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied to order");
-        }
+        assertOrderAccess(order, userId, userRole, travelAgentId);
         
         return mapToOrderResponse(order);
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse getOrderByBookingId(Long bookingId, Long userId, String userRole) {
+    public OrderResponse getOrderByBookingId(Long bookingId, Long userId, String userRole, Long travelAgentId) {
         log.info("Getting order by booking ID: {} for user: {}", bookingId, userId);
         
         Order order = orderRepository.findByBookingId(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found for booking ID: " + bookingId));
 
-        if (!"ADMIN".equals(userRole) && !"MANAGER".equals(userRole) && !order.getUserId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied to order");
-        }
+        assertOrderAccess(order, userId, userRole, travelAgentId);
         
         return mapToOrderResponse(order);
     }
@@ -235,6 +269,18 @@ public class OrderService {
         return orderRepository.findByUserId(userId).stream()
                 .map(this::mapToOrderResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getMyOrders(Long userId, String userRole, Long travelAgentId) {
+        if ("TRAVEL_AGENT".equals(userRole)) {
+            Long effectiveAgentId = travelAgentId != null ? travelAgentId : userId;
+            log.info("Getting orders for travel agent ID: {}", effectiveAgentId);
+            return orderRepository.findByTravelAgentId(effectiveAgentId).stream()
+                    .map(this::mapToOrderResponse)
+                    .collect(Collectors.toList());
+        }
+        return getUserOrders(userId);
     }
 
     @Transactional(readOnly = true)
@@ -281,15 +327,13 @@ public class OrderService {
         return mapToOrderResponse(savedOrder);
     }
 
-    public PaymentResponse processPayment(PaymentRequest request, Long userId, String userRole) {
+    public PaymentResponse processPayment(PaymentRequest request, Long userId, String userRole, Long travelAgentId) {
         log.info("Processing payment for order ID: {} by user: {}", request.getOrderId(), userId);
         
         Order order = orderRepository.findById(request.getOrderId())
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
 
-        if (!"ADMIN".equals(userRole) && !"MANAGER".equals(userRole) && !order.getUserId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied to process payment for this order");
-        }
+        assertOrderAccess(order, userId, userRole, travelAgentId);
 
         if (order.getPaymentStatus() == PaymentStatus.COMPLETED) {
             throw new IllegalArgumentException("Payment already completed for this order");
@@ -356,15 +400,13 @@ public class OrderService {
         }
     }
 
-    public PaymentResponse processPaymentAsync(PaymentRequest request, Long userId, String userRole) {
+    public PaymentResponse processPaymentAsync(PaymentRequest request, Long userId, String userRole, Long travelAgentId) {
         log.info("Processing payment asynchronously for order ID: {} by user: {}", request.getOrderId(), userId);
         
         Order order = orderRepository.findById(request.getOrderId())
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
 
-        if (!"ADMIN".equals(userRole) && !"MANAGER".equals(userRole) && !order.getUserId().equals(userId)) {
-            throw new IllegalArgumentException("Access denied to process payment for this order");
-        }
+        assertOrderAccess(order, userId, userRole, travelAgentId);
 
         if (order.getPaymentStatus() == PaymentStatus.COMPLETED) {
             throw new IllegalArgumentException("Payment already completed for this order");
@@ -520,6 +562,7 @@ public class OrderService {
                 .id(order.getId())
                 .bookingId(order.getBookingId())
                 .userId(order.getUserId())
+                .travelAgentId(order.getTravelAgentId())
                 .amount(order.getAmount())
                 .currency(order.getCurrency())
                 .paymentStatus(order.getPaymentStatus())
