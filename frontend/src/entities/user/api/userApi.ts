@@ -2,11 +2,16 @@ import { API_URLS } from "../../../shared/config/env";
 import { createApiClient } from "../../../shared/api/http";
 import type {
   AdminUser,
+  AgentClientProfile,
+  AgentLinkRequest,
   AuditLogPage,
   AuthResponse,
+  ClientSearchResult,
   LoginPayload,
+  RegisterClientPayload,
   StaffPayload,
   RegisterPayload,
+  UpdateAgentClientPayload,
   UserAdminStats,
   UserProfile,
   UserRole,
@@ -43,6 +48,11 @@ export const userApiClient = {
       .put<UserProfile>("/api/users/profile", null, { params: data })
       .then((r) => r.data),
 
+  changePassword: (currentPassword: string, newPassword: string) =>
+    userApi
+      .put("/api/users/profile/password", null, { params: { currentPassword, newPassword } })
+      .then((r) => r.data),
+
   getAllUsers: () => userApi.get<AdminUser[]>("/api/users").then((r) => r.data),
 
   getUserById: (id: number) =>
@@ -68,6 +78,40 @@ export const userApiClient = {
     userApi
       .get<AdminUser[]>(`/api/users/travel-agent/${travelAgentId}/clients`)
       .then((r) => r.data),
+
+  registerClientByAgent: (payload: RegisterClientPayload) =>
+    userApi
+      .post<AdminUser>("/api/users/travel-agent/register-client", payload)
+      .then((r) => r.data),
+
+  getMyAgentClients: () =>
+    userApi.get<AgentClientProfile[]>("/api/users/travel-agent/my-clients").then((r) => r.data),
+
+  getAgentClientDetails: (clientId: number) =>
+    userApi.get<AgentClientProfile>(`/api/users/travel-agent/clients/${clientId}`).then((r) => r.data),
+
+  searchClients: (params: { email?: string; firstName?: string; lastName?: string; phone?: string }) =>
+    userApi.get<ClientSearchResult[]>("/api/users/travel-agent/search", { params }).then((r) => r.data),
+
+  requestClientLink: (clientId: number) =>
+    userApi.post<AgentLinkRequest>(`/api/users/travel-agent/clients/${clientId}/link-request`).then((r) => r.data),
+
+  updateAgentClient: (clientId: number, payload: UpdateAgentClientPayload) =>
+    userApi
+      .put<AgentClientProfile>(`/api/users/travel-agent/clients/${clientId}`, payload)
+      .then((r) => r.data),
+
+  removeAgentClient: (clientId: number) =>
+    userApi.delete(`/api/users/travel-agent/clients/${clientId}`).then((r) => r.data),
+
+  getPendingAgentLinks: () =>
+    userApi.get<AgentLinkRequest[]>("/api/users/agent-links/pending").then((r) => r.data),
+
+  confirmAgentLink: (linkId: number) =>
+    userApi.post<AgentLinkRequest>(`/api/users/agent-links/${linkId}/confirm`).then((r) => r.data),
+
+  declineAgentLink: (linkId: number) =>
+    userApi.post<AgentLinkRequest>(`/api/users/agent-links/${linkId}/decline`).then((r) => r.data),
 
   createStaffAccount: (payload: StaffPayload) =>
     userApi.post<AdminUser>("/api/users/admin/staff", payload).then((r) => r.data),

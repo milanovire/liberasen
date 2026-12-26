@@ -71,6 +71,21 @@ public class Booking {
     
     @Column(name = "room_number")
     private String roomNumber;
+
+    @Column(name = "room_id")
+    private Long roomId;
+
+    @Column(name = "traveler_first_name", length = 100)
+    private String travelerFirstName;
+
+    @Column(name = "traveler_last_name", length = 100)
+    private String travelerLastName;
+
+    @Column(name = "traveler_email", length = 255)
+    private String travelerEmail;
+
+    @Column(name = "traveler_phone", length = 50)
+    private String travelerPhone;
     
     @Column(name = "flight_number")
     private String flightNumber;

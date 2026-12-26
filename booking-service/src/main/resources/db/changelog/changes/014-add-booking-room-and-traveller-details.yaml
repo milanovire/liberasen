@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-add-booking-room-and-traveller-details
+      author: milana
+      changes:
+        - addColumn:
+            tableName: bookings
+            columns:
+              - column:
+                  name: room_id
+                  type: BIGINT
+              - column:
+                  name: traveler_first_name
+                  type: VARCHAR(100)
+              - column:
+                  name: traveler_last_name
+                  type: VARCHAR(100)
+              - column:
+                  name: traveler_email
+                  type: VARCHAR(255)
+              - column:
+                  name: traveler_phone
+                  type: VARCHAR(50)
+        - createIndex:
+            tableName: bookings
+            indexName: idx_bookings_room_id
+            columns:
+              - column:
+                  name: room_id

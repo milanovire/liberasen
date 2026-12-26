@@ -19,6 +19,7 @@ public class UserResponse {
     private String lastName;
     private String email;
     private String phone;
+    private String country;
     private Role role;
     private Boolean enabled;
     private LocalDateTime createdAt;

@@ -17,6 +17,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByBookingId(Long bookingId);
     
     List<Order> findByUserId(Long userId);
+
+    List<Order> findByTravelAgentId(Long travelAgentId);
     
     List<Order> findByPaymentStatus(PaymentStatus paymentStatus);
     

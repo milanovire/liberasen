@@ -211,11 +211,11 @@ export const AdminHotelsPage = () => {
     { key: "stars", header: "Stars", render: (h) => (h.starRating ? "★".repeat(h.starRating) : "—") },
     { key: "rating", header: "Rating", render: (h) => (h.rating != null ? h.rating.toFixed(1) : "—") },
     { key: "address", header: "Address", render: (h) => h.address ?? "—" },
-    { key: "manager", header: "Manager", render: (h) => managerName(h.managerId) },
+    { key: "manager", header: "Manager", render: (h) => managerName(h.managerId ?? null) },
     {
       key: "status",
       header: "Status",
-      render: (h) => <Badge tone={statusTone(h.status)}>{h.status ?? "DRAFT"}</Badge>,
+      render: (h) => <Badge tone={statusTone(h.status ?? null)}>{h.status ?? "DRAFT"}</Badge>,
     },
     {
       key: "active",
@@ -281,7 +281,7 @@ export const AdminHotelsPage = () => {
                 !search ||
                 (h.name ?? "").toLowerCase().includes(search.toLowerCase()) ||
                 (h.city ?? "").toLowerCase().includes(search.toLowerCase()) ||
-                managerName(h.managerId).toLowerCase().includes(search.toLowerCase()),
+                managerName(h.managerId ?? null).toLowerCase().includes(search.toLowerCase()),
             )}
             rowKey={(h) => h.id}
             emptyTitle="No hotels found"

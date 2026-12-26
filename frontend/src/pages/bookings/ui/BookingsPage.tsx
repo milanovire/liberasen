@@ -101,6 +101,10 @@ export const BookingsPage = () => {
     return <Navigate to="/manager" replace />;
   }
 
+  if (user?.role === "TRAVEL_AGENT") {
+    return <Navigate to="/agent/bookings" replace />;
+  }
+
   return (
     <>
       <Header />

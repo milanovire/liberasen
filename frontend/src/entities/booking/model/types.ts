@@ -14,10 +14,15 @@ export interface Booking {
   arrivalDate: string | null;
   originCity: string | null;
   destinationCity: string | null;
-  hotelId: number | null;
+  hotelId?: number | null;
   hotelName: string | null;
   roomType: string | null;
   roomNumber: string | null;
+  roomId?: number | null;
+  travelerFirstName?: string | null;
+  travelerLastName?: string | null;
+  travelerEmail?: string | null;
+  travelerPhone?: string | null;
   flightNumber: string | null;
   airline: string | null;
   taxiPickupAddress: string | null;
@@ -37,6 +42,11 @@ export interface CreateBookingPayload {
   hotelName?: string;
   roomType?: string;
   roomNumber?: string;
+  roomId?: number;
+  travelerFirstName?: string;
+  travelerLastName?: string;
+  travelerEmail?: string;
+  travelerPhone?: string;
   checkInDate?: string;
   checkOutDate?: string;
   flightNumber?: string;
@@ -51,4 +61,18 @@ export interface CreateBookingPayload {
   currency?: string;
   passengerCount?: number;
   specialRequests?: string;
+}
+
+export interface CreateBookingForClientPayload {
+  hotelId: number;
+  roomId: number;
+  checkInDate: string;
+  checkOutDate: string;
+  numberOfGuests?: number;
+  specialRequests?: string;
+  clientUserId: number;
+  travelerFirstName: string;
+  travelerLastName: string;
+  travelerEmail: string;
+  travelerPhone?: string;
 }

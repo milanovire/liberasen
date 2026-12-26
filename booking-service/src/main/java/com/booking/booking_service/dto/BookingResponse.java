@@ -32,6 +32,11 @@ public class BookingResponse {
     private String hotelName;
     private String roomType;
     private String roomNumber;
+    private Long roomId;
+    private String travelerFirstName;
+    private String travelerLastName;
+    private String travelerEmail;
+    private String travelerPhone;
     private String flightNumber;
     private String airline;
     private String taxiPickupAddress;

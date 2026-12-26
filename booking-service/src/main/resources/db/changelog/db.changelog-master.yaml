@@ -25,5 +25,7 @@ databaseChangeLog:
       file: db/changelog/changes/012-add-booking-hotel-id.yaml
   - include:
       file: db/changelog/changes/013-add-hotel-details-relax-location.yaml
+  - include:
+      file: db/changelog/changes/014-add-booking-room-and-traveller-details.yaml
 
 

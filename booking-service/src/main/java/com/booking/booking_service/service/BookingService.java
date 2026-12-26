@@ -38,6 +38,7 @@ public class BookingService {
     private final RoomRepository roomRepository;
     private final HotelRepository hotelRepository;
     private final KafkaProducerService kafkaProducerService;
+    private final TravelAgentClientAccessService travelAgentClientAccessService;
 
     @Value("${booking.hold.duration-minutes:20}")
     private long holdDurationMinutes;
@@ -46,9 +47,16 @@ public class BookingService {
     private long maxPendingHoldsPerRoom;
 
     public BookingResponse createBooking(CreateBookingRequest request, Long userId, String userRole, Long travelAgentId) {
+        return createBooking(request, userId, userRole, travelAgentId, null);
+    }
+
+    public BookingResponse createBooking(CreateBookingRequest request, Long userId, String userRole, Long travelAgentId, String authorizationHeader) {
         log.info("Creating booking for user ID: {} with type: {}", userId, request.getBookingType());
 
         Long actualUserId = determineActualUserId(request, userId, userRole, travelAgentId);
+        if ("TRAVEL_AGENT".equals(userRole) && request.getClientId() != null) {
+            travelAgentClientAccessService.assertAgentCanAccessClient(request.getClientId(), authorizationHeader);
+        }
         Hotel bookedHotel = resolveBookedHotel(request);
         if (bookedHotel != null) {
             request.setHotelName(bookedHotel.getName());
@@ -74,6 +82,11 @@ public class BookingService {
                 .hotelName(bookedHotel != null ? bookedHotel.getName() : request.getHotelName())
                 .roomType(request.getRoomType())
                 .roomNumber(request.getRoomNumber())
+                .roomId(request.getRoomId())
+                .travelerFirstName(request.getTravelerFirstName())
+                .travelerLastName(request.getTravelerLastName())
+                .travelerEmail(request.getTravelerEmail())
+                .travelerPhone(request.getTravelerPhone())
                 .flightNumber(request.getFlightNumber())
                 .airline(request.getAirline())
                 .taxiPickupAddress(request.getTaxiPickupAddress())
@@ -279,22 +292,50 @@ public class BookingService {
     }
 
     public BookingResponse createBookingForClient(
-            com.booking.booking_service.dto.CreateBookingForClientRequest request, 
-            Long agentId, 
+            com.booking.booking_service.dto.CreateBookingForClientRequest request,
+            Long agentId,
             Long travelAgentId) {
+        return createBookingForClient(request, agentId, travelAgentId, null);
+    }
+
+    public BookingResponse createBookingForClient(
+            com.booking.booking_service.dto.CreateBookingForClientRequest request,
+            Long agentId,
+            Long travelAgentId,
+            String authorizationHeader) {
         log.info("Travel agent {} creating booking for client ID: {}", agentId, request.getClientUserId());
+
+        travelAgentClientAccessService.assertAgentCanAccessClient(request.getClientUserId(), authorizationHeader);
 
         Room room = roomRepository.findById(request.getRoomId())
                 .orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        if (!room.getIsAvailable()) {
+        if (room.getHotel() == null || !request.getHotelId().equals(room.getHotel().getId())) {
+            throw new IllegalArgumentException("Room does not belong to the selected hotel");
+        }
+        if (!Boolean.TRUE.equals(room.getIsAvailable())) {
             throw new IllegalArgumentException("Room is not available");
         }
+        if (!request.getCheckOutDate().isAfter(request.getCheckInDate())) {
+            throw new IllegalArgumentException("Check-out date must be after check-in date");
+        }
+        int guests = request.getNumberOfGuests() == null ? 1 : request.getNumberOfGuests();
+        if (room.getMaxOccupancy() != null && guests > room.getMaxOccupancy()) {
+            throw new IllegalArgumentException("Number of guests exceeds room capacity");
+        }
 
+        List<Booking> conflicts = bookingRepository.findConflictingHotelBookings(
+                room.getHotel().getName(), room.getRoomNumber(),
+                request.getCheckInDate().atStartOfDay(), request.getCheckOutDate().atStartOfDay());
+        if (!conflicts.isEmpty()) {
+            throw new IllegalArgumentException("Room is not available for the selected dates");
+        }
         validateHotelHoldLimit(room.getHotel().getName(), room.getRoomNumber(), request.getClientUserId());
 
         long nights = java.time.temporal.ChronoUnit.DAYS.between(request.getCheckInDate(), request.getCheckOutDate());
-        BigDecimal totalPrice = room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
+        BigDecimal totalPrice = room.getPricePerNight() == null
+                ? BigDecimal.ZERO
+                : room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
 
         Booking booking = Booking.builder()
                 .userId(request.getClientUserId())
@@ -308,11 +349,16 @@ public class BookingService {
                 .hotelName(room.getHotel().getName())
                 .roomType(room.getRoomType())
                 .roomNumber(room.getRoomNumber())
+                .roomId(room.getId())
+                .travelerFirstName(request.getTravelerFirstName())
+                .travelerLastName(request.getTravelerLastName())
+                .travelerEmail(request.getTravelerEmail())
+                .travelerPhone(request.getTravelerPhone())
                 .price(totalPrice)
                 .currency(room.getCurrency())
-                .passengerCount(request.getNumberOfGuests())
+                .passengerCount(guests)
                 .specialRequests(request.getSpecialRequests())
-                .travelAgentId(request.getBookedByAgentId() != null ? request.getBookedByAgentId() : travelAgentId)
+                .travelAgentId(travelAgentId != null ? travelAgentId : agentId)
                 .build();
 
         Booking savedBooking = bookingRepository.save(booking);
@@ -493,6 +539,11 @@ public class BookingService {
                 .hotelName(booking.getHotelName())
                 .roomType(booking.getRoomType())
                 .roomNumber(booking.getRoomNumber())
+                .roomId(booking.getRoomId())
+                .travelerFirstName(booking.getTravelerFirstName())
+                .travelerLastName(booking.getTravelerLastName())
+                .travelerEmail(booking.getTravelerEmail())
+                .travelerPhone(booking.getTravelerPhone())
                 .flightNumber(booking.getFlightNumber())
                 .airline(booking.getAirline())
                 .taxiPickupAddress(booking.getTaxiPickupAddress())

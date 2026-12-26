@@ -3,26 +3,26 @@ export type HotelStatus = "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED";
 export interface Hotel {
   id: number;
   name: string;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  description: string | null;
-  rating: number | null;
-  starRating: number | null;
-  amenities: string | null;
-  photos: string | null;
-  contactPhone: string | null;
-  contactEmail: string | null;
-  website: string | null;
-  checkInTime: string | null;
-  checkOutTime: string | null;
-  policies: string | null;
-  status: HotelStatus | null;
-  managerId: number | null;
-  reviewNotes: string | null;
-  isActive: boolean | null;
-  createdAt: string | null;
-  updatedAt: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  description?: string | null;
+  rating?: number | null;
+  starRating?: number | null;
+  amenities?: string | null;
+  photos?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  website?: string | null;
+  checkInTime?: string | null;
+  checkOutTime?: string | null;
+  policies?: string | null;
+  status?: HotelStatus | null;
+  managerId?: number | null;
+  reviewNotes?: string | null;
+  isActive?: boolean | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface HotelSearchResult {

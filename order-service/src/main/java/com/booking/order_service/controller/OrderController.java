@@ -46,10 +46,12 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> payBooking(
             @Valid @RequestBody PayBookingRequest request,
-            @RequestAttribute("userId") Long userId) {
+            @RequestAttribute("userId") Long userId,
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Processing payment for booking ID: {} by user: {}", request.getBookingId(), userId);
-        OrderResponse response = orderService.payBooking(request, userId);
+        OrderResponse response = orderService.payBooking(request, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
@@ -58,10 +60,11 @@ public class OrderController {
     public ResponseEntity<OrderResponse> getOrderById(
             @PathVariable Long id,
             @RequestAttribute("userId") Long userId,
-            @RequestAttribute("userRole") String userRole) {
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Getting order ID: {} for user: {}", id, userId);
-        OrderResponse response = orderService.getOrderById(id, userId, userRole);
+        OrderResponse response = orderService.getOrderById(id, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
@@ -70,20 +73,23 @@ public class OrderController {
     public ResponseEntity<OrderResponse> getOrderByBookingId(
             @PathVariable Long bookingId,
             @RequestAttribute("userId") Long userId,
-            @RequestAttribute("userRole") String userRole) {
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Getting order by booking ID: {} for user: {}", bookingId, userId);
-        OrderResponse response = orderService.getOrderByBookingId(bookingId, userId, userRole);
+        OrderResponse response = orderService.getOrderByBookingId(bookingId, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/my-orders")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<List<OrderResponse>> getMyOrders(
-            @RequestAttribute("userId") Long userId) {
+            @RequestAttribute("userId") Long userId,
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Getting orders for user ID: {}", userId);
-        List<OrderResponse> response = orderService.getUserOrders(userId);
+        List<OrderResponse> response = orderService.getMyOrders(userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
@@ -93,11 +99,12 @@ public class OrderController {
             @PathVariable Long id,
             @Valid @RequestBody PaymentRequest request,
             @RequestAttribute("userId") Long userId,
-            @RequestAttribute("userRole") String userRole) {
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Processing payment for order ID: {} by user: {}", id, userId);
         request.setOrderId(id);
-        PaymentResponse response = orderService.processPayment(request, userId, userRole);
+        PaymentResponse response = orderService.processPayment(request, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
@@ -107,11 +114,12 @@ public class OrderController {
             @PathVariable Long id,
             @Valid @RequestBody PaymentRequest request,
             @RequestAttribute("userId") Long userId,
-            @RequestAttribute("userRole") String userRole) {
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Processing payment asynchronously for order ID: {} by user: {}", id, userId);
         request.setOrderId(id);
-        PaymentResponse response = orderService.processPaymentAsync(request, userId, userRole);
+        PaymentResponse response = orderService.processPaymentAsync(request, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
@@ -120,10 +128,11 @@ public class OrderController {
     public ResponseEntity<PaymentResponse> processPaymentDirect(
             @Valid @RequestBody PaymentRequest request,
             @RequestAttribute("userId") Long userId,
-            @RequestAttribute("userRole") String userRole) {
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Processing payment for order ID: {} by user: {}", request.getOrderId(), userId);
-        PaymentResponse response = orderService.processPayment(request, userId, userRole);
+        PaymentResponse response = orderService.processPayment(request, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 

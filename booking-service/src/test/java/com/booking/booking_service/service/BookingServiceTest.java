@@ -43,6 +43,8 @@ class BookingServiceTest {
     private RoomRepository roomRepository;
     @Mock
     private KafkaProducerService kafkaProducerService;
+    @Mock
+    private TravelAgentClientAccessService travelAgentClientAccessService;
 
     @InjectMocks
     private BookingService bookingService;

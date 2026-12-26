@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -49,10 +50,10 @@ class BookingControllerTest {
 
     @Test
     void createBookingDelegatesToService() {
-        when(bookingService.createBooking(any(), eq(10L), eq("USER"), eq(null)))
+        when(bookingService.createBooking(any(), eq(10L), eq("USER"), eq(null), isNull()))
                 .thenReturn(response());
 
-        var result = controller.createBooking(request(), 10L, "USER", null);
+        var result = controller.createBooking(request(), 10L, "USER", null, null);
 
         assertThat(result.getStatusCode().value()).isEqualTo(200);
         assertThat(result.getBody().getId()).isEqualTo(1L);
@@ -60,13 +61,13 @@ class BookingControllerTest {
 
     @Test
     void createBookingWithAuthDelegates() {
-        when(bookingService.createBooking(any(), eq(10L), eq("USER"), eq(77L)))
+        when(bookingService.createBooking(any(), eq(10L), eq("USER"), eq(77L), isNull()))
                 .thenReturn(response());
 
-        var result = controller.createBookingWithAuth(request(), 10L, "USER", 77L);
+        var result = controller.createBookingWithAuth(request(), 10L, "USER", 77L, null);
 
         assertThat(result.getStatusCode().value()).isEqualTo(200);
-        verify(bookingService).createBooking(any(), eq(10L), eq("USER"), eq(77L));
+        verify(bookingService).createBooking(any(), eq(10L), eq("USER"), eq(77L), isNull());
     }
 
     @Test
@@ -161,11 +162,11 @@ class BookingControllerTest {
                 .checkOutDate(LocalDate.now().plusDays(3))
                 .clientUserId(42L)
                 .build();
-        when(bookingService.createBookingForClient(any(), eq(7L), eq(77L))).thenReturn(response());
+        when(bookingService.createBookingForClient(any(), eq(7L), eq(77L), isNull())).thenReturn(response());
 
-        var result = controller.createBookingForClient(req, 7L, 77L);
+        var result = controller.createBookingForClient(req, 7L, 77L, null);
 
         assertThat(result.getStatusCode().value()).isEqualTo(200);
-        verify(bookingService).createBookingForClient(req, 7L, 77L);
+        verify(bookingService).createBookingForClient(req, 7L, 77L, null);
     }
 }

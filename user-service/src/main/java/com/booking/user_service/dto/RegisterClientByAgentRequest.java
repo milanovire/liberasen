@@ -28,26 +28,7 @@ public class RegisterClientByAgentRequest {
     @NotBlank(message = "Phone number is required")
     private String phone;
     
-    @NotBlank(message = "Password is required")
-    private String password;
+    private String country;
     
     private Long travelAgentId;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
