@@ -6,6 +6,7 @@ import { hotelApi } from "../../../entities/hotel/api/hotelApi";
 import type { AdminUser } from "../../../entities/user/model/types";
 import type { Hotel } from "../../../entities/hotel/model/types";
 import { Spinner } from "../../../shared/ui/Spinner";
+import { Avatar } from "../../../shared/ui/Avatar";
 import iconDashboard from "../../../shared/images/dashboard.png";
 import iconUsers from "../../../shared/images/users.png";
 import iconHotels from "../../../shared/images/hotels.png";
@@ -16,6 +17,7 @@ import iconAnalytics from "../../../shared/images/analytics.png";
 import iconAudit from "../../../shared/images/audit.png";
 import iconBack from "../../../shared/images/back.png";
 import iconSearch from "../../../shared/images/search.png";
+import iconLogout from "../../../shared/images/logout.png";
 import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import "./AdminLayout.scss";
 
@@ -198,6 +200,25 @@ export const AdminLayout = () => {
           ))}
         </nav>
         <div className="admin__sidebar-footer">
+          {user && (
+            <Link to="/profile" className="admin__sidebar-profile">
+              <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
+              <span className="admin__sidebar-profile-info">
+                <strong>
+                  {user.firstName} {user.lastName}
+                </strong>
+                <span>{user.email}</span>
+              </span>
+            </Link>
+          )}
+          <button
+            type="button"
+            className="admin__nav-link admin__nav-link--button"
+            onClick={onLogout}
+          >
+            <img className="admin__nav-icon" src={iconLogout} alt="" />
+            Log out
+          </button>
           <Link to="/" className="admin__nav-link">
             <img className="admin__nav-icon" src={iconBack} alt="" />
             Back to site
@@ -220,15 +241,6 @@ export const AdminLayout = () => {
             <img className="admin__burger-icon" src={hamburgerIcon} alt="" />
           </button>
           <GlobalSearch />
-          <div className="admin__user">
-            <div className="admin__user-info">
-              <strong>{user?.firstName} {user?.lastName}</strong>
-              <span>{user?.email}</span>
-            </div>
-            <button type="button" className="admin__logout" onClick={onLogout}>
-              Logout
-            </button>
-          </div>
         </header>
         <main className="admin__content">
           <Outlet />

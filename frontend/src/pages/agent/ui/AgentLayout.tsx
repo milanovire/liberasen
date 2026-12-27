@@ -14,6 +14,7 @@ import { Modal } from "../../../shared/ui/Modal";
 import { formatDateTime } from "../../../shared/lib/format";
 import iconBack from "../../../shared/images/back.png";
 import iconBell from "../../../shared/images/bell.png";
+import iconLogout from "../../../shared/images/logout.png";
 import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import { AGENT_SECTIONS } from "../model/sections";
 import { useQuickAccess } from "../model/useQuickAccess";
@@ -45,11 +46,15 @@ const NotificationBell = ({ userId }: { userId: number }) => {
   }, [load]);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
+    const onClick = (e: MouseEvent | PointerEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("pointerdown", onClick);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("pointerdown", onClick);
+    };
   }, []);
 
   const markRead = async (n: AppNotification) => {
@@ -77,21 +82,25 @@ const NotificationBell = ({ userId }: { userId: number }) => {
       {open && (
         <div className="agent-bell__dropdown">
           <div className="agent-bell__title">Notifications</div>
-          {items.length === 0 && (
+          {items.length === 0 ? (
             <div className="agent-bell__empty">No notifications yet.</div>
+          ) : (
+            <ul className="agent-bell__list">
+              {items.map((n) => (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    className={`agent-bell__item ${n.read ? "" : "agent-bell__item--unread"}`}
+                    onClick={() => void markRead(n)}
+                  >
+                    <strong>{n.subject ?? n.type ?? "Notification"}</strong>
+                    {n.content && <span>{n.content}</span>}
+                    <small>{formatDateTime(n.createdAt)}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-          {items.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              className={`agent-bell__item ${n.read ? "" : "agent-bell__item--unread"}`}
-              onClick={() => void markRead(n)}
-            >
-              <strong>{n.subject ?? n.type ?? "Notification"}</strong>
-              {n.content && <span>{n.content}</span>}
-              <small>{formatDateTime(n.createdAt)}</small>
-            </button>
-          ))}
         </div>
       )}
     </div>
@@ -320,6 +329,21 @@ export const AgentLayout = () => {
         </nav>
 
         <div className="agent__sidebar-footer">
+          {user && (
+            <Link to="/agent/settings" className="agent__sidebar-profile">
+              <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
+              <span className="agent__sidebar-profile-info">
+                <strong>
+                  {user.firstName} {user.lastName}
+                </strong>
+                <span>{user.email}</span>
+              </span>
+            </Link>
+          )}
+          <button type="button" className="agent__nav-link" onClick={onLogout}>
+            <img className="agent__nav-icon" src={iconLogout} alt="" />
+            <span className="agent__nav-label">Log out</span>
+          </button>
           <Link to="/" className="agent__nav-link">
             <img className="agent__nav-icon" src={iconBack} alt="" />
             <span className="agent__nav-label">Back to site</span>
@@ -346,18 +370,6 @@ export const AgentLayout = () => {
           </div>
           <div className="agent__topbar-actions">
             {user && <NotificationBell userId={user.id} />}
-            <div className="agent__user">
-              <Avatar userId={user?.id} size={36} />
-              <div className="agent__user-info">
-                <strong>
-                  {user?.firstName} {user?.lastName}
-                </strong>
-                <span>{user?.email}</span>
-              </div>
-            </div>
-            <button type="button" className="agent__logout" onClick={onLogout}>
-              Logout
-            </button>
           </div>
         </header>
         <main className="agent__content">
