@@ -10,6 +10,7 @@ import iconUsers from "../../../shared/images/users.png";
 import iconAnalytics from "../../../shared/images/analytics.png";
 import iconBack from "../../../shared/images/back.png";
 import iconAvatar from "../../../shared/images/avatar.png";
+import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 
 const navItems = [
   { to: "/manager", label: "Dashboard", end: true, icon: iconDashboard },
@@ -81,7 +82,7 @@ export const ManagerLayout = () => {
             aria-label="Toggle menu"
             onClick={() => setSidebarOpen((v) => !v)}
           >
-            <span /><span /><span />
+            <img className="admin__burger-icon" src={hamburgerIcon} alt="" />
           </button>
           <div className="admin-search" style={{ flex: 1 }} />
           <div className="admin__user">

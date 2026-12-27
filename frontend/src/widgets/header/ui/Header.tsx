@@ -4,6 +4,7 @@ import { useAuth } from "../../../features/auth/model/AuthContext";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { NotificationBell } from "./NotificationBell";
 import logoutIcon from "../../../shared/images/logout.png";
+import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import "./Header.scss";
 
 const navigation = [
@@ -100,9 +101,7 @@ export const Header = () => {
           aria-label="Toggle menu"
           onClick={() => setMenuOpen((v) => !v)}
         >
-          <span />
-          <span />
-          <span />
+          <img className="header__burger-icon" src={hamburgerIcon} alt="" />
         </button>
       </div>
     </header>

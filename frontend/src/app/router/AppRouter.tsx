@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "../../features/auth/model/AuthContext";
 import { RequireAuth, RequireAdmin, RequireManager, RequireAgent, GuestOnly } from "./RequireAuth";
 import { HomePage } from "../../pages/home/ui/HomePage";
@@ -39,6 +39,7 @@ import { AgentAnalyticsPage } from "../../pages/agent/ui/pages/AnalyticsPage";
 import { AgentSettingsPage } from "../../pages/agent/ui/pages/SettingsPage";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 
 const NotFoundPage = () => (
   <main className="page" style={{ padding: "120px 24px" }}>
@@ -54,8 +55,19 @@ const NotFoundPage = () => (
   </main>
 );
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+};
+
 export const AppRouter = () => (
   <BrowserRouter>
+    <ScrollToTop />
     <AuthProvider>
       <Routes>
         <Route path="/" element={<HomePage />} />

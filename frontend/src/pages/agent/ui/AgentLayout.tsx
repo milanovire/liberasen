@@ -14,6 +14,7 @@ import { Modal } from "../../../shared/ui/Modal";
 import { formatDateTime } from "../../../shared/lib/format";
 import iconBack from "../../../shared/images/back.png";
 import iconBell from "../../../shared/images/bell.png";
+import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import { AGENT_SECTIONS } from "../model/sections";
 import { useQuickAccess } from "../model/useQuickAccess";
 import "./AgentLayout.scss";
@@ -338,7 +339,7 @@ export const AgentLayout = () => {
             aria-label="Toggle menu"
             onClick={() => setSidebarOpen((v) => !v)}
           >
-            <span /><span /><span />
+            <img className="agent__burger-icon" src={hamburgerIcon} alt="" />
           </button>
           <div className="agent__topbar-title">
             {activeSection?.label ?? "Travel Agent Panel"}

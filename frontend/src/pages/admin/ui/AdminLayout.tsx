@@ -16,6 +16,7 @@ import iconAnalytics from "../../../shared/images/analytics.png";
 import iconAudit from "../../../shared/images/audit.png";
 import iconBack from "../../../shared/images/back.png";
 import iconSearch from "../../../shared/images/search.png";
+import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import "./AdminLayout.scss";
 
 const navItems = [
@@ -216,7 +217,7 @@ export const AdminLayout = () => {
             aria-label="Toggle menu"
             onClick={() => setSidebarOpen((v) => !v)}
           >
-            <span /><span /><span />
+            <img className="admin__burger-icon" src={hamburgerIcon} alt="" />
           </button>
           <GlobalSearch />
           <div className="admin__user">
