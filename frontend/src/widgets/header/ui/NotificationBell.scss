@@ -122,3 +122,15 @@
     color: var(--color-text-light);
   }
 }
+
+@media (max-width: 640px) {
+  .notif-bell__dropdown {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(360px, calc(100vw - 32px));
+    max-height: calc(100dvh - 120px);
+  }
+}

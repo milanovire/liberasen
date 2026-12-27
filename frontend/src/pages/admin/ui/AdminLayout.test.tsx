@@ -82,7 +82,7 @@ describe("AdminLayout", () => {
 
   it("logout calls auth logout and navigates home", () => {
     renderLayout();
-    fireEvent.click(screen.getByRole("button", { name: "Logout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(logoutMock).toHaveBeenCalled();
     expect(screen.getByText("Home page")).toBeInTheDocument();
   });

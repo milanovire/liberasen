@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthContext";
+import { Avatar } from "../../../shared/ui/Avatar";
 import "../../admin/ui/AdminLayout.scss";
 import iconDashboard from "../../../shared/images/dashboard.png";
 import iconHotels from "../../../shared/images/hotels.png";
@@ -10,6 +11,8 @@ import iconUsers from "../../../shared/images/users.png";
 import iconAnalytics from "../../../shared/images/analytics.png";
 import iconBack from "../../../shared/images/back.png";
 import iconAvatar from "../../../shared/images/avatar.png";
+import iconLogout from "../../../shared/images/logout.png";
+import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 
 const navItems = [
   { to: "/manager", label: "Dashboard", end: true, icon: iconDashboard },
@@ -62,6 +65,25 @@ export const ManagerLayout = () => {
           ))}
         </nav>
         <div className="admin__sidebar-footer">
+          {user && (
+            <Link to="/manager/settings" className="admin__sidebar-profile">
+              <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
+              <span className="admin__sidebar-profile-info">
+                <strong>
+                  {user.firstName} {user.lastName}
+                </strong>
+                <span>{user.email}</span>
+              </span>
+            </Link>
+          )}
+          <button
+            type="button"
+            className="admin__nav-link admin__nav-link--button"
+            onClick={onLogout}
+          >
+            <img className="admin__nav-icon" src={iconLogout} alt="" />
+            Log out
+          </button>
           <Link to="/" className="admin__nav-link">
             <img className="admin__nav-icon" src={iconBack} alt="" />
             Back to site
@@ -81,18 +103,9 @@ export const ManagerLayout = () => {
             aria-label="Toggle menu"
             onClick={() => setSidebarOpen((v) => !v)}
           >
-            <span /><span /><span />
+            <img className="admin__burger-icon" src={hamburgerIcon} alt="" />
           </button>
           <div className="admin-search" style={{ flex: 1 }} />
-          <div className="admin__user">
-            <div className="admin__user-info">
-              <strong>{user?.firstName} {user?.lastName}</strong>
-              <span>{user?.email}</span>
-            </div>
-            <button type="button" className="admin__logout" onClick={onLogout}>
-              Logout
-            </button>
-          </div>
         </header>
         <main className="admin__content">
           <Outlet />
