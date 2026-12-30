@@ -109,6 +109,9 @@ describe("BookingsPage", () => {
     expect(screen.getByText("Payment: COMPLETED")).toBeInTheDocument();
     const grandCard = screen.getByText("Grand").closest("article")!;
     fireEvent.click(within(grandCard).getByRole("button", { name: "Pay" }));
+
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Pay \$200/ }));
     await waitFor(() =>
       expect(payMock).toHaveBeenCalledWith({ bookingId: 1, paymentMethod: "CARD" }),
     );

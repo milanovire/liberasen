@@ -37,6 +37,13 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/internal/{id}")
+    public ResponseEntity<UserResponse> getUserInternal(@PathVariable Long id) {
+        log.info("Internal user lookup for ID: {}", id);
+        UserResponse response = userService.getUserById(id);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {

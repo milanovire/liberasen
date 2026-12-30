@@ -17,6 +17,7 @@ public class RoomResponse {
     private String roomType;
     private String description;
     private BigDecimal pricePerNight;
+    private String currency;
     private int maxOccupancy;
     private String amenities;
     private boolean available;

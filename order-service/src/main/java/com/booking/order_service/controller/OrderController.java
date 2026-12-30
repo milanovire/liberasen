@@ -24,10 +24,12 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'TRAVEL_AGENT')")
     public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody CreateOrderRequest request,
-            @RequestAttribute("userId") Long userId) {
+            @RequestAttribute("userId") Long userId,
+            @RequestAttribute("userRole") String userRole,
+            @RequestAttribute(value = "travelAgentId", required = false) Long travelAgentId) {
         
         log.info("Creating order request for user ID: {}", userId);
-        OrderResponse response = orderService.createOrder(request, userId);
+        OrderResponse response = orderService.createOrder(request, userId, userRole, travelAgentId);
         return ResponseEntity.ok(response);
     }
 
