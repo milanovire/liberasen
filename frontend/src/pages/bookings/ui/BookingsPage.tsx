@@ -8,6 +8,7 @@ import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { Booking, BookingStatus } from "../../../entities/booking/model/types";
 import type { Order } from "../../../entities/order/model/types";
 import { BookingCard } from "../../../entities/booking/ui/BookingCard";
+import { PaymentModal } from "../../../features/payment/ui/PaymentModal";
 import { SectionHeading } from "../../../shared/ui/SectionHeading";
 import { Button } from "../../../shared/ui/Button";
 import { Badge } from "../../../shared/ui/Badge";
@@ -37,7 +38,7 @@ export const BookingsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [cancellingId, setCancellingId] = useState<number | null>(null);
-  const [payingId, setPayingId] = useState<number | null>(null);
+  const [payBooking, setPayBooking] = useState<Booking | null>(null);
   const [confirmCancel, setConfirmCancel] = useState<Booking | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -80,17 +81,8 @@ export const BookingsPage = () => {
     }
   };
 
-  const doPay = async (booking: Booking) => {
-    setPayingId(booking.id);
-    setActionError(null);
-    try {
-      await orderApiClient.payBooking({ bookingId: booking.id, paymentMethod: "CARD" });
-      await load();
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setPayingId(null);
-    }
+  const doPay = async () => {
+    await load();
   };
 
   if (user?.role === "ADMIN") {
@@ -171,8 +163,10 @@ export const BookingsPage = () => {
                           {booking.status === "RESERVED" && !order && (
                             <Button
                               size="sm"
-                              loading={payingId === booking.id}
-                              onClick={() => void doPay(booking)}
+                              onClick={() => {
+                                setActionError(null);
+                                setPayBooking(booking);
+                              }}
                             >
                               Pay
                             </Button>
@@ -228,6 +222,13 @@ export const BookingsPage = () => {
           </div>
         )}
       </Modal>
+
+      <PaymentModal
+        open={payBooking !== null}
+        onClose={() => setPayBooking(null)}
+        booking={payBooking}
+        onPaid={() => void doPay()}
+      />
     </>
   );
 };

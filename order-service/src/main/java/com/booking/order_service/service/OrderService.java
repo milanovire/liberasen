@@ -39,14 +39,27 @@ public class OrderService {
     private final HotelService hotelService;
     
     @Qualifier("interServiceRestTemplate")
-    private final RestTemplate restTemplate;
+    private final RestTemplate interServiceRestTemplate;
     private final ObjectMapper objectMapper;
 
     @Value("${booking.service.url}")
     private String bookingServiceUrl;
 
-    public OrderResponse createOrder(CreateOrderRequest request, Long userId) {
+    @Value("${user.service.url}")
+    private String userServiceUrl;
+
+    public OrderResponse createOrder(CreateOrderRequest request, Long userId, String userRole, Long travelAgentId) {
         log.info("Creating order for user ID: {} with booking ID: {}", userId, request.getBookingId());
+
+        BookingResponse bookingInfo = getBookingInfo(request.getBookingId());
+        if (bookingInfo == null) {
+            throw new IllegalArgumentException("Booking not found with ID: " + request.getBookingId());
+        }
+        authorizeBookingPayment(bookingInfo, userId, userRole, travelAgentId);
+
+        if (bookingInfo.getPrice() == null) {
+            throw new IllegalArgumentException("Booking price is not available for booking ID: " + request.getBookingId());
+        }
 
         if (orderRepository.findByBookingId(request.getBookingId()).isPresent()) {
             throw new IllegalArgumentException("Order already exists for booking ID: " + request.getBookingId());
@@ -54,9 +67,10 @@ public class OrderService {
 
         Order order = Order.builder()
                 .bookingId(request.getBookingId())
-                .userId(userId)
-                .amount(request.getAmount())
-                .currency(request.getCurrency())
+                .userId(bookingInfo.getUserId())
+                .travelAgentId(bookingInfo.getTravelAgentId())
+                .amount(bookingInfo.getPrice())
+                .currency(bookingInfo.getCurrency() != null ? bookingInfo.getCurrency() : request.getCurrency())
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentMethod(request.getPaymentMethod())
                 .build();
@@ -64,7 +78,7 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
         log.info("Order created successfully with ID: {}", savedOrder.getId());
 
-        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, userId);
+        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, savedOrder.getUserId());
         kafkaProducerService.sendPaymentCreatedEvent(paymentEvent);
 
         return mapToOrderResponse(savedOrder);
@@ -95,13 +109,11 @@ public class OrderService {
         
         log.info("Calculated check-in date: {}, check-out date: {}", checkInDate, checkOutDate);
 
-        if (!hotelValidationService.validateRoomAvailability(
-                request.getHotelId(), request.getRoomId(), 
-                checkInDate, checkOutDate)) {
-            throw new IllegalArgumentException("Room is not available for the selected dates");
-        }
+        String currency = roomInfo.getCurrency() != null ? roomInfo.getCurrency() : request.getCurrency();
 
-        Long bookingId = generateHotelBookingId(request.getHotelId(), request.getRoomId());
+        BookingResponse bookingInfo = createHotelBooking(request, roomInfo, totalAmount, currency, checkInDate, checkOutDate);
+        Long bookingId = bookingInfo.getId();
+        log.info("Created booking ID: {} in booking service for hotel order", bookingId);
 
         if (orderRepository.findByBookingId(bookingId).isPresent()) {
             throw new IllegalArgumentException("Order already exists for this hotel booking");
@@ -109,9 +121,10 @@ public class OrderService {
 
         Order order = Order.builder()
                 .bookingId(bookingId)
-                .userId(userId)
+                .userId(bookingInfo.getUserId() != null ? bookingInfo.getUserId() : userId)
+                .travelAgentId(bookingInfo.getTravelAgentId())
                 .amount(totalAmount)
-                .currency(request.getCurrency())
+                .currency(currency)
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentMethod(request.getPaymentMethod())
                 .build();
@@ -119,10 +132,45 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
         log.info("Hotel order created successfully with ID: {}", savedOrder.getId());
 
-        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, userId);
+        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, savedOrder.getUserId());
         kafkaProducerService.sendPaymentCreatedEvent(paymentEvent);
 
         return mapToOrderResponse(savedOrder);
+    }
+
+    private BookingResponse createHotelBooking(CreateHotelOrderRequest request, RoomResponse roomInfo,
+                                               BigDecimal totalAmount, String currency,
+                                               LocalDateTime checkInDate, LocalDateTime checkOutDate) {
+        CreateBookingRequest bookingRequest = CreateBookingRequest.builder()
+                .bookingType("HOTEL")
+                .hotelId(request.getHotelId())
+                .roomId(request.getRoomId())
+                .roomType(roomInfo.getRoomType())
+                .roomNumber(roomInfo.getRoomNumber())
+                .checkInDate(checkInDate)
+                .checkOutDate(checkOutDate)
+                .price(totalAmount)
+                .currency(currency)
+                .passengerCount(1)
+                .build();
+
+        String url = bookingServiceUrl + "/api/bookings";
+        try {
+            log.info("Creating hotel booking in booking service: {}", url);
+            ResponseEntity<BookingResponse> response = interServiceRestTemplate.postForEntity(url, bookingRequest, BookingResponse.class);
+
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                return response.getBody();
+            }
+            throw new IllegalStateException("Booking service returned " + response.getStatusCode());
+        } catch (HttpStatusCodeException e) {
+            String message = extractErrorMessage(e);
+            log.error("Failed to create booking in booking service: {} - {}", e.getStatusCode(), message);
+            throw new IllegalArgumentException(message);
+        } catch (ResourceAccessException e) {
+            log.error("Connection error creating booking in booking service: {}", e.getMessage());
+            throw new RuntimeException("Cannot connect to booking service. Please check if booking-service is running on " + bookingServiceUrl);
+        }
     }
 
     public OrderResponse payBooking(PayBookingRequest request, Long userId, String userRole, Long travelAgentId) {
@@ -132,7 +180,16 @@ public class OrderService {
         if (bookingInfo == null) {
             throw new IllegalArgumentException("Booking not found with ID: " + request.getBookingId());
         }
+        if (bookingInfo.getStatus() != null
+                && ("PAID".equals(bookingInfo.getStatus())
+                    || "COMPLETED".equals(bookingInfo.getStatus())
+                    || "CANCELLED".equals(bookingInfo.getStatus()))) {
+            throw new IllegalArgumentException("Booking cannot be paid: status is " + bookingInfo.getStatus());
+        }
         authorizeBookingPayment(bookingInfo, userId, userRole, travelAgentId);
+        if (bookingInfo.getPrice() == null) {
+            throw new IllegalArgumentException("Booking price is not available for booking ID: " + request.getBookingId());
+        }
         if (orderRepository.findByBookingId(request.getBookingId()).isPresent()) {
             throw new IllegalArgumentException("Order already exists for booking ID: " + request.getBookingId());
         }
@@ -142,7 +199,7 @@ public class OrderService {
                 .userId(bookingInfo.getUserId())
                 .travelAgentId(bookingInfo.getTravelAgentId())
                 .amount(bookingInfo.getPrice())
-                .currency(bookingInfo.getCurrency())
+                .currency(bookingInfo.getCurrency() != null ? bookingInfo.getCurrency() : "USD")
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentMethod(request.getPaymentMethod())
                 .build();
@@ -201,7 +258,7 @@ public class OrderService {
             log.info("Fetching booking info for ID: {} from URL: {}", bookingId, bookingServiceUrl + "/api/bookings/internal/" + bookingId);
 
             String url = bookingServiceUrl + "/api/bookings/internal/" + bookingId;
-            ResponseEntity<BookingResponse> response = restTemplate.getForEntity(url, BookingResponse.class);
+            ResponseEntity<BookingResponse> response = interServiceRestTemplate.getForEntity(url, BookingResponse.class);
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 log.info("Successfully fetched booking info for ID: {}", bookingId);
@@ -212,6 +269,14 @@ public class OrderService {
         } catch (org.springframework.web.client.HttpClientErrorException.NotFound e) {
             log.warn("Booking {} not found in booking service", bookingId);
             return null;
+        } catch (org.springframework.web.client.HttpClientErrorException.BadRequest e) {
+            String message = extractErrorMessage(e);
+            if (message != null && message.toLowerCase().contains("not found")) {
+                log.warn("Booking {} not found in booking service", bookingId);
+                return null;
+            }
+            log.error("Booking service error for ID {}: {} - {}", bookingId, e.getStatusCode(), message);
+            throw new IllegalArgumentException(message);
         } catch (HttpStatusCodeException e) {
             String message = extractErrorMessage(e);
             log.error("Booking service error for ID {}: {} - {}", bookingId, e.getStatusCode(), message);
@@ -365,7 +430,7 @@ public class OrderService {
             
             Order savedOrder = orderRepository.save(order);
 
-            PaymentEvent paymentEvent = createPaymentEvent(savedOrder, userId);
+            PaymentEvent paymentEvent = createPaymentEvent(savedOrder, savedOrder.getUserId());
             if (result.isSuccess()) {
                 kafkaProducerService.sendPaymentCompletedEvent(paymentEvent);
             } else {
@@ -439,7 +504,7 @@ public class OrderService {
                         
                         Order savedOrder = orderRepository.save(orderToUpdate);
 
-                        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, userId);
+                        PaymentEvent paymentEvent = createPaymentEvent(savedOrder, savedOrder.getUserId());
                         if (result.isSuccess()) {
                             kafkaProducerService.sendPaymentCompletedEvent(paymentEvent);
                         } else {
@@ -487,10 +552,6 @@ public class OrderService {
         return "PAY_" + UUID.randomUUID().toString().replace("-", "").toUpperCase();
     }
 
-    private Long generateHotelBookingId(Long hotelId, Long roomId) {
-        return Long.parseLong(hotelId.toString() + roomId.toString() + System.currentTimeMillis() % 10000);
-    }
-
     private PaymentEvent createPaymentEvent(Order order, Long userId) {
         PaymentEvent.PaymentEventBuilder builder = PaymentEvent.builder()
                 .orderId(order.getId())
@@ -506,54 +567,24 @@ public class OrderService {
                 .failureReason(order.getFailureReason())
                 .eventTimestamp(LocalDateTime.now());
         try {
-            String userServiceUrl = "http://localhost:8081";
-            String url = userServiceUrl + "/api/users/" + userId;
-            
-            log.info("Attempting to retrieve user details from user-service: {}", url);
-            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
-            
+            String url = userServiceUrl + "/api/users/internal/" + userId;
+
+            log.info("Retrieving user details from user-service: {}", url);
+            ResponseEntity<Map> response = interServiceRestTemplate.getForEntity(url, Map.class);
+
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 Map<String, Object> userData = response.getBody();
-                String email = (String) userData.get("email");
-                String firstName = (String) userData.get("firstName");
-                String lastName = (String) userData.get("lastName");
-                
-                if (email != null && !email.trim().isEmpty()) {
-                    builder.userEmail(email);
-                } else {
-                    log.warn("User email is null or empty for userId: {}", userId);
-                    builder.userEmail("user" + userId + "@booking.com");
-                }
-                
-                if (firstName != null && !firstName.trim().isEmpty()) {
-                    builder.userFirstName(firstName);
-                } else {
-                    log.warn("User firstName is null or empty for userId: {}", userId);
-                    builder.userFirstName("User");
-                }
-                
-                if (lastName != null && !lastName.trim().isEmpty()) {
-                    builder.userLastName(lastName);
-                } else {
-                    log.warn("User lastName is null or empty for userId: {}", userId);
-                    builder.userLastName("" + userId);
-                }
-                
-                log.info("Successfully retrieved user details for PaymentEvent: email={}, firstName={}, lastName={}", 
-                        email, firstName, lastName);
+                builder.userEmail((String) userData.get("email"))
+                        .userFirstName((String) userData.get("firstName"))
+                        .userLastName((String) userData.get("lastName"));
+                log.info("Retrieved user details for PaymentEvent: userId={}", userId);
             } else {
                 log.warn("Could not retrieve user details for userId: {} - response status: {}", userId, response.getStatusCode());
-                builder.userEmail("user" + userId + "@booking.com");
-                builder.userFirstName("User");
-                builder.userLastName("" + userId);
             }
         } catch (Exception e) {
-            log.error("Failed to retrieve user details for userId: {}: {}", userId, e.getMessage(), e);
-            builder.userEmail("user" + userId + "@booking.com");
-            builder.userFirstName("User");
-            builder.userLastName("" + userId);
+            log.error("Failed to retrieve user details for userId: {}: {}", userId, e.getMessage());
         }
-        
+
         return builder.build();
     }
 

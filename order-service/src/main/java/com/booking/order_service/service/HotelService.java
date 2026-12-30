@@ -23,7 +23,7 @@ import java.util.Map;
 public class HotelService {
 
     @Qualifier("interServiceRestTemplate")
-    private final RestTemplate restTemplate;
+    private final RestTemplate interServiceRestTemplate;
 
     @Value("${booking.service.url:http://localhost:8082}")
     private String bookingServiceUrl;
@@ -33,7 +33,7 @@ public class HotelService {
             log.info("Fetching all hotels from booking service");
 
             String url = bookingServiceUrl + "/api/hotels/public";
-            ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(
+            ResponseEntity<List<Map<String, Object>>> response = interServiceRestTemplate.exchange(
                 url, 
                 HttpMethod.GET, 
                 null, 
@@ -60,7 +60,7 @@ public class HotelService {
             log.info("Fetching hotel by ID: {}", hotelId);
 
             String url = bookingServiceUrl + "/api/hotels/public/" + hotelId;
-            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+            ResponseEntity<Map> response = interServiceRestTemplate.getForEntity(url, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 return mapToHotelResponse(response.getBody());
@@ -80,7 +80,7 @@ public class HotelService {
             log.info("Fetching rooms for hotel ID: {}", hotelId);
 
             String url = bookingServiceUrl + "/api/hotels/public/" + hotelId + "/rooms";
-            ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(
+            ResponseEntity<List<Map<String, Object>>> response = interServiceRestTemplate.exchange(
                 url, 
                 HttpMethod.GET, 
                 null, 
@@ -107,7 +107,7 @@ public class HotelService {
             log.info("Fetching room {} for hotel {}", roomId, hotelId);
 
             String url = bookingServiceUrl + "/api/hotels/public/" + hotelId + "/rooms";
-            ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(
+            ResponseEntity<List<Map<String, Object>>> response = interServiceRestTemplate.exchange(
                 url, 
                 HttpMethod.GET, 
                 null, 
@@ -148,7 +148,7 @@ public class HotelService {
             .country(getStringValue(hotelData, "country"))
             .rating(getBigDecimalValue(hotelData, "rating"))
             .imageUrl(getStringValue(hotelData, "imageUrl"))
-            .available(getBooleanValue(hotelData, "available", true))
+            .available(getBooleanValue(hotelData, "isActive", getBooleanValue(hotelData, "available", true)))
             .build();
     }
 
@@ -159,9 +159,10 @@ public class HotelService {
             .roomType(getStringValue(roomData, "roomType"))
             .description(getStringValue(roomData, "description"))
             .pricePerNight(getBigDecimalValue(roomData, "pricePerNight"))
+            .currency(getStringValue(roomData, "currency"))
             .maxOccupancy(getIntValue(roomData, "maxOccupancy"))
             .amenities(getStringValue(roomData, "amenities"))
-            .available(getBooleanValue(roomData, "available", true))
+            .available(getBooleanValue(roomData, "isAvailable", getBooleanValue(roomData, "available", true)))
             .imageUrl(getStringValue(roomData, "imageUrl"))
             .build();
     }
@@ -213,7 +214,7 @@ public class HotelService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             
             HttpEntity<CreateHotelRequest> entity = new HttpEntity<>(request, headers);
-            ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+            ResponseEntity<Map> response = interServiceRestTemplate.postForEntity(url, entity, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 log.info("Hotel created successfully: {}", request.getName());
@@ -239,7 +240,7 @@ public class HotelService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             
             HttpEntity<CreateRoomRequest> entity = new HttpEntity<>(request, headers);
-            ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+            ResponseEntity<Map> response = interServiceRestTemplate.postForEntity(url, entity, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 log.info("Room created successfully: {} for hotel {}", request.getRoomNumber(), hotelId);
@@ -265,7 +266,7 @@ public class HotelService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             
             HttpEntity<CreateHotelRequest> entity = new HttpEntity<>(request, headers);
-            ResponseEntity<Map> response = restTemplate.exchange(
+            ResponseEntity<Map> response = interServiceRestTemplate.exchange(
                 url, HttpMethod.PUT, entity, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
@@ -292,7 +293,7 @@ public class HotelService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             
             HttpEntity<CreateRoomRequest> entity = new HttpEntity<>(request, headers);
-            ResponseEntity<Map> response = restTemplate.exchange(
+            ResponseEntity<Map> response = interServiceRestTemplate.exchange(
                 url, HttpMethod.PUT, entity, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
@@ -314,7 +315,7 @@ public class HotelService {
             log.info("Deleting hotel: {}", hotelId);
             
             String url = bookingServiceUrl + "/api/hotels/" + hotelId;
-            restTemplate.delete(url);
+            interServiceRestTemplate.delete(url);
             
             log.info("Hotel deleted successfully: {}", hotelId);
             
@@ -329,7 +330,7 @@ public class HotelService {
             log.info("Deleting room {} for hotel {}", roomId, hotelId);
             
             String url = bookingServiceUrl + "/api/hotels/" + hotelId + "/rooms/" + roomId;
-            restTemplate.delete(url);
+            interServiceRestTemplate.delete(url);
             
             log.info("Room deleted successfully: {} for hotel {}", roomId, hotelId);
             

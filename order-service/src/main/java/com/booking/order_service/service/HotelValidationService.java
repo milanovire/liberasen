@@ -19,7 +19,7 @@ import java.util.Map;
 public class HotelValidationService {
 
     @Qualifier("interServiceRestTemplate")
-    private final RestTemplate restTemplate;
+    private final RestTemplate interServiceRestTemplate;
 
     @Value("${booking.service.url:http://localhost:8082}")
     private String bookingServiceUrl;
@@ -29,7 +29,7 @@ public class HotelValidationService {
             log.info("Validating hotel existence for ID: {}", hotelId);
 
             String url = bookingServiceUrl + "/api/hotels/public/" + hotelId;
-            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+            ResponseEntity<Map> response = interServiceRestTemplate.getForEntity(url, Map.class);
             
             if (response.getStatusCode().is2xxSuccessful()) {
                 log.info("Hotel with ID {} exists and is valid", hotelId);
@@ -53,7 +53,7 @@ public class HotelValidationService {
             log.info("Validating room existence for hotel ID: {} and room ID: {}", hotelId, roomId);
 
             String url = bookingServiceUrl + "/api/hotels/public/" + hotelId + "/rooms";
-            ResponseEntity<List> response = restTemplate.getForEntity(url, List.class);
+            ResponseEntity<List> response = interServiceRestTemplate.getForEntity(url, List.class);
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 List<Map<String, Object>> rooms = response.getBody();
@@ -81,13 +81,6 @@ public class HotelValidationService {
         }
     }
 
-    public boolean validateRoomAvailability(Long hotelId, Long roomId, java.time.LocalDateTime checkInDate, java.time.LocalDateTime checkOutDate) {
-        log.info("Validating room availability for hotel ID: {}, room ID: {}, check-in: {}, check-out: {}", 
-                hotelId, roomId, checkInDate, checkOutDate);
-
-        log.warn("Room availability check temporarily disabled - assuming room is available");
-        return true;
-    }
 }
 
 
