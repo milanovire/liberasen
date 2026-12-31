@@ -128,7 +128,7 @@ public class NotificationService {
         log.info("Sending email asynchronously for notification ID: {}", notification.getId());
         
         try {
-            boolean emailSent = emailService.sendEmail(
+            boolean emailSent = emailService.sendStyledEmail(
                 notification.getUserEmail(),
                 notification.getSubject(),
                 notification.getContent()

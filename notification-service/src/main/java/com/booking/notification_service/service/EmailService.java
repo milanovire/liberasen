@@ -9,6 +9,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.core.io.ClassPathResource;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
@@ -50,6 +51,48 @@ public class EmailService {
         }
     }
 
+    public boolean sendStyledEmail(String to, String subject, String content) {
+        String html = """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            </head>
+            <body style="margin:0;padding:32px 16px;background-color:#f4f8ff;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#172b50;line-height:1.6;">
+                <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #dce8f8;box-shadow:0 10px 35px rgba(73,115,177,0.10);">
+                    <div style="background:linear-gradient(135deg,#c7f16a 0%,#ffffff 35%,#a9c9f2 65%,#6197df 100%);padding:36px 32px 30px;text-align:center;">
+                        <img src="cid:liberasen-logo" alt="Liberasen" width="160" style="display:block;width:160px;height:auto;margin:0 auto 14px;">
+                        <div style="font-size:20px;font-weight:800;color:#172b50;">%s</div>
+                        <div style="font-size:13px;color:#3d5a80;margin-top:6px;">Liberasen</div>
+                    </div>
+                    <div style="padding:32px;">
+                        <div style="background:#f8fbff;border:1px solid #dce8f8;padding:24px;font-size:15px;color:#33475f;white-space:pre-line;">%s</div>
+                    </div>
+                    <div style="background:#f8fbff;border-top:1px solid #dce8f8;padding:24px 32px;text-align:center;">
+                        <img src="cid:liberasen-logo" alt="Liberasen" width="110" style="display:inline-block;width:110px;height:auto;margin-bottom:10px;">
+                        <p style="margin:6px 0;font-size:13px;color:#64748b;">%s</p>
+                        <p style="margin:10px 0 0;font-size:12px;color:#94a3b8;">This email was sent automatically, please do not reply to it.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            """.formatted(escapeHtml(subject), escapeHtml(content), escapeHtml(companyName));
+
+        return sendHtmlEmail(to, subject, html);
+    }
+
+    private static String escapeHtml(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
+    }
+
     public boolean sendHtmlEmail(String to, String subject, String htmlContent) {
         try {
             log.info("Sending HTML email to: {} with subject: {}", to, subject);
@@ -61,6 +104,7 @@ public class EmailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
+            helper.addInline("liberasen-logo", new ClassPathResource("images/liberasen-logo.png"));
             
             mailSender.send(message);
             
