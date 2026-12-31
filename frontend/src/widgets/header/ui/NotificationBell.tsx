@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { notificationApiClient } from "../../../entities/notification/api/notificationApi";
 import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { AppNotification } from "../../../entities/notification/model/types";
@@ -40,6 +41,7 @@ const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) 
 
 export const NotificationBell = () => {
   const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [open, setOpen] = useState(false);
@@ -60,6 +62,7 @@ export const NotificationBell = () => {
         .slice(0, MAX_ITEMS),
       );
     } catch {
+      // keep the last known state when the API is unreachable
     }
   }, [user]);
 
@@ -127,6 +130,12 @@ export const NotificationBell = () => {
 
   const closeDetails = () => setDetails(null);
 
+  const goToOrder = (n: AppNotification) => {
+    void markRead(n);
+    setOpen(false);
+    navigate("/bookings");
+  };
+
   return (
     <>
       <div className="notif-bell" ref={containerRef}>
@@ -174,6 +183,13 @@ export const NotificationBell = () => {
                         </button>
                         {hasOrder && (
                           <div className="notif-bell__item-actions">
+                            <button
+                              type="button"
+                              className="notif-bell__item-action notif-bell__item-action--primary"
+                              onClick={() => goToOrder(n)}
+                            >
+                              View order
+                            </button>
                             <button
                               type="button"
                               className="notif-bell__item-action"

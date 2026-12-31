@@ -109,6 +109,7 @@
 
   &__item-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 0 18px 12px;
   }
@@ -123,6 +124,10 @@
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     transition: var(--transition-fast);
+
+    &--primary {
+      background: var(--color-accent);
+    }
 
     &:hover {
       opacity: 0.85;
