@@ -6,6 +6,7 @@ import { Badge } from "../../../shared/ui/Badge";
 import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { Booking } from "../../../entities/booking/model/types";
 import type { Order } from "../../../entities/order/model/types";
+import { notifyBookingsChanged } from "../../../entities/booking/model/bookingEvents";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatPrice } from "../../../shared/lib/format";
 import "./PaymentModal.scss";
@@ -55,6 +56,7 @@ export const PaymentModal = ({ open, onClose, booking, onPaid }: PaymentModalPro
         paymentMethod: "CARD",
       });
       setResult(order);
+      notifyBookingsChanged();
       onPaid();
     } catch (err) {
       setError(errorMessage(err));

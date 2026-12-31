@@ -117,6 +117,21 @@ describe("BookingsPage", () => {
     );
   });
 
+  it("shows active statuses first and cancelled last in All view", async () => {
+    getBookingsMock.mockResolvedValue([
+      mkBooking({ id: 3, status: "CANCELLED", hotelName: "Old" }),
+      mkBooking({ id: 2, status: "CONFIRMED", hotelName: "Beach" }),
+      mkBooking({ id: 1, status: "RESERVED", hotelName: "Grand" }),
+    ]);
+    renderPage();
+    await waitFor(() => screen.getByText("Grand"));
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent("Grand");
+    expect(cards[1]).toHaveTextContent("Beach");
+    expect(cards[2]).toHaveTextContent("Old");
+  });
+
   it("cancels a booking via confirmation modal", async () => {
     renderPage();
     await waitFor(() => screen.getByText("Grand"));
@@ -126,7 +141,9 @@ describe("BookingsPage", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Yes, cancel" }));
     await waitFor(() => expect(cancelMock).toHaveBeenCalledWith(1));
-    await waitFor(() => expect(getBookingsMock).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(getBookingsMock.mock.calls.length).toBeGreaterThanOrEqual(2),
+    );
   });
 
   it("keeps booking when modal dismissed", async () => {

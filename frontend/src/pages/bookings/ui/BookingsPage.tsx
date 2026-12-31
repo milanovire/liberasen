@@ -9,6 +9,7 @@ import type { Booking, BookingStatus } from "../../../entities/booking/model/typ
 import type { Order } from "../../../entities/order/model/types";
 import { BookingCard } from "../../../entities/booking/ui/BookingCard";
 import { PaymentModal } from "../../../features/payment/ui/PaymentModal";
+import { BOOKINGS_CHANGED_EVENT } from "../../../entities/booking/model/bookingEvents";
 import { SectionHeading } from "../../../shared/ui/SectionHeading";
 import { Button } from "../../../shared/ui/Button";
 import { Badge } from "../../../shared/ui/Badge";
@@ -28,6 +29,19 @@ const FILTERS: StatusFilter[] = [
   "COMPLETED",
   "CANCELLED",
 ];
+
+const STATUS_ORDER: BookingStatus[] = [
+  "RESERVED",
+  "CONFIRMED",
+  "PAID",
+  "COMPLETED",
+  "CANCELLED",
+];
+
+const statusRank = (status: BookingStatus) => {
+  const index = STATUS_ORDER.indexOf(status);
+  return index === -1 ? STATUS_ORDER.length : index;
+};
 
 const cancellable = (s: BookingStatus) => s === "RESERVED" || s === "PAID";
 
@@ -58,11 +72,14 @@ export const BookingsPage = () => {
 
   useEffect(() => {
     void load();
+    const onBookingsChanged = () => void load();
+    window.addEventListener(BOOKINGS_CHANGED_EVENT, onBookingsChanged);
+    return () => window.removeEventListener(BOOKINGS_CHANGED_EVENT, onBookingsChanged);
   }, [load]);
 
-  const filtered = (bookings ?? []).filter(
-    (b) => filter === "ALL" || b.status === filter,
-  );
+  const filtered = (bookings ?? [])
+    .filter((b) => filter === "ALL" || b.status === filter)
+    .sort((a, b) => statusRank(a.status) - statusRank(b.status));
 
   const orderByBooking = new Map(orders.map((o) => [o.bookingId, o]));
 
@@ -73,6 +90,7 @@ export const BookingsPage = () => {
     try {
       await bookingApiClient.cancelBooking(confirmCancel.id);
       setConfirmCancel(null);
+      window.dispatchEvent(new Event(BOOKINGS_CHANGED_EVENT));
       await load();
     } catch (err) {
       setActionError(errorMessage(err));

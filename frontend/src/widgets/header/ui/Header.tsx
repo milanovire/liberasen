@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthContext";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { NotificationBell } from "./NotificationBell";
+import { MyBookingsLink } from "./MyBookingsLink";
 import logoutIcon from "../../../shared/images/logout.png";
 import hamburgerIcon from "../../../shared/icons/hamburger_menu.png";
 import "./Header.scss";
@@ -79,9 +80,7 @@ export const Header = () => {
                 <Avatar userId={user.id} size={40} cacheKey={user.updatedAt ?? undefined} />
               </Link>
               {user.role !== "ADMIN" && user.role !== "MANAGER" && (
-                <Link to="/bookings" className="header__user-link" onClick={closeMenu}>
-                  My Bookings
-                </Link>
+                <MyBookingsLink className="header__user-link" onClick={closeMenu} />
               )}
               {user.role === "ADMIN" && (
                 <Link to="/admin" className="header__user-link" onClick={closeMenu}>
@@ -173,9 +172,7 @@ export const Header = () => {
             </Link>
             <div className="header__drawer-links">
               {user.role !== "ADMIN" && user.role !== "MANAGER" && (
-                <Link to="/bookings" className="header__drawer-action" onClick={closeMenu}>
-                  My Bookings
-                </Link>
+                <MyBookingsLink className="header__drawer-action" onClick={closeMenu} />
               )}
               {user.role === "ADMIN" && (
                 <Link to="/admin" className="header__drawer-action" onClick={closeMenu}>
