@@ -11,6 +11,7 @@ import { RegisterPage } from "../../pages/register/ui/RegisterPage";
 import { ForgotPasswordPage } from "../../pages/forgot-password/ui/ForgotPasswordPage";
 import { ProfilePage } from "../../pages/profile/ui/ProfilePage";
 import { BookingsPage } from "../../pages/bookings/ui/BookingsPage";
+import { NotificationsPage } from "../../pages/notifications/ui/NotificationsPage";
 import { AdminLayout } from "../../pages/admin/ui/AdminLayout";
 import { AdminDashboardPage } from "../../pages/admin/ui/pages/DashboardPage";
 import { AdminUsersPage } from "../../pages/admin/ui/pages/UsersPage";
@@ -112,6 +113,14 @@ export const AppRouter = () => (
           element={
             <RequireAuth>
               <BookingsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <RequireAuth>
+              <NotificationsPage />
             </RequireAuth>
           }
         />

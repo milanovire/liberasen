@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { notificationApiClient } from "../../../entities/notification/api/notificationApi";
 import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { AppNotification } from "../../../entities/notification/model/types";
+import { NOTIFICATIONS_CHANGED_EVENT, notifyNotificationsChanged } from "../../../entities/notification/model/notificationEvents";
 import type { Order } from "../../../entities/order/model/types";
 import { useAuth } from "../../../features/auth/model/AuthContext";
 import { formatDate, formatDateTime, formatPrice } from "../../../shared/lib/format";
@@ -62,7 +63,6 @@ export const NotificationBell = () => {
         .slice(0, MAX_ITEMS),
       );
     } catch {
-      // keep the last known state when the API is unreachable
     }
   }, [user]);
 
@@ -70,7 +70,15 @@ export const NotificationBell = () => {
     if (!isAuthenticated || !user) return;
     void refresh();
     const timer = setInterval(() => void refresh(), POLL_INTERVAL_MS);
-    return () => clearInterval(timer);
+    const onNotificationsChanged = () => {
+      void refresh();
+      setTimeout(() => void refresh(), 6000);
+    };
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onNotificationsChanged);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onNotificationsChanged);
+    };
   }, [isAuthenticated, user, refresh]);
 
   useEffect(() => {
@@ -101,6 +109,7 @@ export const NotificationBell = () => {
     setUnread((c) => Math.max(0, c - 1));
     try {
       await notificationApiClient.markAsRead(n.id);
+      notifyNotificationsChanged();
     } catch {
       void refresh();
     }
@@ -188,7 +197,7 @@ export const NotificationBell = () => {
                               className="notif-bell__item-action notif-bell__item-action--primary"
                               onClick={() => goToOrder(n)}
                             >
-                              View order
+                              View orders
                             </button>
                             <button
                               type="button"
@@ -212,6 +221,16 @@ export const NotificationBell = () => {
                 })}
               </ul>
             )}
+            <button
+              type="button"
+              className="notif-bell__view-all"
+              onClick={() => {
+                setOpen(false);
+                navigate("/notifications");
+              }}
+            >
+              View all notifications
+            </button>
           </div>
         )}
       </div>

@@ -153,7 +153,7 @@ describe("NotificationBell", () => {
     expect(markReadMock).toHaveBeenCalledWith("p1");
   });
 
-  it("navigates to bookings page on 'View order'", async () => {
+  it("navigates to bookings page on 'View orders'", async () => {
     byUserMock.mockResolvedValue([
       notif({ id: "p1", type: "PAYMENT_COMPLETED", subject: "Order #7 — Payment successful", bookingId: "7" }),
     ]);
@@ -162,7 +162,7 @@ describe("NotificationBell", () => {
     await waitFor(() => screen.getByText("1"));
     fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
 
-    fireEvent.click(await screen.findByText("View order"));
+    fireEvent.click(await screen.findByText("View orders"));
     expect(await screen.findByText("BOOKINGS PAGE")).toBeInTheDocument();
     expect(markReadMock).toHaveBeenCalledWith("p1");
   });

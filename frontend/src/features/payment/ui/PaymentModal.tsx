@@ -7,6 +7,7 @@ import { orderApiClient } from "../../../entities/order/api/orderApi";
 import type { Booking } from "../../../entities/booking/model/types";
 import type { Order } from "../../../entities/order/model/types";
 import { notifyBookingsChanged } from "../../../entities/booking/model/bookingEvents";
+import { notifyNotificationsChanged } from "../../../entities/notification/model/notificationEvents";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatPrice } from "../../../shared/lib/format";
 import "./PaymentModal.scss";
@@ -57,6 +58,7 @@ export const PaymentModal = ({ open, onClose, booking, onPaid }: PaymentModalPro
       });
       setResult(order);
       notifyBookingsChanged();
+      notifyNotificationsChanged();
       onPaid();
     } catch (err) {
       setError(errorMessage(err));
