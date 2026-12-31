@@ -142,6 +142,10 @@
   }
 
   &__user-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     padding: 10px 16px;
     border-radius: var(--radius-full);
     font-size: 14px;
@@ -152,6 +156,24 @@
     &:hover {
       background: var(--color-surface-secondary);
     }
+  }
+
+  &__nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-full);
+    background: #e2604f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px var(--color-surface);
   }
 
   &__logout {
@@ -370,7 +392,10 @@
     }
 
     &-action {
-      display: block;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       padding: 10px 14px;
       border-radius: var(--radius-md);
       color: var(--color-accent-dark);

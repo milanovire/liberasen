@@ -10,6 +10,9 @@ export const orderApiClient = {
   getOrderByBookingId: (bookingId: number) =>
     orderApi.get<Order>(`/api/orders/booking/${bookingId}`).then((r) => r.data),
 
+  getOrderById: (orderId: number) =>
+    orderApi.get<Order>(`/api/orders/${orderId}`).then((r) => r.data),
+
   payBooking: (payload: PayBookingPayload) =>
     orderApi.post<Order>("/api/orders/pay-booking", payload).then((r) => r.data),
 

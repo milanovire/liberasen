@@ -3,7 +3,9 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { NotificationBell } from "./ui/NotificationBell";
 import { notificationApiClient } from "../../entities/notification/api/notificationApi";
+import { orderApiClient } from "../../entities/order/api/orderApi";
 import type { AppNotification } from "../../entities/notification/model/types";
+import type { Order } from "../../entities/order/model/types";
 
 const authState = vi.hoisted(() => ({
   user: { id: 5, email: "u@x.com", firstName: "U", lastName: "S", role: "USER", travelAgentId: null } as null | object,
@@ -22,9 +24,14 @@ vi.mock("../../entities/notification/api/notificationApi", () => ({
   },
 }));
 
+vi.mock("../../entities/order/api/orderApi", () => ({
+  orderApiClient: { getOrderById: vi.fn() },
+}));
+
 const unreadMock = vi.mocked(notificationApiClient.getUnreadCount);
 const byUserMock = vi.mocked(notificationApiClient.getByUser);
 const markReadMock = vi.mocked(notificationApiClient.markAsRead);
+const getOrderMock = vi.mocked(orderApiClient.getOrderById);
 
 const notif = (over: Partial<AppNotification>): AppNotification => ({
   id: "n1",
@@ -65,6 +72,12 @@ describe("NotificationBell", () => {
     unreadMock.mockResolvedValue(12);
     byUserMock.mockResolvedValue([notif({ id: "n1", subject: "First", createdAt: "2024-01-01" }), notif({ id: "n2", subject: "Second", createdAt: "2024-02-01", read: true })]);
     markReadMock.mockResolvedValue(undefined as never);
+    getOrderMock.mockResolvedValue({
+      id: 7, bookingId: 3, userId: 5, amount: 200, currency: "USD",
+      paymentStatus: "COMPLETED", paymentMethod: "CARD", transactionId: "TXN-1",
+      paymentReference: "PAY-1", paymentDate: "2024-05-01T12:00:00Z",
+      failureReason: null, createdAt: null, updatedAt: null,
+    } as Order);
   });
 
   it("renders nothing when logged out", () => {
@@ -116,6 +129,34 @@ describe("NotificationBell", () => {
       expect(screen.queryByText("No notifications yet")).not.toBeInTheDocument(),
     );
     expect(screen.queryByText("First")).not.toBeInTheDocument();
+  });
+
+  it("shows payment/order detail actions for payment notifications", async () => {
+    byUserMock.mockResolvedValue([
+      notif({ id: "p1", type: "PAYMENT_COMPLETED", subject: "Payment Successful - Order #7", bookingId: "7" }),
+      notif({ id: "b1", type: "BOOKING", subject: "Booking created", bookingId: "9" }),
+    ]);
+    unreadMock.mockResolvedValue(12);
+    renderBell();
+    await waitFor(() => screen.getByText("9+"));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+
+    expect(await screen.findByText("Payment details")).toBeInTheDocument();
+    expect(screen.getByText("Order details")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Payment details"));
+    await waitFor(() => expect(getOrderMock).toHaveBeenCalledWith(7));
+    expect(await screen.findByText("TXN-1")).toBeInTheDocument();
+    expect(markReadMock).toHaveBeenCalledWith("p1");
+  });
+
+  it("does not show detail actions for non-payment notifications", async () => {
+    renderBell();
+    await waitFor(() => screen.getByText("9+"));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+    await screen.findByText("First");
+    expect(screen.queryByText("Payment details")).not.toBeInTheDocument();
+    expect(screen.queryByText("Order details")).not.toBeInTheDocument();
   });
 
   it("tolerates api errors", async () => {
