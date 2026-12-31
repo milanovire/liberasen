@@ -80,8 +80,8 @@ public class PaymentEventConsumer {
             if (paymentEvent.getUserEmail() == null || paymentEvent.getUserEmail().trim().isEmpty()) {
                 log.warn("User email is null or empty for order ID: {}, skipping email notification", paymentEvent.getOrderId());
 
-                String subject = "Payment Successful - Order #" + paymentEvent.getOrderId();
-                String content = buildPaymentCompletedEmailContent(paymentEvent);
+                String subject = "Order #" + paymentEvent.getOrderId() + " — Payment successful";
+                String content = buildOrderPlacedNotificationContent(paymentEvent);
                 
                 notificationService.saveNotificationOnly(
                     paymentEvent.getUserId(),
@@ -108,8 +108,8 @@ public class PaymentEventConsumer {
                 log.error("Failed to send booking confirmation email for order ID: {}", paymentEvent.getOrderId());
             }
 
-            String subject = "Payment Successful - Order #" + paymentEvent.getOrderId();
-            String content = buildPaymentCompletedEmailContent(paymentEvent);
+            String subject = "Order #" + paymentEvent.getOrderId() + " — Payment successful";
+            String content = buildOrderPlacedNotificationContent(paymentEvent);
 
             try {
                 notificationService.saveNotificationOnly(
@@ -175,25 +175,13 @@ public class PaymentEventConsumer {
     }
 
 
-    private String buildPaymentCompletedEmailContent(PaymentEvent paymentEvent) {
+    private String buildOrderPlacedNotificationContent(PaymentEvent paymentEvent) {
         StringBuilder content = new StringBuilder();
-        content.append("Dear ").append(paymentEvent.getUserFirstName()).append(" ").append(paymentEvent.getUserLastName()).append(",\n\n");
-        content.append("Great news! Your payment has been processed successfully.\n\n");
-        
-        content.append("Payment Details:\n");
-        content.append("- Order ID: ").append(paymentEvent.getOrderId()).append("\n");
-        content.append("- Booking ID: ").append(paymentEvent.getBookingId()).append("\n");
-        content.append("- Amount: ").append(paymentEvent.getAmount()).append(" ").append(paymentEvent.getCurrency()).append("\n");
-        content.append("- Payment Method: ").append(paymentEvent.getPaymentMethod()).append("\n");
-        content.append("- Transaction ID: ").append(paymentEvent.getTransactionId()).append("\n");
-        content.append("- Payment Reference: ").append(paymentEvent.getPaymentReference()).append("\n");
-        content.append("- Payment Date: ").append(paymentEvent.getPaymentDate()).append("\n");
-        content.append("- Status: ").append(paymentEvent.getPaymentStatusString()).append("\n\n");
-        
-        content.append("Your booking is now fully paid and confirmed. Please keep this receipt for your records.\n\n");
-        content.append("Best regards,\n");
-        content.append("Booking Platform Team");
-        
+        content.append("Your order #").append(paymentEvent.getOrderId()).append(" has been placed successfully.\n\n");
+        content.append("Payment of ").append(paymentEvent.getAmount()).append(" ")
+                .append(paymentEvent.getCurrency() != null ? paymentEvent.getCurrency() : "")
+                .append(" was completed.\n\n");
+        content.append("Open My Bookings to view your order details.");
         return content.toString();
     }
 

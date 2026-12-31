@@ -128,7 +128,7 @@ public class NotificationService {
         log.info("Sending email asynchronously for notification ID: {}", notification.getId());
         
         try {
-            boolean emailSent = emailService.sendEmail(
+            boolean emailSent = emailService.sendStyledEmail(
                 notification.getUserEmail(),
                 notification.getSubject(),
                 notification.getContent()
@@ -180,7 +180,7 @@ public class NotificationService {
     public List<NotificationResponse> getNotificationsByStatus(NotificationStatus status) {
         log.info("Getting notifications by status: {}", status);
         
-        Iterable<Notification> notifications = notificationRepository.findByStatus(status.name());
+        Iterable<Notification> notifications = notificationRepository.findByStatus(status);
         return StreamSupport.stream(notifications.spliterator(), false)
                 .map(this::mapToNotificationResponse)
                 .collect(Collectors.toList());
@@ -223,7 +223,7 @@ public class NotificationService {
     public void retryFailedNotifications() {
         log.info("Retrying failed notifications");
         
-        Iterable<Notification> failedNotifications = notificationRepository.findByStatus(NotificationStatus.RETRYING.name());
+        Iterable<Notification> failedNotifications = notificationRepository.findByStatus(NotificationStatus.RETRYING);
         
         for (Notification notification : failedNotifications) {
             if (notification.getScheduledFor() != null && 

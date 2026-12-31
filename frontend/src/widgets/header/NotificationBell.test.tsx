@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { NotificationBell } from "./ui/NotificationBell";
 import { notificationApiClient } from "../../entities/notification/api/notificationApi";
 import { orderApiClient } from "../../entities/order/api/orderApi";
@@ -59,8 +59,11 @@ const notif = (over: Partial<AppNotification>): AppNotification => ({
 
 const renderBell = () =>
   render(
-    <MemoryRouter>
-      <NotificationBell />
+    <MemoryRouter initialEntries={["/"]}>
+      <Routes>
+        <Route path="/" element={<NotificationBell />} />
+        <Route path="/bookings" element={<div>BOOKINGS PAGE</div>} />
+      </Routes>
     </MemoryRouter>,
   );
 
@@ -147,6 +150,20 @@ describe("NotificationBell", () => {
     fireEvent.click(screen.getByText("Payment details"));
     await waitFor(() => expect(getOrderMock).toHaveBeenCalledWith(7));
     expect(await screen.findByText("TXN-1")).toBeInTheDocument();
+    expect(markReadMock).toHaveBeenCalledWith("p1");
+  });
+
+  it("navigates to bookings page on 'View orders'", async () => {
+    byUserMock.mockResolvedValue([
+      notif({ id: "p1", type: "PAYMENT_COMPLETED", subject: "Order #7 — Payment successful", bookingId: "7" }),
+    ]);
+    unreadMock.mockResolvedValue(1);
+    renderBell();
+    await waitFor(() => screen.getByText("1"));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+
+    fireEvent.click(await screen.findByText("View orders"));
+    expect(await screen.findByText("BOOKINGS PAGE")).toBeInTheDocument();
     expect(markReadMock).toHaveBeenCalledWith("p1");
   });
 

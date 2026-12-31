@@ -9,6 +9,7 @@ import type { Hotel, Room } from "../../../entities/hotel/model/types";
 import { HotelMap } from "../../../entities/hotel/ui/HotelMap";
 import type { Booking } from "../../../entities/booking/model/types";
 import { notifyBookingsChanged } from "../../../entities/booking/model/bookingEvents";
+import { notifyNotificationsChanged } from "../../../entities/notification/model/notificationEvents";
 import { errorMessage } from "../../../shared/lib/error";
 import { formatPrice, toApiDateTime, toLocalDateTimeInput } from "../../../shared/lib/format";
 import "./BookingModal.scss";
@@ -89,6 +90,7 @@ export const BookingModal = ({ open, onClose, hotel, room }: BookingModalProps) 
 
       setResult(booking);
       notifyBookingsChanged();
+      notifyNotificationsChanged();
     } catch (err) {
       setError(errorMessage(err));
     } finally {

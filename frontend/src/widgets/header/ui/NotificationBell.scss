@@ -109,6 +109,7 @@
 
   &__item-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 0 18px 12px;
   }
@@ -123,6 +124,10 @@
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     transition: var(--transition-fast);
+
+    &--primary {
+      background: var(--color-accent);
+    }
 
     &:hover {
       opacity: 0.85;
@@ -142,6 +147,25 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  &__view-all {
+    display: block;
+    width: 100%;
+    padding: 12px 18px;
+    border: none;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-accent-dark);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-fast);
+
+    &:hover {
+      background: var(--color-primary);
+    }
   }
 
   &__item-time {

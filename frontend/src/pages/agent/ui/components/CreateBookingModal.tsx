@@ -4,6 +4,7 @@ import { hotelApi } from "../../../../entities/hotel/api/hotelApi";
 import type { Hotel, Room } from "../../../../entities/hotel/model/types";
 import type { Booking } from "../../../../entities/booking/model/types";
 import { notifyBookingsChanged } from "../../../../entities/booking/model/bookingEvents";
+import { notifyNotificationsChanged } from "../../../../entities/notification/model/notificationEvents";
 import type { AdminUser } from "../../../../entities/user/model/types";
 import { RegisterClientModal } from "./RegisterClientModal";
 
@@ -156,6 +157,7 @@ export const CreateBookingModal = ({ open, onClose, clients, initialClientId, in
       });
       setResult(booking);
       notifyBookingsChanged();
+      notifyNotificationsChanged();
       onCreated?.(booking);
     } catch (err) {
       setError(errorMessage(err));

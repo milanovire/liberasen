@@ -11,7 +11,7 @@ public interface NotificationRepository extends CrudRepository<Notification, Str
     
     List<Notification> findByUserId(Long userId);
     
-    List<Notification> findByStatus(String status);
+    List<Notification> findByStatus(com.booking.notification_service.entity.NotificationStatus status);
     
     List<Notification> findByType(String type);
     

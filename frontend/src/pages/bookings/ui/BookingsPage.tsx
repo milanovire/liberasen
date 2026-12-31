@@ -10,6 +10,7 @@ import type { Order } from "../../../entities/order/model/types";
 import { BookingCard } from "../../../entities/booking/ui/BookingCard";
 import { PaymentModal } from "../../../features/payment/ui/PaymentModal";
 import { BOOKINGS_CHANGED_EVENT } from "../../../entities/booking/model/bookingEvents";
+import { notifyNotificationsChanged } from "../../../entities/notification/model/notificationEvents";
 import { SectionHeading } from "../../../shared/ui/SectionHeading";
 import { Button } from "../../../shared/ui/Button";
 import { Badge } from "../../../shared/ui/Badge";
@@ -91,6 +92,7 @@ export const BookingsPage = () => {
       await bookingApiClient.cancelBooking(confirmCancel.id);
       setConfirmCancel(null);
       window.dispatchEvent(new Event(BOOKINGS_CHANGED_EVENT));
+      notifyNotificationsChanged();
       await load();
     } catch (err) {
       setActionError(errorMessage(err));
