@@ -126,7 +126,7 @@ class HotelServiceTest {
                 .hotelName("Grand Hotel").roomNumber("101")
                 .holdExpiresAt(LocalDateTime.now().plusMinutes(10))
                 .build();
-        when(bookingRepository.findActiveHotelHoldsByHotel("Grand Hotel", LocalDateTime.now()))
+        when(bookingRepository.findActiveHotelHoldsByHotel(any(), any()))
                 .thenReturn(List.of(hold));
 
         List<RoomResponse> rooms = hotelService.getHotelRooms(5L);
@@ -182,13 +182,14 @@ class HotelServiceTest {
     void getAllHotelsAdmin() {
         when(hotelRepository.findAll(any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(hotel(1L, "H"))));
-        assertThat(hotelService.getAllHotelsAdmin(PageRequest.of(0, 10)).getContent()).hasSize(1);
+        assertThat(hotelService.getAllHotelsAdmin(PageRequest.of(0, 10), 1L, "ADMIN").getContent()).hasSize(1);
     }
 
     @Test
     void getAllHotelRoomsAdmin() {
+        when(hotelRepository.findById(5L)).thenReturn(Optional.of(hotel(5L, "H")));
         when(roomRepository.findByHotelId(5L)).thenReturn(List.of(room(1L, 5L, "101")));
-        assertThat(hotelService.getAllHotelRoomsAdmin(5L)).hasSize(1);
+        assertThat(hotelService.getAllHotelRoomsAdmin(5L, 1L, "ADMIN")).hasSize(1);
     }
 
     @Test
@@ -197,7 +198,7 @@ class HotelServiceTest {
         when(hotelRepository.save(any(Hotel.class))).thenReturn(saved);
 
         HotelResponse response = hotelService.createHotel(CreateHotelRequest.builder()
-                .name("New Hotel").address("a").city("c").country("France").build());
+                .name("New Hotel").address("a").city("c").country("France").build(), 1L, "ADMIN");
 
         assertThat(response.getId()).isEqualTo(1L);
         verify(hotelIndexingService).indexHotel(saved);
@@ -210,7 +211,7 @@ class HotelServiceTest {
         when(hotelRepository.save(any(Hotel.class))).thenAnswer(inv -> inv.getArgument(0));
 
         HotelResponse response = hotelService.updateHotel(1L, UpdateHotelRequest.builder()
-                .name("New Name").city("Lyon").isActive(false).build());
+                .name("New Name").city("Lyon").isActive(false).build(), 1L, "ADMIN");
 
         assertThat(response.getName()).isEqualTo("New Name");
         assertThat(response.getCity()).isEqualTo("Lyon");
@@ -221,7 +222,7 @@ class HotelServiceTest {
     @Test
     void updateHotelNotFound() {
         when(hotelRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> hotelService.updateHotel(99L, UpdateHotelRequest.builder().build()))
+        assertThatThrownBy(() -> hotelService.updateHotel(99L, UpdateHotelRequest.builder().build(), 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -229,7 +230,7 @@ class HotelServiceTest {
     void deleteHotel() {
         Hotel h = hotel(1L, "H");
         when(hotelRepository.findById(1L)).thenReturn(Optional.of(h));
-        hotelService.deleteHotel(1L);
+        hotelService.deleteHotel(1L, 1L, "ADMIN");
         verify(hotelRepository).delete(h);
         verify(hotelIndexingService).removeHotel(1L);
     }
@@ -237,7 +238,7 @@ class HotelServiceTest {
     @Test
     void deleteHotelNotFound() {
         when(hotelRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> hotelService.deleteHotel(99L))
+        assertThatThrownBy(() -> hotelService.deleteHotel(99L, 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -251,7 +252,7 @@ class HotelServiceTest {
 
         RoomResponse response = hotelService.createRoom(CreateRoomRequest.builder()
                 .hotelId(5L).roomType("Suite").roomNumber("101")
-                .pricePerNight(BigDecimal.TEN).maxOccupancy(2).build());
+                .pricePerNight(BigDecimal.TEN).maxOccupancy(2).build(), 1L, "ADMIN");
 
         assertThat(response.getId()).isEqualTo(1L);
     }
@@ -260,7 +261,7 @@ class HotelServiceTest {
     void createRoomHotelNotFound() {
         when(hotelRepository.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> hotelService.createRoom(CreateRoomRequest.builder()
-                .hotelId(99L).roomNumber("1").build()))
+                .hotelId(99L).roomNumber("1").build(), 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Hotel not found");
     }
@@ -274,7 +275,7 @@ class HotelServiceTest {
 
         assertThatThrownBy(() -> hotelService.createRoom(CreateRoomRequest.builder()
                 .hotelId(5L).roomType("Suite").roomNumber("101")
-                .pricePerNight(BigDecimal.TEN).maxOccupancy(2).build()))
+                .pricePerNight(BigDecimal.TEN).maxOccupancy(2).build(), 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already exists");
     }
@@ -287,7 +288,7 @@ class HotelServiceTest {
         when(roomRepository.save(any(Room.class))).thenAnswer(inv -> inv.getArgument(0));
 
         RoomResponse response = hotelService.updateRoom(1L, UpdateRoomRequest.builder()
-                .roomNumber("202").pricePerNight(BigDecimal.valueOf(150)).build());
+                .roomNumber("202").pricePerNight(BigDecimal.valueOf(150)).build(), 1L, "ADMIN");
 
         assertThat(response.getRoomNumber()).isEqualTo("202");
         assertThat(response.getPricePerNight()).isEqualByComparingTo(BigDecimal.valueOf(150));
@@ -296,7 +297,7 @@ class HotelServiceTest {
     @Test
     void updateRoomNotFound() {
         when(roomRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> hotelService.updateRoom(99L, UpdateRoomRequest.builder().build()))
+        assertThatThrownBy(() -> hotelService.updateRoom(99L, UpdateRoomRequest.builder().build(), 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Room not found");
     }
@@ -308,7 +309,7 @@ class HotelServiceTest {
         when(roomRepository.findById(1L)).thenReturn(Optional.of(r));
         when(roomRepository.findByHotelIdAndRoomNumber(5L, "202")).thenReturn(Optional.of(other));
 
-        assertThatThrownBy(() -> hotelService.updateRoom(1L, UpdateRoomRequest.builder().roomNumber("202").build()))
+        assertThatThrownBy(() -> hotelService.updateRoom(1L, UpdateRoomRequest.builder().roomNumber("202").build(), 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already exists");
     }
@@ -317,14 +318,14 @@ class HotelServiceTest {
     void deleteRoom() {
         Room r = room(1L, 5L, "101");
         when(roomRepository.findById(1L)).thenReturn(Optional.of(r));
-        hotelService.deleteRoom(1L);
+        hotelService.deleteRoom(1L, 1L, "ADMIN");
         verify(roomRepository).delete(r);
     }
 
     @Test
     void deleteRoomNotFound() {
         when(roomRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> hotelService.deleteRoom(99L))
+        assertThatThrownBy(() -> hotelService.deleteRoom(99L, 1L, "ADMIN"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
