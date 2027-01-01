@@ -121,14 +121,15 @@ class BookingControllerTest {
 
     @Test
     void getAllBookingsDelegates() {
-        when(bookingService.getAllBookings()).thenReturn(List.of(response()));
-        assertThat(controller.getAllBookings().getBody()).hasSize(1);
+        when(bookingService.getAllBookings(1L, "ADMIN")).thenReturn(List.of(response()));
+        assertThat(controller.getAllBookings(1L, "ADMIN").getBody()).hasSize(1);
     }
 
     @Test
     void getBookingCountByStatusDelegates() {
-        when(bookingService.getBookingCountByStatus(BookingStatus.PAID)).thenReturn(7L);
-        assertThat(controller.getBookingCountByStatus(BookingStatus.PAID).getBody()).isEqualTo(7L);
+        when(bookingService.getBookingCountByStatus(BookingStatus.PAID, 1L, "ADMIN")).thenReturn(7L);
+        assertThat(controller.getBookingCountByStatus(BookingStatus.PAID, 1L, "ADMIN").getBody())
+                .isEqualTo(7L);
     }
 
     @Test

@@ -61,7 +61,7 @@ public class EmailService {
             </head>
             <body style="margin:0;padding:32px 16px;background-color:#f4f8ff;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#172b50;line-height:1.6;">
                 <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #dce8f8;box-shadow:0 10px 35px rgba(73,115,177,0.10);">
-                    <div style="background:linear-gradient(135deg,#c7f16a 0%,#ffffff 35%,#a9c9f2 65%,#6197df 100%);padding:36px 32px 30px;text-align:center;">
+                    <div style="background:linear-gradient(135deg,#c7f16a 0%%,#ffffff 35%%,#a9c9f2 65%%,#6197df 100%%);padding:36px 32px 30px;text-align:center;">
                         <img src="cid:liberasen-logo" alt="Liberasen" width="160" style="display:block;width:160px;height:auto;margin:0 auto 14px;">
                         <div style="font-size:20px;font-weight:800;color:#172b50;">%s</div>
                         <div style="font-size:13px;color:#3d5a80;margin-top:6px;">Liberasen</div>

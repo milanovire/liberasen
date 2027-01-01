@@ -9,6 +9,7 @@ import com.booking.booking_service.entity.BookingType;
 import com.booking.booking_service.entity.Hotel;
 import com.booking.booking_service.entity.Room;
 import com.booking.booking_service.repository.BookingRepository;
+import com.booking.booking_service.repository.HotelRepository;
 import com.booking.booking_service.repository.RoomRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,8 @@ class BookingServiceTest {
     private BookingRepository bookingRepository;
     @Mock
     private RoomRepository roomRepository;
+    @Mock
+    private HotelRepository hotelRepository;
     @Mock
     private KafkaProducerService kafkaProducerService;
     @Mock
@@ -215,7 +218,7 @@ class BookingServiceTest {
     @Test
     void getAllBookings() {
         when(bookingRepository.findAll()).thenReturn(List.of(booking(1L, BookingStatus.RESERVED)));
-        assertThat(bookingService.getAllBookings()).hasSize(1);
+        assertThat(bookingService.getAllBookings(1L, "ADMIN")).hasSize(1);
     }
 
     @Test
@@ -241,6 +244,8 @@ class BookingServiceTest {
     @Test
     void getBookingByIdManager() {
         when(bookingRepository.findById(1L)).thenReturn(Optional.of(booking(1L, BookingStatus.RESERVED)));
+        when(hotelRepository.findByManagerId(10L)).thenReturn(List.of(
+                Hotel.builder().id(5L).name("Grand Hotel").managerId(10L).build()));
         assertThat(bookingService.getBookingById(1L, 10L, "MANAGER", null).getId()).isEqualTo(1L);
     }
 
@@ -292,7 +297,7 @@ class BookingServiceTest {
         when(bookingRepository.findById(1L)).thenReturn(Optional.of(b));
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        bookingService.updateBookingStatus(1L, BookingStatus.CANCELLED, 1L, "MANAGER");
+        bookingService.updateBookingStatus(1L, BookingStatus.CANCELLED, 1L, "ADMIN");
 
         verify(kafkaProducerService).sendBookingCancelledEvent(any());
     }

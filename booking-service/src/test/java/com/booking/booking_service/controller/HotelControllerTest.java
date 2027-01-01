@@ -2,6 +2,7 @@ package com.booking.booking_service.controller;
 
 import com.booking.booking_service.dto.HotelResponse;
 import com.booking.booking_service.dto.RoomResponse;
+import com.booking.booking_service.service.HotelPhotoService;
 import com.booking.booking_service.service.HotelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,14 @@ class HotelControllerTest {
     @Mock
     private HotelService hotelService;
 
+    @Mock
+    private HotelPhotoService hotelPhotoService;
+
     private HotelController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new HotelController(hotelService);
+        controller = new HotelController(hotelService, hotelPhotoService);
     }
 
     @Test
@@ -124,10 +128,12 @@ class HotelControllerTest {
 
     @Test
     void adminEndpoints() {
-        when(hotelService.getAllHotelsAdmin(any())).thenReturn(new PageImpl<>(List.of()));
-        when(hotelService.getAllHotelRoomsAdmin(1L)).thenReturn(List.of());
+        when(hotelService.getAllHotelsAdmin(any(), eq(1L), eq("ADMIN")))
+                .thenReturn(new PageImpl<>(List.of()));
+        when(hotelService.getAllHotelRoomsAdmin(1L, 1L, "ADMIN")).thenReturn(List.of());
 
-        assertThat(controller.getAllHotelsAdmin(PageRequest.of(0, 10)).getStatusCode().value()).isEqualTo(200);
-        assertThat(controller.getAllHotelRoomsAdmin(1L).getBody()).isEmpty();
+        assertThat(controller.getAllHotelsAdmin(PageRequest.of(0, 10), 1L, "ADMIN")
+                .getStatusCode().value()).isEqualTo(200);
+        assertThat(controller.getAllHotelRoomsAdmin(1L, 1L, "ADMIN").getBody()).isEmpty();
     }
 }
